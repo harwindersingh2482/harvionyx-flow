@@ -1,0 +1,38 @@
+{
+  "name": "harvionyx-flow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first Windows voice dictation",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:keyboard-hook && tsc -b && vite build",
+    "verify:acceptance-build": "npm run build && powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/verify-acceptance-build.ps1",
+    "build:python-worker": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/build-python-worker.ps1",
+    "package:windows": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/package-windows.ps1",
+    "test": "vitest run",
+    "build:keyboard-hook": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/build-keyboard-hook.ps1",
+    "desktop": "npm run build:keyboard-hook && electron .",
+    "desktop:dev": "npm run build:keyboard-hook && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "test:e2e": "npm run build:keyboard-hook && node tests/electron-cdp.e2e.cjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "electron": "^40.0.0",
+    "electron-builder": "26.18.1",
+    "jsdom": "^27.2.0",
+    "playwright-core": "^1.65.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "vitest": "^4.0.0",
+    "wait-on": "^9.0.3"
+  },
+  "main": "electron/main.cjs"
+}

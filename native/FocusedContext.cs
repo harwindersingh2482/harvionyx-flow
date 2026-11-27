@@ -1,0 +1,101 @@
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Automation;
+
+// Reads the text of the focused edit field with Windows UI Automation so the
+// app can use names and identifiers on screen as local recognition hints.
+// Password fields are never read. Output: one JSON line with process, title,
+// control type and up to 4000 characters of text near the caret.
+internal static class FocusedContext
+{
+    private const int MaxChars = 4000;
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr window, System.Text.StringBuilder text, int count);
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    private static string Escape(string value)
+    {
+        var builder = new System.Text.StringBuilder();
+        foreach (char c in value ?? "")
+        {
+            if (c == '"' || c == '\\') { builder.Append('\\').Append(c); }
+            else if (c < 0x20 || c == 0x2028 || c == 0x2029) { builder.Append("\\u").Append(((int)c).ToString("x4")); }
+            else builder.Append(c);
+        }
+        return builder.ToString();
+    }
+
+    private static string Tail(string value)
+    {
+        if (value == null) return "";
+        if (value.Length <= MaxChars) return value;
+        return value.Substring(value.Length - MaxChars);
+    }
+
+    private static string ReadText(AutomationElement element)
+    {
+        object pattern;
+        try
+        {
+            if (element.TryGetCurrentPattern(TextPattern.Pattern, out pattern))
+            {
+                TextPattern text = (TextPattern)pattern;
+                string all = text.DocumentRange.GetText(200000);
+                if (!string.IsNullOrEmpty(all)) return Tail(all);
+            }
+        }
+        catch (Exception) { }
+        try
+        {
+            if (element.TryGetCurrentPattern(ValuePattern.Pattern, out pattern))
+            {
+                string value = ((ValuePattern)pattern).Current.Value;
+                if (!string.IsNullOrEmpty(value)) return Tail(value);
+            }
+        }
+        catch (Exception) { }
+        return "";
+    }
+
+    public static int Write()
+    {
+        string processName = "";
+        string title = "";
+        string controlType = "";
+        string text = "";
+        bool password = false;
+        IntPtr window = GetForegroundWindow();
+        if (window != IntPtr.Zero)
+        {
+            var buffer = new System.Text.StringBuilder(512);
+            if (GetWindowText(window, buffer, buffer.Capacity) > 0) title = buffer.ToString();
+            uint processId;
+            GetWindowThreadProcessId(window, out processId);
+            if (processId != 0)
+            {
+                try { processName = Process.GetProcessById((int)processId).ProcessName; }
+                catch (Exception) { processName = ""; }
+            }
+        }
+        try
+        {
+            AutomationElement focused = AutomationElement.FocusedElement;
+            if (focused != null)
+            {
+                password = focused.Current.IsPassword;
+                ControlType type = focused.Current.ControlType;
+                controlType = type == null ? "" : type.ProgrammaticName.Replace("ControlType.", "");
+                if (!password) text = ReadText(focused);
+            }
+        }
+        catch (Exception) { text = ""; }
+        Console.Out.WriteLine("{\"process\":\"" + Escape(processName) + "\",\"title\":\"" + Escape(title) + "\",\"control\":\"" + Escape(controlType) + "\",\"password\":" + (password ? "true" : "false") + ",\"text\":\"" + Escape(text) + "\"}");
+        Console.Out.Flush();
+        return 0;
+    }
+}

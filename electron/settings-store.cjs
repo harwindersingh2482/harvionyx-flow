@@ -1,0 +1,131 @@
+const path = require('node:path');
+
+const ALLOWED = new Set(['shortcut', 'shortcutMode', 'language', 'formatting', 'theme', 'vocabulary', 'personalInstructions', 'saveRecordings', 'aiCommandShortcutEnabled', 'aiCommandSilenceSeconds', 'spokenEmojisEnabled', 'launchAtLogin', 'closeToTray', 'showFloatingBarAtRest', 'muteSystemAudioWhileRecording', 'transcriptionEngine', 'transcriptionProviderId', 'localModel', 'aiProviderId', 'removeFillers', 'voiceCommands', 'snippets', 'replacements', 'appStyles', 'pasteLastShortcutEnabled', 'floatingBarPosition', 'dictationShortcutKey', 'aiCommandShortcutKey', 'autoCorrectTerms', 'micNoiseSuppression', 'preferredLanguages', 'cloudTranscriptionModel', 'backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'styleSamples', 'transforms', 'transformShortcutEnabled', 'defaultTransformId', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio', 'learnedWords']);
+const LANGUAGES = new Set(require('./languages.cjs').LANGUAGE_CODES);
+const FORMATTING = new Set(['raw', 'clean', 'professional']);
+const THEMES = new Set(['dark', 'light']);
+const DEFAULTS = Object.freeze({ shortcut: 'CapsLock', shortcutMode: 'hold', language: 'auto', formatting: 'clean', theme: 'dark', vocabulary: [], personalInstructions: '', saveRecordings: true, aiCommandShortcutEnabled: false, aiCommandSilenceSeconds: 3, spokenEmojisEnabled: true, launchAtLogin: false, closeToTray: true, showFloatingBarAtRest: false, muteSystemAudioWhileRecording: true, transcriptionEngine: 'local', transcriptionProviderId: '', localModel: 'small', aiProviderId: '', removeFillers: true, voiceCommands: true, snippets: [], replacements: [], appStyles: { messaging: 'formal', work: 'formal', email: 'formal', other: 'formal' }, pasteLastShortcutEnabled: true, floatingBarPosition: null, dictationShortcutKey: 'CapsLock', aiCommandShortcutKey: 'Shift+CapsLock', autoCorrectTerms: true, micNoiseSuppression: false, preferredLanguages: [], cloudTranscriptionModel: '', backtrack: true, autoLearnWords: true, contextAwareness: true, contextToAI: false, developerMode: true, escToCancel: true, doubleTapHandsFree: true, styleSamples: { messaging: [], work: [], email: [], other: [] }, transforms: [], transformShortcutEnabled: true, defaultTransformId: 'polish', undoAIShortcutEnabled: true, scratchpadShortcutEnabled: true, meetingDetection: true, meetingLiveTranscript: true, meetingDeleteAudio: false, learnedWords: [] });
+const ENGINES = new Set(['local', 'cloud']);
+const { LOCAL_MODELS } = require('./local-models.cjs');
+const STYLE_VALUES = new Set(['formal', 'casual', 'very-casual', 'excited']);
+const STYLE_CATEGORIES = ['messaging', 'work', 'email', 'other'];
+
+function validProviderId(value) {
+  return typeof value === 'string' && value.length <= 64 && (!value || /^[A-Za-z0-9_-]+$/.test(value));
+}
+
+function validateWordTools(settings) {
+  if (!Array.isArray(settings.snippets) || settings.snippets.length > 100 || settings.snippets.some(item => !item || typeof item !== 'object' || typeof item.trigger !== 'string' || !item.trigger.trim() || item.trigger.trim().length > 80 || typeof item.expansion !== 'string' || !item.expansion.trim() || item.expansion.length > 4000)) throw new Error('Invalid snippets');
+  if (!Array.isArray(settings.replacements) || settings.replacements.length > 200 || settings.replacements.some(item => !item || typeof item !== 'object' || typeof item.from !== 'string' || !item.from.trim() || item.from.trim().length > 80 || typeof item.to !== 'string' || item.to.length > 200)) throw new Error('Invalid word replacements');
+  const snippets = [...new Map(settings.snippets.map(item => [item.trigger.trim().toLocaleLowerCase(), { trigger: item.trigger.trim(), expansion: item.expansion }])).values()];
+  const replacements = [...new Map(settings.replacements.map(item => [item.from.trim().toLocaleLowerCase(), { from: item.from.trim(), to: item.to }])).values()];
+  return { snippets, replacements };
+}
+
+function validatePersonalisation(settings) {
+  const samples = settings.styleSamples;
+  if (!samples || typeof samples !== 'object' || Array.isArray(samples) || Object.keys(samples).some(key => !STYLE_CATEGORIES.includes(key))) throw new Error('Invalid writing samples');
+  const styleSamples = {};
+  for (const key of STYLE_CATEGORIES) {
+    const list = samples[key] === undefined ? [] : samples[key];
+    if (!Array.isArray(list) || list.length > 3 || list.some(item => typeof item !== 'string' || item.length > 1500)) throw new Error('Invalid writing samples');
+    styleSamples[key] = list.map(item => item.trim()).filter(Boolean);
+  }
+  if (!Array.isArray(settings.transforms) || settings.transforms.length > 20 || settings.transforms.some(item => !item || typeof item !== 'object' || typeof item.id !== 'string' || !/^custom-[A-Za-z0-9_-]{1,40}$/.test(item.id) || typeof item.name !== 'string' || !item.name.trim() || item.name.length > 40 || typeof item.prompt !== 'string' || !item.prompt.trim() || item.prompt.length > 1000)) throw new Error('Invalid transforms');
+  const transforms = [...new Map(settings.transforms.map(item => [item.id, { id: item.id, name: item.name.trim(), prompt: item.prompt.trim() }])).values()];
+  if (typeof settings.defaultTransformId !== 'string' || !/^[A-Za-z0-9_-]{1,48}$/.test(settings.defaultTransformId)) throw new Error('Invalid default transform');
+  if (!Array.isArray(settings.learnedWords) || settings.learnedWords.length > 50 || settings.learnedWords.some(item => !item || typeof item !== 'object' || typeof item.from !== 'string' || !item.from.trim() || item.from.length > 80 || typeof item.to !== 'string' || !item.to.trim() || item.to.length > 80 || !Number.isFinite(item.at))) throw new Error('Invalid learned words');
+  const learnedWords = settings.learnedWords.map(item => ({ from: item.from.trim(), to: item.to.trim(), at: item.at, app: typeof item.app === 'string' ? item.app.slice(0, 80) : '' }));
+  return { styleSamples, transforms, defaultTransformId: settings.defaultTransformId, learnedWords };
+}
+
+function validAccelerator(value) {
+  return typeof value === 'string' && value.length <= 80 && /^[A-Za-z0-9+]+$/.test(value) && !value.startsWith('+') && !value.endsWith('+');
+}
+
+function validate(settings) {
+  if (!['hold', 'toggle'].includes(settings.shortcutMode) || !validAccelerator(settings.shortcut)) throw new Error('Unsupported shortcut');
+  if (settings.shortcut === 'CapsLock' && settings.shortcutMode === 'toggle') throw new Error('Shortcut rule: Caps Lock cannot be used in toggle mode; toggle mode requires another accelerator');
+  if (!LANGUAGES.has(settings.language)) throw new Error('Unsupported language');
+  if (!FORMATTING.has(settings.formatting)) throw new Error('Unsupported formatting mode');
+  if (!THEMES.has(settings.theme)) throw new Error('Unsupported theme');
+  if (typeof settings.saveRecordings !== 'boolean') throw new Error('Invalid recording privacy setting');
+  if (typeof settings.aiCommandShortcutEnabled !== 'boolean') throw new Error('Invalid AI command shortcut setting');
+  if (![0, 2, 3, 5].includes(settings.aiCommandSilenceSeconds)) throw new Error('Invalid AI command silence duration');
+  if (typeof settings.spokenEmojisEnabled !== 'boolean') throw new Error('Invalid spoken emoji setting');
+  if (typeof settings.launchAtLogin !== 'boolean' || typeof settings.closeToTray !== 'boolean' || typeof settings.showFloatingBarAtRest !== 'boolean' || typeof settings.muteSystemAudioWhileRecording !== 'boolean') throw new Error('Invalid Windows background behavior settings');
+  if (typeof settings.personalInstructions !== 'string' || settings.personalInstructions.length > 2000) throw new Error('Personal instructions are too long');
+  if (!Array.isArray(settings.vocabulary) || settings.vocabulary.length > 200 || settings.vocabulary.some(item => typeof item !== 'string' || !item.trim() || item.trim().length > 80)) throw new Error('Invalid custom vocabulary');
+  const vocabulary = [...new Map(settings.vocabulary.map(item => [item.trim().toLocaleLowerCase(), item.trim()])).values()];
+  if (!ENGINES.has(settings.transcriptionEngine) || !validProviderId(settings.transcriptionProviderId)) throw new Error('Invalid transcription engine setting');
+  if (!LOCAL_MODELS.has(settings.localModel)) throw new Error('Unsupported local model');
+  if (!validProviderId(settings.aiProviderId)) throw new Error('Invalid AI provider setting');
+  if (typeof settings.removeFillers !== 'boolean' || typeof settings.voiceCommands !== 'boolean' || typeof settings.pasteLastShortcutEnabled !== 'boolean') throw new Error('Invalid dictation cleanup setting');
+  if (!settings.appStyles || typeof settings.appStyles !== 'object' || Array.isArray(settings.appStyles) || Object.keys(settings.appStyles).some(key => !STYLE_CATEGORIES.includes(key)) || STYLE_CATEGORIES.some(key => !STYLE_VALUES.has(settings.appStyles[key]))) throw new Error('Invalid writing style setting');
+  if (settings.floatingBarPosition !== null && settings.floatingBarPosition !== undefined) {
+    if (typeof settings.floatingBarPosition !== 'object' || Array.isArray(settings.floatingBarPosition) || !Number.isFinite(settings.floatingBarPosition.x) || !Number.isFinite(settings.floatingBarPosition.y)) throw new Error('Invalid floating bar position');
+  }
+  if (typeof settings.dictationShortcutKey !== 'string' || settings.dictationShortcutKey.length > 80) throw new Error('Invalid dictation shortcut key');
+  if (typeof settings.aiCommandShortcutKey !== 'string' || settings.aiCommandShortcutKey.length > 80) throw new Error('Invalid AI command shortcut key');
+  if (typeof settings.autoCorrectTerms !== 'boolean' || typeof settings.micNoiseSuppression !== 'boolean') throw new Error('Invalid recognition setting');
+  if (!Array.isArray(settings.preferredLanguages) || settings.preferredLanguages.length > 5 || settings.preferredLanguages.some(code => code === 'auto' || !LANGUAGES.has(code))) throw new Error('Invalid preferred languages');
+  if (typeof settings.cloudTranscriptionModel !== 'string' || settings.cloudTranscriptionModel.length > 128 || !/^[A-Za-z0-9._:/-]*$/.test(settings.cloudTranscriptionModel)) throw new Error('Invalid cloud transcription model');
+  for (const key of ['backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'transformShortcutEnabled', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio']) {
+    if (typeof settings[key] !== 'boolean') throw new Error(`Invalid ${key} setting`);
+  }
+  const preferredLanguages = [...new Set(settings.preferredLanguages)];
+  const { snippets, replacements } = validateWordTools(settings);
+  const appStyles = Object.fromEntries(STYLE_CATEGORIES.map(key => [key, settings.appStyles[key]]));
+  const { styleSamples, transforms, defaultTransformId, learnedWords } = validatePersonalisation(settings);
+  return { ...settings, vocabulary, preferredLanguages, snippets, replacements, appStyles, styleSamples, transforms, defaultTransformId, learnedWords, floatingBarPosition: settings.floatingBarPosition ?? null, dictationShortcutKey: settings.dictationShortcutKey || 'CapsLock', aiCommandShortcutKey: settings.aiCommandShortcutKey || 'Shift+CapsLock' };
+}
+
+function createSettingsStore(filePath, io) {
+  let queue = Promise.resolve();
+
+  async function read() {
+    let saved = {};
+    try {
+      saved = JSON.parse(await io.readFile(filePath, 'utf8'));
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Settings file is invalid');
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+    const migrated = { ...DEFAULTS, ...saved };
+    if (saved.appStyles && typeof saved.appStyles === 'object' && !Array.isArray(saved.appStyles)) migrated.appStyles = { ...DEFAULTS.appStyles, ...saved.appStyles };
+    if (saved.styleSamples && typeof saved.styleSamples === 'object' && !Array.isArray(saved.styleSamples)) migrated.styleSamples = { ...DEFAULTS.styleSamples, ...saved.styleSamples };
+    if (!Object.hasOwn(saved, 'shortcutMode')) migrated.shortcutMode = migrated.shortcut === 'CapsLock' ? 'hold' : 'toggle';
+    return validate(migrated);
+  }
+
+  async function write(settings) {
+    await io.mkdir(path.dirname(filePath), { recursive: true });
+    const temp = `${filePath}.${process.pid}.tmp`;
+    await io.writeFile(temp, JSON.stringify(settings), { encoding: 'utf8' });
+    await io.rename(temp, filePath);
+  }
+
+  function mutate(action) {
+    const result = queue.then(action);
+    queue = result.catch(() => undefined);
+    return result;
+  }
+
+  return Object.freeze({
+    get: read,
+    update(patch) {
+      if (!patch || typeof patch !== 'object' || Array.isArray(patch) || Object.keys(patch).some(key => !ALLOWED.has(key))) return Promise.reject(new Error('Unsupported settings field'));
+      return mutate(async () => {
+        const current = await read();
+        const merged = { ...current, ...patch };
+        if (patch.appStyles && typeof patch.appStyles === 'object' && !Array.isArray(patch.appStyles)) merged.appStyles = { ...current.appStyles, ...patch.appStyles };
+        if (patch.styleSamples && typeof patch.styleSamples === 'object' && !Array.isArray(patch.styleSamples)) merged.styleSamples = { ...current.styleSamples, ...patch.styleSamples };
+        const next = validate(merged);
+        await write(next);
+        return next;
+      });
+    },
+  });
+}
+
+module.exports = { createSettingsStore, DEFAULTS };

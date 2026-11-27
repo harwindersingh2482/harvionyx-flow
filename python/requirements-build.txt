@@ -1,0 +1,3 @@
+# Build-time only: the packaged worker keeps Python and faster-whisper private to the installer.
+-r requirements-win-x64.lock.txt
+PyInstaller==6.22.3
