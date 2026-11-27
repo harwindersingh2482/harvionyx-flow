@@ -716,3 +716,6 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 .meeting-sources .chip { border: 1px solid var(--border); background: transparent; color: inherit; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
 .meeting-player { width: 100%; margin-top: 10px; }
 @media (max-width: 640px) { .meeting-tasks li { grid-template-columns: 1fr auto; } .meeting-tasks small { grid-column: 1 / -1; } }
+
+.update-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid var(--accent,#6e40c9);border-radius:12px;background:color-mix(in srgb,var(--accent,#6e40c9) 12%,transparent);font-size:.9rem}
+.update-banner span{flex:1;min-width:200px}

@@ -1,3 +1,4 @@
+const { providerTimeout, describeProviderFailure } = require('./provider-vault.cjs');
 const MODES = new Set(['clean', 'professional', 'command', 'transform']);
 
 // Detect weather queries (e.g. "weather of London", "what is the temperature today in Delhi")
@@ -192,7 +193,8 @@ function createRewriteService({ providers, settings, fetcher = fetch }) {
         ? preferences.personalInstructions.trim().slice(0, 2000)
         : '';
 
-      const response = await fetcher(`${provider.baseUrl}/chat/completions`, {
+      let response;
+      try { response = await fetcher(`${provider.baseUrl}/chat/completions`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -204,8 +206,9 @@ function createRewriteService({ providers, settings, fetcher = fetch }) {
             { role: 'user', content: finalUserContent },
           ],
         }),
-        signal: AbortSignal.timeout(30000),
-      });
+        signal: AbortSignal.timeout(providerTimeout(provider.baseUrl, 30000, 120000)),
+      }); }
+      catch (error) { throw describeProviderFailure(error, provider.baseUrl); }
       if (!response.ok) throw new Error(`Provider request failed (HTTP ${response.status})`);
       const body = await response.json();
       const choice = body?.choices?.[0];

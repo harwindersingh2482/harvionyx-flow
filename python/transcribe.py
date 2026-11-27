@@ -100,7 +100,8 @@ def _transcribe(audio_path, model_name, language, vocabulary, model_cache=None, 
         model, device = _load_model(model_name, allow_gpu=not model_cache.get("gpu_failed"))
         model_cache.update({"name": model_name, "model": model, "device": device})
     try:
-        return _decode(model_cache["model"], audio_path, language, vocabulary, preferred_languages, progress)
+        result = _decode(model_cache["model"], audio_path, language, vocabulary, preferred_languages, progress)
+        return _with_device(result, model_cache)
     except Exception as exc:
         # A GPU can load the model but still fail on the first decode when the
         # CUDA libraries are missing. Retry once on the CPU and stay there.
@@ -111,7 +112,14 @@ def _transcribe(audio_path, model_name, language, vocabulary, model_cache=None, 
         gc.collect()
         model, device = _load_model(model_name, allow_gpu=False)
         model_cache.update({"name": model_name, "model": model, "device": device})
-        return _decode(model, audio_path, language, vocabulary, preferred_languages, progress)
+        return _with_device(_decode(model, audio_path, language, vocabulary, preferred_languages, progress), model_cache)
+
+
+def _with_device(result, model_cache):
+    # Lets the app show whether the graphics card or the processor did the work.
+    if isinstance(result, dict):
+        result["device"] = model_cache.get("device") or "cpu"
+    return result
 
 
 def _is_gpu_error(exc):

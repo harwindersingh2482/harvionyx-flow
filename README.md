@@ -12,7 +12,7 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
 ![Local Whisper](https://img.shields.io/badge/speech--to--text-local%20Whisper-6E40C9)
-![Tests](https://img.shields.io/badge/tests-239%20passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-250%20passing-2EA44F)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 </div>
@@ -25,7 +25,7 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 - **Works in any app.** Hold your shortcut, speak, let go. The text appears wherever your cursor is: Gmail, Word, Slack, VS Code, WhatsApp Web.
 - **Meetings become notes, tasks and emails.** Record a Zoom, Teams or Meet call and get a transcript, notes built on your own thoughts, a task list and a follow-up email.
 - **Speaks your language.** About 100 Whisper languages, including Punjabi, Hindi and Urdu, and mixed-language speech.
-- **Free and open source.** Use your own AI provider key for the optional AI features. There is no subscription.
+- **Free and open source.** The optional AI features run on your own PC with [Ollama](https://ollama.com), or with your own AI provider key. There is no subscription.
 
 ## Features
 
@@ -38,6 +38,8 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 | ⚡ **Shortcuts in any app** | Transform selected text (Alt+Shift+T), undo the AI edit (Alt+Shift+X), paste the last transcript (Alt+Shift+Z), scratchpad (Alt+Shift+N). |
 | 😀 **Spoken emoji and snippets** | Say "smiley face" for 😊, or a short phrase that expands into a saved block of text. |
 | 🧠 **Choose your model** | Tiny, base, small, medium, distil-large-v3 or large-v3-turbo. Trade speed for accuracy. |
+| 🚀 **Graphics card speed-up** | With an NVIDIA card, download the optional GPU pack in Settings and Whisper runs on the card. |
+| 🎚️ **Tone per app** | Formal or casual writing style for messaging, email, work and other apps. |
 
 ### Meeting notes
 | | |
@@ -62,7 +64,8 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 |---|---|
 | Your voice (dictation and meetings) | Stays on your PC and is transcribed by local Whisper, unless you switch on a cloud speech provider. |
 | Transcripts, notes, history | Saved on your PC in your user profile. |
-| AI features (smart notes, tasks, rewrite, questions) | Sent **only** to the AI provider *you* add, and only when that feature runs. |
+| AI features (smart notes, tasks, rewrite, questions) | With Ollama they stay on your PC. With a cloud provider they are sent **only** to the provider *you* add, and only when that feature runs. |
+| Update check | A plain request to this project's GitHub releases. Nothing about you is sent, and you can switch it off. |
 | API keys | Encrypted with Windows' own data protection. |
 | Meeting detection | Reads only the active window's app name and title, on your PC. |
 
@@ -73,6 +76,7 @@ Please ask everyone for permission before you record a conversation.
 1. Download `Harvionyx-Flow-…-Setup.exe` from the [latest release](https://github.com/harwindersingh2482/harvionyx-flow/releases/latest).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may show **"Windows protected your PC"**. Click **More info → Run anyway**.
 3. Open Harvionyx Flow, download a Whisper model in **Settings** (**Base** is a good start), and hold Caps Lock to dictate.
+4. Optional: for free AI on your own PC, install [Ollama](https://ollama.com), run `ollama pull llama3.2`, then choose **Ollama** under **Settings → AI providers**.
 
 **Needs:** Windows 10 or 11 (64-bit) and a microphone. About 1 GB of free disk space, plus the size of the models you download.
 
@@ -101,7 +105,7 @@ npm run desktop          # build and launch the app
 - **Electron 40, React 19, TypeScript, Vite.** The renderer is sandboxed, and every IPC call is checked and validated.
 - **[faster-whisper](https://github.com/SYSTRAN/faster-whisper)** in a bundled Python worker for local speech-to-text.
 - **Small C# helpers** for the global keyboard hook, Caps Lock hold, audio ducking and reading the focused text field.
-- **Any OpenAI-compatible AI provider** for the optional AI features.
+- **Ollama or any OpenAI-compatible AI provider** for the optional AI features.
 
 ```
 electron/   main process: dictation pipeline, meeting notes, stores, security
@@ -115,7 +119,6 @@ tests/      Vitest tests
 ## Roadmap
 
 - [ ] Code-signed installer
-- [ ] Auto-update
 - [ ] macOS version
 - [ ] Android and iOS companion apps
 - [ ] Shared team meeting notes

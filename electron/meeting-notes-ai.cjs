@@ -1,3 +1,4 @@
+const { providerTimeout, describeProviderFailure } = require('./provider-vault.cjs');
 const SUMMARY_GUIDANCE = Object.freeze({
   concise: 'Write a concise summary in Markdown: a one-sentence overview, then "## Key points" with 3–6 bullets, then "## Next steps" with explicit follow-ups (omit that section when none were stated).',
   detailed: 'Write an organized, detailed summary with topic headings. Preserve important context and distinguish decisions from open questions.',
@@ -57,11 +58,13 @@ function createMeetingNotesAI({ providers, fetcher = fetch }) {
     const provider = (await providers.list()).find(item => item.id === providerId);
     if (!provider) throw new Error('Saved AI provider was not found');
     const apiKey = await providers.getSecret(providerId);
-    const response = await fetcher(`${provider.baseUrl}/chat/completions`, {
+    let response;
+    try { response = await fetcher(`${provider.baseUrl}/chat/completions`, {
       method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: provider.model, temperature: 0.15, max_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_RULES }, { role: 'user', content: request }] }),
-      signal: AbortSignal.timeout(60000),
-    });
+      signal: AbortSignal.timeout(providerTimeout(provider.baseUrl, 60000, 300000)),
+    }); }
+    catch (error) { throw describeProviderFailure(error, provider.baseUrl); }
     if (!response.ok) throw new Error(`AI provider request failed (HTTP ${response.status})`);
     const body = await response.json(); const choice = body?.choices?.[0];
     if (['length', 'max_tokens', 'max_token'].includes(String(choice?.finish_reason || '').toLowerCase())) throw new Error('AI response was incomplete. Retry with a shorter note.');

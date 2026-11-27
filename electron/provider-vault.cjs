@@ -1,6 +1,6 @@
 const path = require('node:path');
 
-const PROVIDERS = new Set(['groq', 'nvidia', 'openai-compatible']);
+const PROVIDERS = new Set(['groq', 'nvidia', 'openai-compatible', 'ollama']);
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 
 function validateEndpoint(value) {
@@ -10,6 +10,22 @@ function validateEndpoint(value) {
   const localHttp = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if ((url.protocol !== 'https:' && !localHttp) || url.username || url.password || url.search || url.hash) throw new Error('Provider endpoint must use HTTPS (HTTP is allowed only for localhost)');
   return url.toString().replace(/\/$/, '');
+}
+
+/** True for an AI server running on this PC (for example Ollama). */
+function isLocalEndpoint(value) {
+  try { return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(value).hostname); }
+  catch { return false; }
+}
+
+/** How long to wait for a reply: models running on this PC are much slower to start. */
+function providerTimeout(baseUrl, cloudMs, localMs) { return isLocalEndpoint(baseUrl) ? localMs : cloudMs; }
+
+/** Turns a failed request into a message the user can act on. */
+function describeProviderFailure(error, baseUrl) {
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return new Error(isLocalEndpoint(baseUrl) ? 'The local AI took too long to answer. Try a smaller model.' : 'The AI provider took too long to answer. Try again.');
+  if (isLocalEndpoint(baseUrl)) return new Error('Could not reach the local AI on this PC. Start Ollama and try again.');
+  return new Error('Could not reach the AI provider. Check your internet connection.');
 }
 
 function createProviderVault(filePath, safeStorage, io) {
@@ -59,14 +75,17 @@ function createProviderVault(filePath, safeStorage, io) {
         if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 80) throw new Error('Invalid provider name');
         if (!PROVIDERS.has(input.provider)) throw new Error('Unsupported provider');
         if (typeof input.model !== 'string' || !input.model.trim() || input.model.trim().length > 128) throw new Error('Invalid provider model');
-        if (typeof input.apiKey !== 'string' || !input.apiKey.trim() || input.apiKey.length > 4096) throw new Error('Invalid API key');
+        const baseUrl = validateEndpoint(input.baseUrl);
+        // A model running on this PC needs no key; a placeholder keeps the stored format the same.
+        const keyOptional = isLocalEndpoint(baseUrl);
+        if (typeof input.apiKey !== 'string' || input.apiKey.length > 4096 || (!input.apiKey.trim() && !keyOptional)) throw new Error('Invalid API key');
         const row = {
           id: input.id,
           name: input.name.trim(),
           provider: input.provider,
-          baseUrl: validateEndpoint(input.baseUrl),
+          baseUrl,
           model: input.model.trim(),
-          encryptedKey: safeStorage.encryptString(input.apiKey.trim()).toString('base64'),
+          encryptedKey: safeStorage.encryptString(input.apiKey.trim() || 'local').toString('base64'),
         };
         const rows = await read();
         await write([...rows.filter(item => item.id !== row.id), row]);
@@ -97,4 +116,4 @@ function createProviderVault(filePath, safeStorage, io) {
   });
 }
 
-module.exports = { createProviderVault, validateEndpoint };
+module.exports = { createProviderVault, validateEndpoint, isLocalEndpoint, providerTimeout, describeProviderFailure };

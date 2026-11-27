@@ -1,9 +1,10 @@
-function createTranscriptionWorker({ spawn, runtime, modelDir, idleTimeoutMs = 120000, setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout }) {
+function createTranscriptionWorker({ spawn, runtime, modelDir, extraEnv = () => ({}), idleTimeoutMs = 120000, setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout }) {
   let child = null;
   let stdoutBuffer = '';
   let stderrBuffer = '';
   let idleTimer = null;
   let lastFailure = '';
+  let lastDevice = '';
   const pending = new Map();
 
   function clearIdleTimer() {
@@ -41,7 +42,10 @@ function createTranscriptionWorker({ spawn, runtime, modelDir, idleTimeoutMs = 1
     const request = pending.get(message.id);
     if (!request) return;
     pending.delete(message.id);
-    if (message.ok === true && message.result && typeof message.result === 'object') request.resolve(message.result);
+    if (message.ok === true && message.result && typeof message.result === 'object') {
+      if (message.result.device === 'cuda' || message.result.device === 'cpu') lastDevice = message.result.device;
+      request.resolve(message.result);
+    }
     else request.reject(new Error(typeof message.error === 'string' ? message.error : 'Local transcription failed'));
     scheduleIdleStop(child);
   }
@@ -92,7 +96,7 @@ function createTranscriptionWorker({ spawn, runtime, modelDir, idleTimeoutMs = 1
     const processRef = spawn(runtime.command, [...runtime.prefixArgs, '--serve'], {
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: { ...process.env, HARVIONYX_MODEL_DIR: modelDir },
+      env: { ...process.env, ...extraEnv(), HARVIONYX_MODEL_DIR: modelDir },
     });
     child = processRef;
     attach(processRef);
@@ -146,7 +150,7 @@ function createTranscriptionWorker({ spawn, runtime, modelDir, idleTimeoutMs = 1
     child.kill();
   }
 
-  return Object.freeze({ transcribe, cancel, stop });
+  return Object.freeze({ transcribe, cancel, stop, lastDevice: () => lastDevice });
 }
 
 module.exports = { createTranscriptionWorker };
