@@ -13,6 +13,7 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
 ![Local Whisper](https://img.shields.io/badge/speech--to--text-local%20Whisper-6E40C9)
 ![Tests](https://img.shields.io/badge/tests-239%20passing-2EA44F)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 </div>
 
@@ -124,6 +125,10 @@ Ideas and bug reports are welcome in [Issues](https://github.com/harwindersingh2
 ## Contributing
 
 Pull requests are welcome. Please run `npm test` and `npx tsc --noEmit -p .` before opening one, and describe what you changed and how you tested it.
+
+## License
+
+[MIT](LICENSE). You can use, change and share it freely, including commercially, as long as the copyright notice stays in.
 
 ---
 
