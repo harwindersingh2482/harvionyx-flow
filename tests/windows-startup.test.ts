@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { configureWindowsLogin, isHiddenStartup } = require('../electron/windows-startup.cjs') as {
+const { configureWindowsLogin, isHiddenStartup, shouldShowOnSecondInstance } = require('../electron/windows-startup.cjs') as {
   configureWindowsLogin: (input: Record<string, unknown>) => boolean;
   isHiddenStartup: (input: Record<string, unknown>) => boolean;
+  shouldShowOnSecondInstance: (argv: unknown) => boolean;
 };
 
 describe('Windows background startup', () => {
@@ -17,10 +18,16 @@ describe('Windows background startup', () => {
     expect(setLoginItemSettings).toHaveBeenLastCalledWith({ openAtLogin: false, args: [] });
   });
 
-  it('includes the app path when configured from an unpackaged development run', () => {
+  it('never registers a development run to start at sign-in, and removes its entry', () => {
     const setLoginItemSettings = vi.fn();
-    configureWindowsLogin({ app: { isPackaged: false, getAppPath: () => 'C:\\Harvionyx', setLoginItemSettings }, settings: { launchAtLogin: true }, platform: 'win32' });
-    expect(setLoginItemSettings).toHaveBeenCalledWith({ openAtLogin: true, args: ['C:\\Harvionyx', '--hidden'] });
+    configureWindowsLogin({ app: { isPackaged: false, getAppPath: () => 'C:\Harvionyx', setLoginItemSettings }, settings: { launchAtLogin: true }, platform: 'win32' });
+    expect(setLoginItemSettings).toHaveBeenCalledWith({ openAtLogin: false, args: [] });
+  });
+
+  it('keeps the window hidden when the sign-in entry starts a second copy', () => {
+    expect(shouldShowOnSecondInstance(['app.exe', '--hidden'])).toBe(false);
+    expect(shouldShowOnSecondInstance(['app.exe'])).toBe(true);
+    expect(shouldShowOnSecondInstance(undefined)).toBe(true);
   });
 
   it('does not configure Windows login startup on other platforms', () => {

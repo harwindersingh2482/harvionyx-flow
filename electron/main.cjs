@@ -23,7 +23,7 @@ const {createTranscriptionWorker}=require('./transcription-worker.cjs');
 const {replaceSpokenEmojiCommands}=require('./spoken-emoji.cjs');
 const {isTrustedAppNavigation,shouldGrantMediaPermission}=require('./security-policy.cjs');
 const {resolveRecordingPath}=require('./recording-path.cjs');
-const {configureWindowsLogin,isHiddenStartup}=require('./windows-startup.cjs');
+const {configureWindowsLogin,isHiddenStartup,shouldShowOnSecondInstance}=require('./windows-startup.cjs');
 const {createDictationPipeline}=require('./dictation-pipeline.cjs');
 const {LOCAL_MODELS}=require('./local-models.cjs');
 const {createCloudTranscriber}=require('./cloud-transcription.cjs');
@@ -42,7 +42,7 @@ let appSettings=null;
 let isQuitting=false;
 let launchHidden=false;
 const hasSingleInstanceLock=app.requestSingleInstanceLock();
-app.on('second-instance',()=>showMainWindow());
+app.on('second-instance',(_event,argv)=>{if(shouldShowOnSecondInstance(argv))showMainWindow()});
 let shortcutPaused=false;
 let meetingShortcutPaused=false;
 function trayIconPath(){return app.isPackaged?path.join(process.resourcesPath,'app-icon.ico'):path.join(__dirname,'../build/icon.ico')}
