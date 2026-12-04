@@ -337,7 +337,7 @@ app.whenReady().then(async()=>{
     try{void systemPreferences.askForMediaAccess('microphone').catch(()=>false)}catch{}
     let trusted=false;try{trusted=systemPreferences.isTrustedAccessibilityClient(true)}catch{}
     recordDiagnostic('mac.accessibility','info',{trusted});
-    if(!trusted){const waitForAccess=setInterval(()=>{let ok=false;try{ok=systemPreferences.isTrustedAccessibilityClient(false)}catch{}if(!ok)return;clearInterval(waitForAccess);recordDiagnostic('mac.accessibility','info',{trusted:true});try{shortcutController.start(appSettings.shortcut,appSettings.shortcutMode);activeShortcut=appSettings.shortcut;shortcutPaused=false;refreshTrayMenu()}catch{}},3000);waitForAccess.unref?.()}
+    // The shortcut controller keeps retrying the hold key until Accessibility is allowed.
   }
   const savedShortcut=appSettings;
   activeShortcut=savedShortcut.shortcut;

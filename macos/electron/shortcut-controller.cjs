@@ -1,4 +1,8 @@
 const ALTERNATIVE_SHORTCUT = 'Control+Shift+Space';
+// On the Mac these always work, even before the hold key is allowed:
+// press once to start dictating (or an AI command), press again to stop.
+const MAC_BACKUP_DICTATE = 'Control+Alt+Space';
+const MAC_BACKUP_COMMAND = 'Control+Alt+Return';
 
 function createShortcutController({ globalShortcut, spawn, helperPath, emit, setInterval = global.setInterval, clearInterval = global.clearInterval, setTimeoutFn = global.setTimeout, clearTimeoutFn = global.clearTimeout, now = Date.now, toggleDebounceMs = 450 }) {
   let hookProcess = null;
@@ -11,6 +15,25 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
   let activeShortcut = null;
   let activeMode = null;
   let lastToggleAt = -Infinity;
+  let backups = [];
+  let retryTimer = null;
+  let permissionWarned = false;
+  const isMac = process.platform === 'darwin';
+
+  function registerBackups() {
+    if (!isMac) return;
+    for (const [keys, type] of [[MAC_BACKUP_DICTATE, 'toggle'], [MAC_BACKUP_COMMAND, 'command-toggle']]) {
+      try {
+        const ok = globalShortcut.register(keys, () => {
+          const at = now();
+          if (at - lastToggleAt < toggleDebounceMs) return;
+          lastToggleAt = at;
+          emit({ type });
+        });
+        if (ok) backups.push(keys);
+      } catch { /* taken by another app */ }
+    }
+  }
 
   function readAudioWarnings(child, chunk) {
     child.audioOutput = (child.audioOutput || '') + String(chunk);
@@ -68,6 +91,10 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
   function stop() {
     if (watchdog !== null) clearInterval(watchdog);
     watchdog = null;
+    if (retryTimer !== null) clearTimeoutFn(retryTimer);
+    retryTimer = null;
+    for (const keys of backups) { try { globalShortcut.unregister(keys); } catch { /* already gone */ } }
+    backups = [];
     releaseHeld('shortcut-stopped');
     if (accelerator) {
       globalShortcut.unregister(accelerator);
@@ -95,6 +122,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
 
   function start(shortcut, behavior = shortcut === 'CapsLock' ? 'hold' : 'toggle') {
     stop();
+    permissionWarned = false;
     lastToggleAt = -Infinity;
     if (shortcut === 'CapsLock' && behavior === 'hold') {
       const child = spawn(helperPath, [], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -102,6 +130,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
       activeShortcut = shortcut;
       activeMode = behavior;
       lastHeartbeat = now();
+      registerBackups();
       watchdog = setInterval(() => {
         if (held && now() - lastHeartbeat > 1250) releaseHeld('key-up-not-observed');
       }, 500);
@@ -112,7 +141,10 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
         for (const line of lines) {
           try {
             const event = JSON.parse(line);
-            if (event.type === 'down') {
+            if (event.type === 'ready') {
+              if (permissionWarned) emit({ type: 'warning', message: 'The hold-to-talk key is ready. Hold Right Option and speak.' });
+              permissionWarned = false;
+            } else if (event.type === 'down') {
               lastHeartbeat = now();
               if (!held) {
                 held = true;
@@ -131,7 +163,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
           } catch { /* Ignore incomplete or malformed native helper output. */ }
         }
       });
-      child.stderr?.on('data', chunk => emit({ type: 'error', message: String(chunk).trim().slice(-240) }));
+      child.stderr?.on('data', chunk => { if (!(isMac && permissionWarned)) emit({ type: 'error', message: String(chunk).trim().slice(-240) }); });
       child.on('error', error => {
         if (hookProcess !== child) return;
         releaseHeld('hook-error');
@@ -143,10 +175,24 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
       child.on('close', code => {
         if (hookProcess !== child) return;
         releaseHeld('hook-exited');
-        emit({ type: 'error', message: process.platform === 'darwin' && code === 2 ? 'Allow Harvionyx Flow in System Settings > Privacy & Security > Accessibility. The hold key starts working a few seconds after you allow it.' : `Hold-to-talk key stopped (${code ?? 'unknown'})` });
         hookProcess = null;
         if (watchdog !== null) clearInterval(watchdog);
         watchdog = null;
+        if (isMac && code === 2) {
+          // Not allowed yet. Say so once, then keep trying quietly until it is.
+          if (!permissionWarned) emit({ type: 'error', message: 'Allow Harvionyx Flow in System Settings > Privacy & Security > Accessibility to use the Right Option key. Until then, press Control+Option+Space to start and stop dictation.' });
+          permissionWarned = true;
+          retryTimer = setTimeoutFn(() => {
+            retryTimer = null;
+            if (activeShortcut !== shortcut || activeMode !== behavior || hookProcess) return;
+            const warned = permissionWarned;
+            try { start(shortcut, behavior); } catch { /* try again on the next change */ }
+            permissionWarned = warned;
+          }, 3000);
+          retryTimer.unref?.();
+          return;
+        }
+        emit({ type: 'error', message: `Hold-to-talk key stopped (${code ?? 'unknown'})` });
       });
       return true;
     }

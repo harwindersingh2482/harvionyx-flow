@@ -43,3 +43,5 @@ benchmarks/voice/
 native/mac/HarvionyxKeyHelper
 build/icon.icns
 .venv-build/
+
+smoke/

@@ -13,6 +13,7 @@
 //   --context        the same plus the focused text field: control, password, text
 //   --audio-only     only the stdin audio commands
 //   --audio-check    print whether system audio can be muted
+//   --simulate-hold  test only: press and release Right Option
 //
 // Hold-to-talk key: Right Option (⌥). Shift + Right Option starts an AI command.
 // macOS asks for Accessibility permission the first time; it is granted to the
@@ -180,6 +181,7 @@ func audioCheck() -> Int32 {
 // MARK: - Hold-to-talk key
 
 var keyHeld = false
+var commandArmed = false // Shift + Right Option is down; wait for its release
 var heartbeat: DispatchSourceTimer?
 var eventTap: CFMachPort?
 
@@ -210,9 +212,15 @@ let tapCallback: CGEventTapCallBack = { _, type, event, _ in
         return Unmanaged.passUnretained(event)
     }
     if type == .flagsChanged && event.getIntegerValueField(.keyboardEventKeycode) == keyRightOption {
-        let down = (event.flags.rawValue & rightOptionDeviceMask) != 0
-        if down && !keyHeld {
+        // The right-hand Option key reports its own bit. Some keyboards leave that
+        // bit out, so fall back to the plain Option flag and what we last saw.
+        let deviceBit = (event.flags.rawValue & rightOptionDeviceMask) != 0
+        let anyOption = event.flags.contains(.maskAlternate)
+        let down = deviceBit || (anyOption && !keyHeld && !commandArmed)
+        if !down { commandArmed = false }
+        if down && !keyHeld && !commandArmed {
             if event.flags.contains(.maskShift) {
+                commandArmed = true
                 emitEvent("command-toggle")
             } else {
                 keyHeld = true
@@ -227,14 +235,18 @@ let tapCallback: CGEventTapCallBack = { _, type, event, _ in
 }
 
 func runHook() -> Int32 {
-    if !AXIsProcessTrusted() {
+    // Try the normal watcher first, then a listen-only one. macOS decides here
+    // whether the app has permission, so this is the real test.
+    let mask = CGEventMask(1 << CGEventType.flagsChanged.rawValue)
+    var created = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask, callback: tapCallback, userInfo: nil)
+    if created == nil {
+        created = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly, eventsOfInterest: mask, callback: tapCallback, userInfo: nil)
+    }
+    guard let tap = created else {
         return fail("Harvionyx Flow needs Accessibility permission (System Settings > Privacy & Security > Accessibility).", code: 2)
     }
-    let mask = CGEventMask(1 << CGEventType.flagsChanged.rawValue)
-    guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask, callback: tapCallback, userInfo: nil) else {
-        return fail("macOS did not allow the keyboard watcher. Check Accessibility permission.", code: 2)
-    }
     eventTap = tap
+    emitEvent("ready")
     let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
     CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
     CGEvent.tapEnable(tap: tap, enable: true)
@@ -258,6 +270,25 @@ func runHook() -> Int32 {
     return 0
 }
 
+// Test only: presses and releases Right Option the way a keyboard would, so an
+// automated check can confirm that a running watcher reports it.
+func simulateHold() -> Int32 {
+    let source = CGEventSource(stateID: .hidSystemState)
+    guard let down = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(keyRightOption), keyDown: true),
+          let up = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(keyRightOption), keyDown: false) else {
+        return fail("Could not create the key press.", code: 5)
+    }
+    down.type = .flagsChanged
+    down.flags = CGEventFlags(rawValue: CGEventFlags.maskAlternate.rawValue | rightOptionDeviceMask)
+    up.type = .flagsChanged
+    up.flags = CGEventFlags(rawValue: 0)
+    down.post(tap: .cghidEventTap)
+    usleep(700_000)
+    up.post(tap: .cghidEventTap)
+    usleep(200_000)
+    return 0
+}
+
 // MARK: - Entry
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -272,6 +303,7 @@ if arguments.count == 1 {
     case "--context": status = writeContext()
     case "--audio-only": status = runAudioOnly()
     case "--audio-check": status = audioCheck()
+    case "--simulate-hold": status = simulateHold()
     default: status = fail("Unknown option", code: 64)
     }
 } else {

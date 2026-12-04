@@ -44,9 +44,13 @@ function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, acti
 
   function ensure() {
     if (win && !win.isDestroyed()) return ready;
-    win = new BrowserWindow({ show: false, width: WIDTH, height: 420, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#1f1f27', title: 'Harvionyx Flow', webPreferences: { preload: path.join(dir, 'quick-menu-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
+    win = new BrowserWindow({ ...(process.platform === 'darwin' ? { type: 'panel' } : {}), show: false, width: WIDTH, height: 420, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#1f1f27', title: 'Harvionyx Flow', webPreferences: { preload: path.join(dir, 'quick-menu-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
     const created = win;
     created.setAlwaysOnTop(true, 'pop-up-menu');
+    // On the Mac the menu must also open over full-screen apps and on any desktop.
+    if (process.platform === 'darwin') {
+      try { created.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); created.setAlwaysOnTop(true, 'screen-saver', 2); } catch { /* older macOS */ }
+    }
     created.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     created.webContents.on('will-navigate', event => event.preventDefault());
     // Clicking elsewhere closes the menu, but not a draft you may still want to insert.

@@ -70,6 +70,8 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     indicator = new BrowserWindow({
       title: 'Harvionyx Flow', width: 184, height: 36,
       x: initialX, y: initialY,
+      // A Mac "panel" may float over full-screen apps without taking focus.
+      ...(process.platform === 'darwin' ? { type: 'panel', fullscreenable: false } : {}),
       show: false, frame: false, transparent: true, alwaysOnTop: true,
       skipTaskbar: true, resizable: false, movable: true, focusable: false,
       hasShadow: false, backgroundColor: '#00000000',
@@ -77,7 +79,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     });
     // On the Mac the bar stays visible on every desktop and above full-screen apps.
     if (process.platform === 'darwin') {
-      try { indicator.setVisibleOnAllWorkspaces?.(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); indicator.setAlwaysOnTop?.(true, 'floating'); } catch { /* older macOS */ }
+      keepAboveFullScreen(indicator);
     }
     setMouseInteractive(false);
     indicator.on('closed', () => { indicator = null; });
@@ -184,7 +186,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
       prompt.timer?.unref?.();
     }
     sendUpdate();
-    if (!win.isVisible?.()) win.showInactive();
+    if (!win.isVisible?.()) { win.showInactive(); keepAboveFullScreen(win); }
     return true;
   }
 
@@ -269,7 +271,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
       setMouseInteractive(mode === 'recording');
     }
     sendUpdate();
-    if (!win.isVisible?.()) win.showInactive();
+    if (!win.isVisible?.()) { win.showInactive(); keepAboveFullScreen(win); }
     return mode;
   }
 
@@ -419,3 +421,9 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
 }
 
 module.exports = { MODES, createRecordingIndicator };
+
+// macOS forgets these when a window is shown again, so they are set each time.
+function keepAboveFullScreen(win) {
+  if (process.platform !== 'darwin') return;
+  try { win.setVisibleOnAllWorkspaces?.(true, { visibleOnFullScreen: true, skipTransformProcessType: true }); win.setAlwaysOnTop?.(true, 'screen-saver', 1); } catch { /* older macOS */ }
+}

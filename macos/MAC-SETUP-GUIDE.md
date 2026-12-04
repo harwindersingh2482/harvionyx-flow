@@ -68,6 +68,8 @@ Other things to try:
 
 | Do this | What happens |
 | --- | --- |
+| **Control + Option + Space** | Backup key: press once to start dictating, press again to stop. Works even if the hold key does not |
+| **Control + Option + Return** | Backup key for an AI command |
 | **Shift + Right Option** | Starts an AI command, for example "make this friendlier" on selected text, or "open YouTube", "volume up", "open Notes" |
 | Point at the **floating bar** at the bottom of the screen | Shows its buttons. Select text first, then click the **text button** (lines with a sparkle) to reply, summarise, translate or read aloud |
 | Right-click the floating bar | More options, including meeting notes |

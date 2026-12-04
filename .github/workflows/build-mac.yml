@@ -36,6 +36,15 @@ jobs:
           python-version: '3.11'
       - name: Build the app and the DMG
         run: bash scripts/build-mac.sh
+      - name: Quick check on this Mac
+        continue-on-error: true
+        run: bash scripts/mac-smoke-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.name }}
+          path: macos/smoke
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: Harvionyx-Flow-mac-${{ matrix.name }}
