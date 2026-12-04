@@ -4,13 +4,14 @@
 
 # Harvionyx Flow
 
-**Talk instead of type. Private voice dictation and AI meeting notes for Windows.**
+**Talk instead of type. Private voice dictation and AI meeting notes for Windows and macOS.**
 
 Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whisper), so your voice never has to leave it.
 
-[**⬇ Download for Windows**](https://github.com/harwindersingh2482/harvionyx-flow/releases/latest) · [Features](#features) · [Build from source](#build-from-source)
+[**⬇ Download for Windows**](https://github.com/harwindersingh2482/harvionyx-flow/releases/latest) · [**⬇ Download for macOS (preview)**](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.6.1) · [Features](#features) · [Build from source](#build-from-source)
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
+![macOS preview](https://img.shields.io/badge/macOS-preview-555555?logo=apple)
 ![Local Whisper](https://img.shields.io/badge/speech--to--text-local%20Whisper-6E40C9)
 ![Tests](https://img.shields.io/badge/tests-250%20passing-2EA44F)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -18,6 +19,8 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 </div>
 
 ---
+
+> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.6.1) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version is a preview and lives in the [`macos`](macos) folder.
 
 ## Why Harvionyx Flow
 
