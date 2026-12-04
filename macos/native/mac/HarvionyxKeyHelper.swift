@@ -1,0 +1,280 @@
+// Harvionyx Flow keyboard helper for macOS.
+//
+// It speaks the same command-line protocol as the Windows helper
+// (native/KeyboardHook.cs), so the Electron app drives both the same way:
+//
+//   (no arguments)   watch the hold-to-talk key and print one JSON event per line:
+//                    {"type":"down"} {"type":"held"} {"type":"up"} {"type":"command-toggle"}
+//                    stdin accepts: audio-mute, audio-restore, stop
+//   --paste          press Command+V in the app in front
+//   --copy           press Command+C in the app in front
+//   --undo           press Command+Z in the app in front
+//   --foreground     print {"process":"…","title":"…"} for the app in front
+//   --context        the same plus the focused text field: control, password, text
+//   --audio-only     only the stdin audio commands
+//   --audio-check    print whether system audio can be muted
+//
+// Hold-to-talk key: Right Option (⌥). Shift + Right Option starts an AI command.
+// macOS asks for Accessibility permission the first time; it is granted to the
+// Harvionyx Flow app, and this helper inherits it as the app's child process.
+
+import Cocoa
+import ApplicationServices
+
+let outputLock = NSLock()
+
+func emitLine(_ line: String) {
+    outputLock.lock()
+    FileHandle.standardOutput.write((line + "\n").data(using: .utf8) ?? Data())
+    outputLock.unlock()
+}
+
+func emitJSON(_ object: [String: Any]) {
+    if let data = try? JSONSerialization.data(withJSONObject: object, options: []), let text = String(data: data, encoding: .utf8) {
+        emitLine(text)
+    }
+}
+
+func emitEvent(_ type: String) { emitLine("{\"type\":\"\(type)\"}") }
+
+func fail(_ message: String, code: Int32) -> Int32 {
+    FileHandle.standardError.write((message + "\n").data(using: .utf8) ?? Data())
+    return code
+}
+
+// MARK: - Key presses
+
+let keyV: CGKeyCode = 9
+let keyC: CGKeyCode = 8
+let keyZ: CGKeyCode = 6
+let keyRightOption: Int64 = 61
+let rightOptionDeviceMask: UInt64 = 0x40 // NX_DEVICERALTKEYMASK
+
+func pressWithCommand(_ key: CGKeyCode) -> Int32 {
+    if !AXIsProcessTrusted() { return fail("Harvionyx Flow needs Accessibility permission (System Settings > Privacy & Security > Accessibility).", code: 4) }
+    let source = CGEventSource(stateID: .combinedSessionState)
+    guard let down = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: true),
+          let up = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false) else {
+        return fail("Could not create the key press.", code: 5)
+    }
+    down.flags = .maskCommand
+    up.flags = .maskCommand
+    down.post(tap: .cghidEventTap)
+    usleep(15_000)
+    up.post(tap: .cghidEventTap)
+    usleep(40_000)
+    return 0
+}
+
+// MARK: - App in front and focused field
+
+func stringAttribute(_ element: AXUIElement, _ name: String) -> String {
+    var value: CFTypeRef?
+    if AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success, let text = value as? String { return text }
+    return ""
+}
+
+func elementAttribute(_ element: AXUIElement, _ name: String) -> AXUIElement? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success, let found = value else { return nil }
+    if CFGetTypeID(found) != AXUIElementGetTypeID() { return nil }
+    return (found as! AXUIElement)
+}
+
+func frontApp() -> (name: String, title: String, element: AXUIElement?) {
+    guard let app = NSWorkspace.shared.frontmostApplication else { return ("", "", nil) }
+    let name = app.localizedName ?? app.bundleURL?.deletingPathExtension().lastPathComponent ?? ""
+    if !AXIsProcessTrusted() { return (name, "", nil) }
+    let element = AXUIElementCreateApplication(app.processIdentifier)
+    AXUIElementSetMessagingTimeout(element, 1.0)
+    var title = ""
+    if let window = elementAttribute(element, kAXFocusedWindowAttribute as String) { title = stringAttribute(window, kAXTitleAttribute as String) }
+    return (name, title, element)
+}
+
+func writeForeground() -> Int32 {
+    let front = frontApp()
+    emitJSON(["process": front.name, "title": front.title])
+    return 0
+}
+
+func tail(_ text: String, _ limit: Int = 4000) -> String {
+    return text.count > limit ? String(text.suffix(limit)) : text
+}
+
+func writeContext() -> Int32 {
+    let front = frontApp()
+    var control = ""
+    var password = false
+    var text = ""
+    if let app = front.element, let focused = elementAttribute(app, kAXFocusedUIElementAttribute as String) {
+        AXUIElementSetMessagingTimeout(focused, 1.0)
+        let role = stringAttribute(focused, kAXRoleAttribute as String)
+        let subrole = stringAttribute(focused, kAXSubroleAttribute as String)
+        password = subrole == (kAXSecureTextFieldSubrole as String)
+        if role == (kAXTextFieldRole as String) || role == (kAXComboBoxRole as String) { control = "Edit" }
+        else if role == (kAXTextAreaRole as String) { control = "Document" }
+        else { control = role.hasPrefix("AX") ? String(role.dropFirst(2)) : role }
+        if !password { text = tail(stringAttribute(focused, kAXValueAttribute as String)) }
+    }
+    emitJSON(["process": front.name, "title": front.title, "control": control, "password": password, "text": text])
+    return 0
+}
+
+// MARK: - System audio
+
+var mutedByHelper = false
+
+func runAppleScript(_ script: String) -> String {
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+    task.arguments = ["-e", script]
+    let pipe = Pipe()
+    task.standardOutput = pipe
+    task.standardError = Pipe()
+    do { try task.run() } catch { return "" }
+    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    task.waitUntilExit()
+    return (String(data: data, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+func setMuted(_ muted: Bool) {
+    if muted {
+        if mutedByHelper { return }
+        // Sound that was already muted stays the user's choice.
+        if runAppleScript("output muted of (get volume settings)") == "true" { return }
+        _ = runAppleScript("set volume with output muted")
+        mutedByHelper = true
+    } else if mutedByHelper {
+        _ = runAppleScript("set volume without output muted")
+        mutedByHelper = false
+    }
+}
+
+func handleCommand(_ command: String) -> Bool {
+    if command == "audio-mute" { setMuted(true); return true }
+    if command == "audio-restore" { setMuted(false); return true }
+    return false
+}
+
+func runAudioOnly() -> Int32 {
+    while let line = readLine() {
+        let command = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        if command == "stop" { break }
+        _ = handleCommand(command)
+    }
+    setMuted(false)
+    return 0
+}
+
+func audioCheck() -> Int32 {
+    let state = runAppleScript("output muted of (get volume settings)")
+    if state == "true" || state == "false" {
+        emitLine("{\"type\":\"audio-status\",\"available\":true,\"alreadyMuted\":\(state)}")
+        return 0
+    }
+    emitLine("{\"type\":\"audio-status\",\"available\":false,\"error\":\"System audio could not be read\"}")
+    return 1
+}
+
+// MARK: - Hold-to-talk key
+
+var keyHeld = false
+var heartbeat: DispatchSourceTimer?
+var eventTap: CFMachPort?
+
+func startHeartbeat() {
+    stopHeartbeat()
+    let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global())
+    timer.schedule(deadline: .now() + .milliseconds(250), repeating: .milliseconds(250))
+    timer.setEventHandler { if keyHeld { emitEvent("held") } }
+    timer.resume()
+    heartbeat = timer
+}
+
+func stopHeartbeat() {
+    heartbeat?.cancel()
+    heartbeat = nil
+}
+
+func releaseKey() {
+    if !keyHeld { return }
+    keyHeld = false
+    stopHeartbeat()
+    emitEvent("up")
+}
+
+let tapCallback: CGEventTapCallBack = { _, type, event, _ in
+    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+        if let tap = eventTap { CGEvent.tapEnable(tap: tap, enable: true) }
+        return Unmanaged.passUnretained(event)
+    }
+    if type == .flagsChanged && event.getIntegerValueField(.keyboardEventKeycode) == keyRightOption {
+        let down = (event.flags.rawValue & rightOptionDeviceMask) != 0
+        if down && !keyHeld {
+            if event.flags.contains(.maskShift) {
+                emitEvent("command-toggle")
+            } else {
+                keyHeld = true
+                emitEvent("down")
+                startHeartbeat()
+            }
+        } else if !down {
+            releaseKey()
+        }
+    }
+    return Unmanaged.passUnretained(event)
+}
+
+func runHook() -> Int32 {
+    if !AXIsProcessTrusted() {
+        return fail("Harvionyx Flow needs Accessibility permission (System Settings > Privacy & Security > Accessibility).", code: 2)
+    }
+    let mask = CGEventMask(1 << CGEventType.flagsChanged.rawValue)
+    guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask, callback: tapCallback, userInfo: nil) else {
+        return fail("macOS did not allow the keyboard watcher. Check Accessibility permission.", code: 2)
+    }
+    eventTap = tap
+    let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+    CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+    CGEvent.tapEnable(tap: tap, enable: true)
+
+    // Control commands arrive on stdin; closing stdin stops the helper.
+    DispatchQueue.global().async {
+        while let line = readLine() {
+            let command = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if command == "stop" { break }
+            _ = handleCommand(command)
+        }
+        DispatchQueue.main.async {
+            releaseKey()
+            setMuted(false)
+            exit(0)
+        }
+    }
+    signal(SIGTERM) { _ in exit(0) }
+    signal(SIGINT) { _ in exit(0) }
+    CFRunLoopRun()
+    return 0
+}
+
+// MARK: - Entry
+
+setvbuf(stdout, nil, _IOLBF, 0)
+let arguments = Array(CommandLine.arguments.dropFirst())
+var status: Int32 = 0
+if arguments.count == 1 {
+    switch arguments[0] {
+    case "--paste": status = pressWithCommand(keyV)
+    case "--copy": status = pressWithCommand(keyC)
+    case "--undo": status = pressWithCommand(keyZ)
+    case "--foreground": status = writeForeground()
+    case "--context": status = writeContext()
+    case "--audio-only": status = runAudioOnly()
+    case "--audio-check": status = audioCheck()
+    default: status = fail("Unknown option", code: 64)
+    }
+} else {
+    status = runHook()
+}
+exit(status)

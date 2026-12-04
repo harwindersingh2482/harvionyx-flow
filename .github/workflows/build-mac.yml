@@ -1,0 +1,43 @@
+name: Build macOS DMG
+
+# Builds the Mac app in the macos folder on GitHub's own Macs.
+# Start it from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    name: DMG (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.optional }}
+    defaults:
+      run:
+        working-directory: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Apple Silicon
+            runner: macos-14
+            optional: false
+          - name: Intel
+            runner: macos-15-intel
+            optional: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build the app and the DMG
+        run: bash scripts/build-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Harvionyx-Flow-mac-${{ matrix.name }}
+          path: macos/release/*.dmg
+          if-no-files-found: error

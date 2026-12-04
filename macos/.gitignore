@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build output (rebuilt by npm run build / package:windows)
+dist/
+release/
+build/setup-work/
+python/build/
+python/dist/
+native/*.exe
+tsconfig.tsbuildinfo
+
+# Python caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Test and local data
+.e2e-userdata/
+coverage/
+*.log
+
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Benchmark audio and raw results (regenerate with scripts/bench)
+benchmarks/fixtures/
+benchmarks/raw/
+
+# Voice test set: your own recordings, kept on this computer only
+benchmarks/voice/
+
+# macOS build output
+native/mac/HarvionyxKeyHelper
+build/icon.icns
+.venv-build/

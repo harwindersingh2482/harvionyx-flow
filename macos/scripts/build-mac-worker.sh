@@ -1,0 +1,28 @@
+#!/bin/bash
+# Builds the speech-to-text worker (Python + faster-whisper) as a stand-alone
+# folder, so friends do not need Python on their Mac.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PYTHON="${HARVIONYX_PYTHON:-python3}"
+if ! "$PYTHON" -c 'import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 12) else 1)'; then
+  echo "Python 3.10, 3.11 or 3.12 is needed (found: $("$PYTHON" --version 2>&1)). Set HARVIONYX_PYTHON to one of those." >&2
+  exit 1
+fi
+"$PYTHON" -m venv .venv-build
+# shellcheck disable=SC1091
+source .venv-build/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r python/requirements.txt "PyInstaller==6.22.3"
+rm -rf python/dist python/build
+python -m PyInstaller --noconfirm --clean --onedir --name HarvionyxWhisperWorker \
+  --distpath python/dist --workpath python/build --specpath python/build \
+  --collect-all faster_whisper --collect-all ctranslate2 --collect-all av \
+  --collect-all huggingface_hub --collect-all tokenizers --copy-metadata faster-whisper \
+  python/transcribe.py
+deactivate
+WORKER="python/dist/HarvionyxWhisperWorker/HarvionyxWhisperWorker"
+if [ ! -x "$WORKER" ]; then
+  echo "The worker was not produced: $WORKER" >&2
+  exit 1
+fi
+echo "Built $WORKER"

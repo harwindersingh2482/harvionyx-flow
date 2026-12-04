@@ -1,0 +1,5 @@
+export type RecordingState='idle'|'recording'|'stopped';
+export function formatDuration(seconds:number){const m=Math.floor(seconds/60),s=seconds%60;return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
+export function elapsedSeconds(startedAt:number,now:number){if(!Number.isFinite(startedAt)||startedAt<=0||!Number.isFinite(now)||now<startedAt)return 0;return Math.min(86400,Math.floor((now-startedAt)/1000))}
+export function getSupportedAudioMimeType(){return ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type))??''}
+export function validateRecording(bytes:Uint8Array,mimeType:string){if(!bytes.length)throw new Error('Recording is empty');if(mimeType.includes('webm')&&!(bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3))throw new Error('Invalid WebM audio file');if(mimeType.includes('ogg')&&!(bytes[0]===0x4f&&bytes[1]===0x67&&bytes[2]===0x67&&bytes[3]===0x53))throw new Error('Invalid Ogg audio file');const extension=mimeType.includes('ogg')?'ogg':'webm';return{extension,bytes:bytes.byteLength}}

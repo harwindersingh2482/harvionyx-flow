@@ -1,0 +1,39 @@
+{
+  "name": "harvionyx-flow",
+  "version": "0.6.1",
+  "private": true,
+  "description": "Local-first voice dictation for macOS",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:helper": "bash scripts/build-mac-helper.sh",
+    "build:python-worker": "bash scripts/build-mac-worker.sh",
+    "package:mac": "bash scripts/build-mac.sh",
+    "test": "vitest run",
+    "desktop": "npm run build:helper && npm run build && electron ."
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@echogarden/espeak-ng-emscripten": "^0.3.5",
+    "kokoro-js": "^1.2.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "concurrently": "^9.2.1",
+    "electron": "^40.0.0",
+    "electron-builder": "26.18.1",
+    "jsdom": "^27.2.0",
+    "playwright-core": "^1.65.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "vitest": "^4.0.0",
+    "wait-on": "^9.0.3"
+  },
+  "main": "electron/main.cjs"
+}

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Harvionyx Flow",
+  "version": "1.2.0",
+  "description": "Right-click selected text to draft a reply, summarise, translate, rewrite or listen to it with the Harvionyx Flow app on your PC.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "permissions": ["contextMenus", "storage", "activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1:47821/*"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "action": { "default_title": "Harvionyx Flow: set up" }
+}
