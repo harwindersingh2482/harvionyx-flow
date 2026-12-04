@@ -104,9 +104,9 @@ A DMG cannot be made on Windows. Apple's tools are needed, so pick one of these.
 
 ### Option A: GitHub builds it (no Mac needed)
 
-This folder already contains the recipe: `.github/workflows/build-mac.yml`.
+The recipe is in the repository: `.github/workflows/build-mac.yml` (it builds this `macos` folder).
 
-1. Put this folder in a GitHub repository (a private one is fine).
+1. Open the repository on GitHub.
 2. On GitHub, open the **Actions** tab → **Build macOS DMG** → **Run workflow**.
 3. Wait about 15 to 25 minutes.
 4. Open the finished run and download the files under **Artifacts**. Each one is a zip with a DMG inside: one for Apple Silicon, one for Intel.
