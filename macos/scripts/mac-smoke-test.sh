@@ -40,6 +40,13 @@ else
   "$HELPER" --simulate-hold
   sleep 2
   screencapture -x "$OUT/after-hold.png" 2>/dev/null
+  echo "== Bar over a full-screen app"
+  open -a Safari; sleep 5
+  osascript -e 'tell application "Safari" to activate' -e 'delay 1' -e 'tell application "System Events" to tell process "Safari" to set value of attribute "AXFullScreen" of window 1 to true' 2>&1 \
+    || osascript -e 'tell application "System Events" to keystroke "f" using {control down, command down}' 2>&1
+  sleep 6
+  osascript -e 'tell application "System Events" to tell process "Safari" to get value of attribute "AXFullScreen" of window 1' 2>&1
+  screencapture -x "$OUT/fullscreen.png" 2>/dev/null
   echo "--- app output (last lines)"; tail -30 "$OUT/app.log"
   echo "--- app data"
   find "$HOME/Library/Application Support" -maxdepth 2 -iname "*harvionyx*" 2>/dev/null
