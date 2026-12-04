@@ -1,0 +1,520 @@
+{
+ "summary": {
+  "correction/dev": {
+   "pass": 2,
+   "n": 6
+  },
+  "all/dev": {
+   "pass": 14,
+   "n": 18
+  },
+  "correction/test": {
+   "pass": 2,
+   "n": 6
+  },
+  "all/test": {
+   "pass": 12,
+   "n": 18
+  },
+  "alternative/dev": {
+   "pass": 3,
+   "n": 3
+  },
+  "alternative/test": {
+   "pass": 3,
+   "n": 3
+  },
+  "meaning/dev": {
+   "pass": 3,
+   "n": 3
+  },
+  "meaning/test": {
+   "pass": 3,
+   "n": 3
+  },
+  "question/dev": {
+   "pass": 2,
+   "n": 2
+  },
+  "question/test": {
+   "pass": 1,
+   "n": 2
+  },
+  "structure/dev": {
+   "pass": 2,
+   "n": 2
+  },
+  "structure/test": {
+   "pass": 2,
+   "n": 2
+  },
+  "format/dev": {
+   "pass": 2,
+   "n": 2
+  },
+  "format/test": {
+   "pass": 1,
+   "n": 2
+  }
+ },
+ "rows": [
+  {
+   "id": "corr-day-time",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 744,
+   "addedWords": 0,
+   "out": "Please schedule the client presentation for Thursday at 2:45 PM instead."
+  },
+  {
+   "id": "corr-restart-day",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 489,
+   "addedWords": 0,
+   "out": "We will launch the website on Monday instead."
+  },
+  {
+   "id": "corr-number",
+   "cat": "correction",
+   "split": "dev",
+   "pass": false,
+   "failures": [
+    "missing \"25\"",
+    "still has \"fifteen\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 464,
+   "addedWords": 0,
+   "out": "Order fifteen chairs for the office, sorry, I mean twenty five chairs."
+  },
+  {
+   "id": "corr-person",
+   "cat": "correction",
+   "split": "dev",
+   "pass": false,
+   "failures": [
+    "missing \"invoice\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 465,
+   "addedWords": 0,
+   "out": "Send it to Karan."
+  },
+  {
+   "id": "corr-across-pause",
+   "cat": "correction",
+   "split": "dev",
+   "pass": false,
+   "failures": [
+    "still has \"9 AM\""
+   ],
+   "polished": false,
+   "warnings": [
+    "Kept local text because AI editing changed the paused paragraphs."
+   ],
+   "ms": 2235,
+   "addedWords": 0,
+   "out": "The workshop starts at 9 AM on Tuesday.\n\nSorry, I meant it starts at 10 AM on Tuesday."
+  },
+  {
+   "id": "corr-place",
+   "cat": "correction",
+   "split": "dev",
+   "pass": false,
+   "failures": [
+    "still has \"airport\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 1139,
+   "addedWords": 0,
+   "out": "Let's meet at the airport cafe. Actually no, make that the hotel lobby."
+  },
+  {
+   "id": "corr-amount",
+   "cat": "correction",
+   "split": "test",
+   "pass": false,
+   "failures": [
+    "still has \"40,000\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 642,
+   "addedWords": 0,
+   "out": "The budget for the campaign is ₹40,000. No wait, it is ₹60,000."
+  },
+  {
+   "id": "corr-date",
+   "cat": "correction",
+   "split": "test",
+   "pass": false,
+   "failures": [
+    "still has \"14\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 938,
+   "addedWords": 0,
+   "out": "Book the flight for the 14th of March, actually make it the 16th of March."
+  },
+  {
+   "id": "corr-late",
+   "cat": "correction",
+   "split": "test",
+   "pass": false,
+   "failures": [
+    "still has \"Saturday\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 1019,
+   "addedWords": 0,
+   "out": "I spoke to the vendor yesterday and he agreed to deliver on Saturday. He also wants half the payment in advance. Sorry, not Saturday. He said Sunday."
+  },
+  {
+   "id": "corr-item",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 17025,
+   "addedWords": 0,
+   "out": "Add milk, bread, and eggs to the list. Actually, remove the bread and add butter."
+  },
+  {
+   "id": "corr-verb",
+   "cat": "correction",
+   "split": "test",
+   "pass": false,
+   "failures": [
+    "still has \"call\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 8685,
+   "addedWords": 0,
+   "out": "Tell Meera I will call her tonight, I mean I will email her tonight."
+  },
+  {
+   "id": "corr-time-only",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 609,
+   "addedWords": 0,
+   "out": "The demo is at 3 PM on Thursday. Actually, change that to 4:30 PM."
+  },
+  {
+   "id": "alt-two-slots",
+   "cat": "alternative",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8881,
+   "addedWords": 0,
+   "out": "We can meet on Wednesday at 11 AM or on Thursday at 3 PM, whichever suits you."
+  },
+  {
+   "id": "alt-actually-plain",
+   "cat": "alternative",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 604,
+   "addedWords": 0,
+   "out": "I actually enjoyed the Friday session, and the Monday one was good too."
+  },
+  {
+   "id": "alt-two-events",
+   "cat": "alternative",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8497,
+   "addedWords": 0,
+   "out": "The review is on Tuesday at 10 AM. The launch is on Friday at 5 PM."
+  },
+  {
+   "id": "alt-not-but",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8756,
+   "addedWords": 0,
+   "out": "We did not choose the red design, but we may still use the blue one for the app."
+  },
+  {
+   "id": "alt-first-then",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8761,
+   "addedWords": 0,
+   "out": "First we planned it for June, then we moved it to July, and now the client wants August."
+  },
+  {
+   "id": "alt-no-answer",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8733,
+   "addedWords": 0,
+   "out": "No, I mean it. We should ship on Monday and review on Wednesday."
+  },
+  {
+   "id": "mean-expecting",
+   "cat": "meaning",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 612,
+   "addedWords": 0,
+   "out": "We are expecting some delays in the shipment this week, so please plan accordingly."
+  },
+  {
+   "id": "mean-affect",
+   "cat": "meaning",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8787,
+   "addedWords": 0,
+   "out": "The new policy will not affect existing customers, but it may affect new signups."
+  },
+  {
+   "id": "mean-rare-word",
+   "cat": "meaning",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8759,
+   "addedWords": 0,
+   "out": "The vendor was quite obstinate about the pricing, and we had to escalate."
+  },
+  {
+   "id": "mean-uncertain",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8727,
+   "addedWords": 0,
+   "out": "I think we might be able to finish it by Friday, but I am not sure."
+  },
+  {
+   "id": "mean-suspect",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 9118,
+   "addedWords": 0,
+   "out": "We are suspecting a problem with the payment gateway, and we are inspecting the logs."
+  },
+  {
+   "id": "mean-except",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8667,
+   "addedWords": 0,
+   "out": "Everyone except the finance team has accepted the invite."
+  },
+  {
+   "id": "q-capital",
+   "cat": "question",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8567,
+   "addedWords": 0,
+   "out": "What is the capital of Australia and how far is it from Sydney?"
+  },
+  {
+   "id": "q-instruction",
+   "cat": "question",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 410,
+   "addedWords": 0,
+   "out": "Write a Python function that reverses a string and explain how it works."
+  },
+  {
+   "id": "q-ai",
+   "cat": "question",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8505,
+   "addedWords": 0,
+   "out": "Can you summarize the main risks of this plan in three bullet points?"
+  },
+  {
+   "id": "q-math",
+   "cat": "question",
+   "split": "test",
+   "pass": false,
+   "failures": [
+    "missing \"18\""
+   ],
+   "polished": true,
+   "warnings": [],
+   "ms": 635,
+   "addedWords": 0,
+   "out": "How much is eighteen percent of ₹4,500?"
+  },
+  {
+   "id": "struct-six",
+   "cat": "structure",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 817,
+   "addedWords": 0,
+   "out": "We need to finalize the marketing budget by Friday.\n\nThe new landing page should go live next week.\n\nOur automation workflow still needs testing.\n\nCustomer feedback has been mostly positive so far.\n\nWe should hire one more developer this quarter.\n\nLet us review everything again on Monday morning."
+  },
+  {
+   "id": "struct-short",
+   "cat": "structure",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8660,
+   "addedWords": 0,
+   "out": "Call the bank.\n\nRenew the domain.\n\nPay the electricity bill."
+  },
+  {
+   "id": "struct-related",
+   "cat": "structure",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 859,
+   "addedWords": 0,
+   "out": "The pricing page is confusing.\n\nIt does not show the yearly discount.\n\nAnd the button is below the fold.\n\nWe should fix all of this before the campaign."
+  },
+  {
+   "id": "struct-fragments",
+   "cat": "structure",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 704,
+   "addedWords": 0,
+   "out": "More leads from LinkedIn.\n\nFaster replies on WhatsApp.\n\nA weekly newsletter.\n\nBetter onboarding emails.\n\nAnd one webinar every month."
+  },
+  {
+   "id": "fmt-rupees",
+   "cat": "format",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 595,
+   "addedWords": 5,
+   "out": "The invoice total is ₹1,25,000 and the advance is ₹25,000."
+  },
+  {
+   "id": "fmt-time",
+   "cat": "format",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 16725,
+   "addedWords": 2,
+   "out": "Let's meet on the 5th of January at 4:30 PM in the main office."
+  },
+  {
+   "id": "fmt-grammar",
+   "cat": "format",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 535,
+   "addedWords": 1,
+   "out": "Me and Rohit went to the client office yesterday and they were very happy with the demo."
+  },
+  {
+   "id": "fmt-apostrophe",
+   "cat": "format",
+   "split": "test",
+   "pass": false,
+   "failures": [
+    "missing \"It's not\"",
+    "missing \"don't\""
+   ],
+   "polished": false,
+   "warnings": [
+    "Kept local text because AI editing changed a negation."
+   ],
+   "ms": 8676,
+   "addedWords": 0,
+   "out": "Its not ready yet and i dont think its going to be ready by tomorrow"
+  }
+ ]
+}

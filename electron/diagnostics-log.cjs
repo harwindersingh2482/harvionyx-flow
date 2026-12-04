@@ -1,7 +1,7 @@
 const ALLOWED_DETAIL_KEYS = new Set([
   'component', 'shortcut', 'mode', 'reason', 'helperAvailable', 'exitCode', 'permission', 'model',
   'result', 'code', 'durationMs', 'byteCount', 'recordingState', 'engine', 'version', 'status',
-  'format', 'fileCount', 'electronSandbox', 'platform', 'architecture',
+  'format', 'fileCount', 'purpose', 'polished', 'editor', 'pauseSource', 'pausesHeard', 'breaks', 'reverted', 'confidence', 'sttMs', 'editMs', 'repaired', 'points', 'electronSandbox', 'platform', 'architecture',
 ]);
 
 function createDiagnosticsLog({ filePath, fs, now = () => new Date() }) {

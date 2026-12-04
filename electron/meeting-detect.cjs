@@ -31,7 +31,7 @@ function createMeetingDetector({ getForeground, notify, onAccept, isBusy = () =>
       if (lastPrompt.has(key) && now() - lastPrompt.get(key) < quietMs) return null;
       lastPrompt.set(key, now());
       if (lastPrompt.size > 50) lastPrompt.delete(lastPrompt.keys().next().value);
-      notify({ title: `${found.app} meeting detected`, body: 'Take notes with Harvionyx Flow? Click to start.', onClick: () => onAccept(found) });
+      notify({ title: /meet|huddle/i.test(found.app) ? `${found.app} detected` : `${found.app} meeting detected`, body: 'Take notes with Harvionyx Flow? Click to start.', found, onClick: () => onAccept(found) });
       return found;
     } catch { return null; }
     finally { running = false; }

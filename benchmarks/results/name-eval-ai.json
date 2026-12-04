@@ -1,0 +1,545 @@
+{
+ "note": "Text-level correction cases; not a speech recognition benchmark.",
+ "ai": true,
+ "summary": {
+  "reported": {
+   "pass": 4,
+   "n": 7,
+   "onDevice": 2,
+   "ai": 2
+  },
+  "unseen": {
+   "pass": 9,
+   "n": 11,
+   "onDevice": 7,
+   "ai": 2
+  },
+  "negative": {
+   "pass": 8,
+   "n": 8,
+   "onDevice": 0,
+   "ai": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "rep-n8n-nodict",
+   "group": "reported",
+   "dictionary": false,
+   "pass": false,
+   "by": "",
+   "failures": [
+    "missing \"n8n\"",
+    "still has \"anatan\""
+   ],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 1930
+   },
+   "warnings": [],
+   "ms": 2003,
+   "out": "I built the automation workflow in Anatan and connected it to Google Sheets."
+  },
+  {
+   "id": "rep-n8n-dict",
+   "group": "reported",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [
+     {
+      "heard": "Anetan",
+      "likely": "n8n"
+     }
+    ],
+    "accepted": [
+     {
+      "heard": "Anetan",
+      "term": "n8n",
+      "source": "context"
+     }
+    ],
+    "ms": 685
+   },
+   "warnings": [],
+   "ms": 765,
+   "out": "We run the lead workflow in n8n every morning."
+  },
+  {
+   "id": "rep-verma-nodict",
+   "group": "reported",
+   "dictionary": false,
+   "pass": false,
+   "by": "",
+   "failures": [
+    "missing \"Abhishek Verma\"",
+    "still has \"barma\""
+   ],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 565
+   },
+   "warnings": [],
+   "ms": 18397,
+   "out": "Please send the report to Abhishek Barma before Friday."
+  },
+  {
+   "id": "rep-verma-dict",
+   "group": "reported",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 347
+   },
+   "warnings": [],
+   "ms": 406,
+   "out": "Please send the report to Abhishek Verma before Friday."
+  },
+  {
+   "id": "rep-rishabh-dict",
+   "group": "reported",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [
+     {
+      "heard": "Arishav",
+      "likely": "Rishabh"
+     }
+    ],
+    "accepted": [
+     {
+      "heard": "Arishav",
+      "term": "Rishabh",
+      "source": "context"
+     }
+    ],
+    "ms": 634
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 26197,
+   "out": "I spoke with Rishabh about the launch plan yesterday."
+  },
+  {
+   "id": "rep-rishabh-far-dict",
+   "group": "reported",
+   "dictionary": true,
+   "pass": false,
+   "by": "",
+   "failures": [
+    "missing \"Rishabh\"",
+    "still has \"darisha\""
+   ],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 668
+   },
+   "warnings": [],
+   "ms": 9517,
+   "out": "I spoke with Darisha about the launch plan yesterday."
+  },
+  {
+   "id": "rep-harvionyx-dict",
+   "group": "reported",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 573
+   },
+   "warnings": [],
+   "ms": 636,
+   "out": "The new build of Harvionyx Flow is ready for testing."
+  },
+  {
+   "id": "un-supabase-nodict",
+   "group": "unseen",
+   "dictionary": false,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [
+     {
+      "heard": "Super Base",
+      "likely": "Supabase"
+     }
+    ],
+    "accepted": [
+     {
+      "heard": "Super Base",
+      "term": "Supabase",
+      "source": "context"
+     }
+    ],
+    "ms": 1100
+   },
+   "warnings": [],
+   "ms": 1164,
+   "out": "The login data is stored in Supabase and the frontend is deployed on Vercel."
+  },
+  {
+   "id": "un-kubernetes-nodict",
+   "group": "unseen",
+   "dictionary": false,
+   "pass": false,
+   "by": "",
+   "failures": [
+    "missing \"Kubernetes\"",
+    "still has \"cooper\""
+   ],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 1735
+   },
+   "warnings": [],
+   "ms": 11345,
+   "out": "We deployed the service on Cooper Netties with three replicas."
+  },
+  {
+   "id": "un-zerodha-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [],
+   "ms": 8740,
+   "out": "I moved my mutual funds to Zerodha last month."
+  },
+  {
+   "id": "un-deshmukh-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [],
+   "ms": 462,
+   "out": "Ask Priyanka Deshmukh to approve the purchase order."
+  },
+  {
+   "id": "un-tanmay-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [],
+   "ms": 8766,
+   "out": "Tanmay will join the call at four."
+  },
+  {
+   "id": "un-shreyas-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [],
+   "ms": 312,
+   "out": "I asked Shreyas to review the pull request."
+  },
+  {
+   "id": "un-vaibhav-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [],
+   "ms": 685,
+   "out": "The invoice was raised by Vaibhav from the accounts team."
+  },
+  {
+   "id": "un-postgres-nodict",
+   "group": "unseen",
+   "dictionary": false,
+   "pass": false,
+   "by": "",
+   "failures": [
+    "missing \"Postgres\"",
+    "still has \"post gress\""
+   ],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [
+     {
+      "heard": "Post Gress",
+      "likely": "PostgreSQL"
+     }
+    ],
+    "accepted": [],
+    "ms": 701
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 26173,
+   "out": "The orders table lives in Post Gress and we query it from the dashboard."
+  },
+  {
+   "id": "un-qdrant-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24485,
+   "out": "We store the embeddings in Qdrant and search them from the API."
+  },
+  {
+   "id": "un-thiruvananthapuram-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [],
+   "ms": 8742,
+   "out": "The warehouse in Thiruvananthapuram opens next month."
+  },
+  {
+   "id": "un-gurpreet-dict",
+   "group": "unseen",
+   "dictionary": true,
+   "pass": true,
+   "by": "on-device",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 604
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 25344,
+   "out": "Gurpreet Dhillon confirmed the delivery for Monday."
+  },
+  {
+   "id": "neg-indian-n8n",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 25255,
+   "out": "The Indian market grew faster than any other nation this year."
+  },
+  {
+   "id": "neg-karma-verma",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24409,
+   "out": "She said it was just bad karma and moved on."
+  },
+  {
+   "id": "neg-sharma-verma",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24770,
+   "out": "Rohit Sharma scored a century in the final."
+  },
+  {
+   "id": "neg-quadrant",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24500,
+   "out": "Put that item in the top right quadrant of the chart."
+  },
+  {
+   "id": "neg-sentry-century",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24416,
+   "out": "The sentry at the gate checked every pass."
+  },
+  {
+   "id": "neg-tan-may",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24487,
+   "out": "You may get a tan if you stay out in May."
+  },
+  {
+   "id": "neg-real-name",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": true,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24482,
+   "out": "Rishika and Rishi will present the numbers on Thursday."
+  },
+  {
+   "id": "neg-plain",
+   "group": "negative",
+   "dictionary": true,
+   "pass": true,
+   "by": "ai",
+   "failures": [],
+   "nameCheck": {
+    "asked": false,
+    "proposed": [],
+    "accepted": [],
+    "ms": 0
+   },
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24484,
+   "out": "I will finish the report today and send it to the whole team tomorrow."
+  }
+ ]
+}

@@ -183,7 +183,7 @@ def _pick_language(model, source, preferred_languages):
     return detected, probability
 
 
-def _decode(model, audio_path, language, vocabulary, preferred_languages, progress):
+def _decode(model, audio_path, language, vocabulary, preferred_languages, progress, use_primer=True):
     progress("Transcribing audio")
     source = audio_path
     try:
@@ -195,6 +195,7 @@ def _decode(model, audio_path, language, vocabulary, preferred_languages, progre
     short_clip = seconds is not None and seconds <= SHORT_CLIP_SECONDS
     options = dict(
         beam_size=5,
+        word_timestamps=True,
         vad_filter=True,
         # Short dictations use a gentler speech detector so soft first and
         # last words are not cut; long recordings keep the stricter one.
@@ -217,7 +218,7 @@ def _decode(model, audio_path, language, vocabulary, preferred_languages, progre
         if detected in STYLE_PRIMERS:
             segments, info = model.transcribe(source, language=detected, hotwords=decoding_prompt(detected, vocabulary), **options)
     else:
-        segments, info = model.transcribe(source, language=language, hotwords=decoding_prompt(language, vocabulary), **options)
+        segments, info = model.transcribe(source, language=language, hotwords=decoding_prompt(language if use_primer else "", vocabulary), **options)
     duration = getattr(info, "duration", None)
     pieces = []
     timeline = []
@@ -234,11 +235,24 @@ def _decode(model, audio_path, language, vocabulary, preferred_languages, progre
         end = getattr(segment, "end", None)
         if isinstance(start, (int, float)) and isinstance(end, (int, float)):
             timeline.append({"start": round(float(start), 2), "end": round(float(end), 2), "text": piece})
+            words = getattr(segment, "words", None)
+            if words:
+                timeline[-1]["words"] = [
+                    {"word": w.word, "start": round(float(w.start), 3), "end": round(float(w.end), 3)}
+                    for w in words if w.word and w.start is not None and w.end is not None
+                ]
             if isinstance(duration, (int, float)) and duration > 0:
                 percent = min(99, int(end / duration * 100))
                 if percent >= last_reported + 10:
                     last_reported = percent
                     progress(f"Transcribing audio ({percent}%)")
+    # A short partial echo may be genuine speech. Decode again without the
+    # example sentence instead of deleting potentially genuine words.
+    detected_language = getattr(info, "language", language)
+    primer_words = set(_normalise(STYLE_PRIMERS.get(detected_language, "")))
+    tail = _normalise(pieces[-1]) if pieces else []
+    if use_primer and len(tail) >= 4 and all(word in primer_words for word in tail):
+        return _decode(model, audio_path, detected_language, vocabulary, preferred_languages, progress, use_primer=False)
     text = " ".join(pieces).strip()
     probability = detected_probability if detected_probability is not None else info.language_probability
     return {"text": text, "language": info.language, "languageProbability": probability, "segments": timeline}

@@ -1,0 +1,268 @@
+{
+ "summary": {
+  "correction/test": {
+   "pass": 6,
+   "n": 6
+  },
+  "all/test": {
+   "pass": 18,
+   "n": 18
+  },
+  "alternative/test": {
+   "pass": 3,
+   "n": 3
+  },
+  "meaning/test": {
+   "pass": 3,
+   "n": 3
+  },
+  "question/test": {
+   "pass": 2,
+   "n": 2
+  },
+  "structure/test": {
+   "pass": 2,
+   "n": 2
+  },
+  "format/test": {
+   "pass": 2,
+   "n": 2
+  }
+ },
+ "rows": [
+  {
+   "id": "corr-amount",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 489,
+   "editMs": 474,
+   "addedWords": 0,
+   "out": "The budget for the campaign is ₹60,000."
+  },
+  {
+   "id": "corr-date",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 627,
+   "editMs": 627,
+   "addedWords": 0,
+   "out": "Book the flight for the 16th of March."
+  },
+  {
+   "id": "corr-late",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 842,
+   "editMs": 842,
+   "addedWords": 0,
+   "out": "I spoke to the vendor yesterday and he agreed to deliver on Sunday. He also wants half the payment in advance."
+  },
+  {
+   "id": "corr-item",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 905,
+   "editMs": 904,
+   "addedWords": 0,
+   "out": "Add milk, eggs and butter to the list."
+  },
+  {
+   "id": "corr-verb",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 634,
+   "editMs": 634,
+   "addedWords": 0,
+   "out": "Tell Meera I will email her tonight."
+  },
+  {
+   "id": "corr-time-only",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 689,
+   "editMs": 689,
+   "addedWords": 0,
+   "out": "The demo is at 4:30 PM on Thursday."
+  },
+  {
+   "id": "alt-not-but",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 669,
+   "editMs": 669,
+   "addedWords": 0,
+   "out": "We did not choose the red design, but we may still use the blue one for the app."
+  },
+  {
+   "id": "alt-first-then",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 576,
+   "editMs": 576,
+   "addedWords": 0,
+   "out": "First we planned it for June, then we moved it to July, and now the client wants August."
+  },
+  {
+   "id": "alt-no-answer",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 1000,
+   "editMs": 1000,
+   "addedWords": 0,
+   "out": "No, I mean it. We should ship on Monday and review on Wednesday."
+  },
+  {
+   "id": "mean-uncertain",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 622,
+   "editMs": 620,
+   "addedWords": 0,
+   "out": "I think we might be able to finish it by Friday, but I am not sure."
+  },
+  {
+   "id": "mean-suspect",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 454,
+   "editMs": 454,
+   "addedWords": 0,
+   "out": "We are suspecting a problem with the payment gateway and we are inspecting the logs."
+  },
+  {
+   "id": "mean-except",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 449,
+   "editMs": 449,
+   "addedWords": 0,
+   "out": "Everyone except the finance team has accepted the invite."
+  },
+  {
+   "id": "q-ai",
+   "cat": "question",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 722,
+   "editMs": 722,
+   "addedWords": 0,
+   "out": "Can you summarize the main risks of this plan in three bullet points?"
+  },
+  {
+   "id": "q-math",
+   "cat": "question",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 483,
+   "editMs": 483,
+   "addedWords": 0,
+   "out": "How much is eighteen percent of ₹4,500?"
+  },
+  {
+   "id": "struct-related",
+   "cat": "structure",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 9009,
+   "editMs": 955,
+   "addedWords": 0,
+   "out": "The pricing page is confusing.\n\nIt does not show the yearly discount.\n\nAnd the button is below the fold.\n\nWe should fix all of this before the campaign."
+  },
+  {
+   "id": "struct-fragments",
+   "cat": "structure",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 9539,
+   "editMs": 1482,
+   "addedWords": 0,
+   "out": "More leads from LinkedIn.\n\nFaster replies on WhatsApp.\n\nA weekly newsletter.\n\nBetter onboarding emails.\n\nAnd one webinar every month."
+  },
+  {
+   "id": "fmt-grammar",
+   "cat": "format",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8746,
+   "editMs": 676,
+   "addedWords": 1,
+   "out": "Me and Rohit went to the client office yesterday and they were very happy with the demo."
+  },
+  {
+   "id": "fmt-apostrophe",
+   "cat": "format",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8754,
+   "editMs": 695,
+   "addedWords": 6,
+   "out": "It's not ready yet, and I don't think it's going to be ready by tomorrow."
+  }
+ ]
+}

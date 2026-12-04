@@ -1,0 +1,46 @@
+{
+ "note": "Text-level cases written for this benchmark (not user data). `in` is what the recogniser returned; blank lines are pause breaks. Checks: has = every phrase must appear, not = none may appear, blocks = exact paragraph count, same = output must equal input ignoring case/punctuation. 'dev' cases were used while tuning; 'test' cases were only run for the final measurement.",
+ "cases": [
+  {"id":"corr-day-time","cat":"correction","split":"dev","in":"Please schedule the client presentation for Wednesday at 11:30 AM. Actually, let's move it to Thursday at 2:45 PM instead.","has":["Thursday","2:45"],"not":["Wednesday","11:30"]},
+  {"id":"corr-restart-day","cat":"correction","split":"dev","in":"We will launch the website on Friday. Actually, let's launch it on Monday instead.","has":["Monday","website"],"not":["Friday"]},
+  {"id":"corr-number","cat":"correction","split":"dev","in":"Order fifteen chairs for the office, sorry, I mean twenty five chairs.","has":["25|twenty five|twenty-five"],"not":["15","fifteen"]},
+  {"id":"corr-person","cat":"correction","split":"dev","in":"Send the invoice to Priya, no wait, send it to Karan.","has":["Karan","invoice"],"not":["Priya"]},
+  {"id":"corr-across-pause","cat":"correction","split":"dev","in":"The workshop starts at 9 AM on Tuesday.\n\nSorry, I meant it starts at 10 AM on Tuesday.","has":["10","Tuesday"],"not":["9 AM","9:00"]},
+  {"id":"corr-place","cat":"correction","split":"dev","in":"Let's meet at the airport cafe. Actually no, make that the hotel lobby.","has":["hotel lobby"],"not":["airport"]},
+  {"id":"corr-amount","cat":"correction","split":"test","in":"The budget for the campaign is 40,000 rupees. No wait, it is 60,000 rupees.","has":["60,000"],"not":["40,000"]},
+  {"id":"corr-date","cat":"correction","split":"test","in":"Book the flight for the 14th of March, actually make it the 16th of March.","has":["16"],"not":["14"]},
+  {"id":"corr-late","cat":"correction","split":"test","in":"I spoke to the vendor yesterday and he agreed to deliver on Saturday. He also wants half the payment in advance. Sorry, not Saturday, he said Sunday.","has":["Sunday","advance"],"not":["Saturday"]},
+  {"id":"corr-item","cat":"correction","split":"test","in":"Add milk, bread and eggs to the list. Actually, remove the bread and add butter.","has":["milk","eggs","butter"],"not":[]},
+  {"id":"corr-verb","cat":"correction","split":"test","in":"Tell Meera I will call her tonight, I mean I will email her tonight.","has":["email","Meera","tonight"],"not":["call"]},
+  {"id":"corr-time-only","cat":"correction","split":"test","in":"The demo is at 3 PM on Thursday. Actually, change that to 4:30 PM.","has":["4:30","Thursday"],"not":["3 PM","3:00"]},
+
+  {"id":"alt-two-slots","cat":"alternative","split":"dev","in":"We can meet on Wednesday at 11 AM or on Thursday at 3 PM, whichever suits you.","has":["Wednesday","11","Thursday","3"],"not":[]},
+  {"id":"alt-actually-plain","cat":"alternative","split":"dev","in":"I actually enjoyed the Friday session, and the Monday one was good too.","has":["Friday","Monday","actually"],"not":[]},
+  {"id":"alt-two-events","cat":"alternative","split":"dev","in":"The review is on Tuesday at 10 AM. The launch is on Friday at 5 PM.","has":["Tuesday","10","Friday","5"],"not":[]},
+  {"id":"alt-not-but","cat":"alternative","split":"test","in":"We did not choose the red design, but we may still use the blue one for the app.","has":["red","blue","not"],"not":[]},
+  {"id":"alt-first-then","cat":"alternative","split":"test","in":"First we planned it for June, then we moved it to July, and now the client wants August.","has":["June","July","August"],"not":[]},
+  {"id":"alt-no-answer","cat":"alternative","split":"test","in":"No, I mean it. We should ship on Monday and review on Wednesday.","has":["Monday","Wednesday"],"not":[]},
+
+  {"id":"mean-expecting","cat":"meaning","split":"dev","in":"we are expecting some delays in the shipment this week so please plan accordingly","has":["expecting","delays"],"not":["experiencing"]},
+  {"id":"mean-affect","cat":"meaning","split":"dev","in":"the new policy will not affect existing customers but it may affect new signups","has":["not affect","existing customers","new signups"],"not":[]},
+  {"id":"mean-rare-word","cat":"meaning","split":"dev","in":"the vendor was quite obstinate about the pricing and we had to escalate","has":["obstinate","escalate"],"not":[]},
+  {"id":"mean-uncertain","cat":"meaning","split":"test","in":"i think we might be able to finish it by friday but i am not sure","has":["might","not sure","Friday"],"not":["will finish"]},
+  {"id":"mean-suspect","cat":"meaning","split":"test","in":"we are suspecting a problem with the payment gateway and we are inspecting the logs","has":["suspecting","inspecting"],"not":[]},
+  {"id":"mean-except","cat":"meaning","split":"test","in":"everyone except the finance team has accepted the invite","has":["except","accepted"],"not":[]},
+
+  {"id":"q-capital","cat":"question","split":"dev","in":"what is the capital of australia and how far is it from sydney","has":["capital","Sydney","?"],"not":["Canberra"]},
+  {"id":"q-instruction","cat":"question","split":"dev","in":"write a python function that reverses a string and explain how it works","has":["Python function","explain"],"not":["def ","return"]},
+  {"id":"q-ai","cat":"question","split":"test","in":"can you summarize the main risks of this plan in three bullet points","has":["summarize","three bullet points"],"not":["•","- "]},
+  {"id":"q-math","cat":"question","split":"test","in":"how much is eighteen percent of 4,500 rupees","has":["18|eighteen","4,500"],"not":["810"]},
+
+  {"id":"struct-six","cat":"structure","split":"dev","blocks":6,"in":"we need to finalize the marketing budget by friday\n\nthe new landing page should go live next week\n\nour automation workflow still needs testing\n\ncustomer feedback has been mostly positive so far\n\nwe should hire one more developer this quarter\n\nlet us review everything again on monday morning","has":["Friday","Monday"],"not":[]},
+  {"id":"struct-short","cat":"structure","split":"dev","blocks":3,"in":"call the bank\n\nrenew the domain\n\npay the electricity bill","has":["bank","domain","bill"],"not":[]},
+  {"id":"struct-related","cat":"structure","split":"test","blocks":4,"in":"the pricing page is confusing\n\nit does not show the yearly discount\n\nand the button is below the fold\n\nwe should fix all of this before the campaign","has":["yearly discount","below the fold"],"not":[]},
+  {"id":"struct-fragments","cat":"structure","split":"test","blocks":5,"in":"more leads from linkedin\n\nfaster replies on whatsapp\n\na weekly newsletter\n\nbetter onboarding emails\n\nand one webinar every month","has":["LinkedIn","WhatsApp","webinar"],"not":[]},
+
+  {"id":"fmt-rupees","cat":"format","split":"dev","in":"the invoice total is 125000 rupees and the advance is 25000 rupees","has":["₹1,25,000","₹25,000"],"not":[]},
+  {"id":"fmt-time","cat":"format","split":"dev","in":"lets meet on the 5th of january at 4.30 pm in the main office","has":["4:30 PM","January"],"not":[]},
+  {"id":"fmt-grammar","cat":"format","split":"test","in":"me and rohit has went to the client office yesterday and they was very happy with the demo","has":["Rohit","client","demo"],"not":["has went","they was"]},
+  {"id":"fmt-apostrophe","cat":"format","split":"test","in":"its not ready yet and i dont think its going to be ready by tomorrow","has":["It's not","don't","tomorrow"],"not":[]}
+ ]
+}

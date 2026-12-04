@@ -1,0 +1,39 @@
+{
+  "note": "Reading prompts for the personal voice test. Each entry in `lines` is read aloud; between lines the reader pauses about two seconds. `wer` marks prompts whose raw transcript is compared word by word. `terms` are names that must appear in the final text. `has` / `not` use a|b for equally correct spellings.",
+  "prompts": [
+    { "id": "p01", "kind": "plain", "split": "dev", "wer": true, "lines": ["I will share the updated proposal with the client by tomorrow evening."] },
+    { "id": "p02", "kind": "plain", "split": "dev", "wer": true, "lines": ["Can you check whether the payment gateway is working on the staging server?"] },
+    { "id": "p03", "kind": "plain", "split": "test", "wer": true, "lines": ["We are expecting some delays in the shipment because of the heavy rain."], "has": ["expecting"], "not": ["experiencing"] },
+    { "id": "p04", "kind": "plain", "split": "test", "wer": true, "lines": ["Please remind the marketing team to finalise the campaign budget before the weekly review."] },
+    { "id": "p05", "kind": "plain", "split": "dev", "wer": true, "lines": ["The automation failed last night because the webhook returned an empty response."] },
+    { "id": "p06", "kind": "plain", "split": "test", "wer": true, "lines": ["I don't think we should launch the new landing page until the tracking is fixed."], "has": ["don't|do not"] },
+    { "id": "p07", "kind": "plain", "split": "dev", "wer": true, "lines": ["Let me know if the vendor accepts the revised terms or wants another discussion."] },
+    { "id": "p08", "kind": "plain", "split": "test", "wer": true, "lines": ["Our conversion rate improved after we simplified the checkout form."] },
+    { "id": "p09", "kind": "plain", "split": "dev", "wer": true, "lines": ["Should we move the database backup to the early morning?"], "has": ["?"] },
+    { "id": "p10", "kind": "plain", "split": "test", "wer": true, "lines": ["Please accept the invite, except if you are travelling that day."], "has": ["accept", "except"] },
+
+    { "id": "n01", "kind": "names", "split": "dev", "wer": true, "lines": ["Harwinder will present the Harvionyx roadmap to the investors."], "terms": ["Harwinder", "Harvionyx"] },
+    { "id": "n02", "kind": "names", "split": "test", "wer": true, "lines": ["Ask Rishabh to connect the n8n workflow to the new CRM."], "terms": ["Rishabh", "n8n", "CRM"] },
+    { "id": "n03", "kind": "names", "split": "dev", "wer": true, "lines": ["Abhishek Verma approved the invoice and Aishwarya will release the payment."], "terms": ["Abhishek Verma", "Aishwarya"] },
+    { "id": "n04", "kind": "names", "split": "test", "wer": true, "lines": ["Schedule a call with Aishwarya and Rishabh about the Harvionyx launch."], "terms": ["Aishwarya", "Rishabh", "Harvionyx"] },
+    { "id": "n05", "kind": "names", "split": "dev", "wer": true, "lines": ["Forward the n8n error log to Abhishek Verma and copy Harwinder."], "terms": ["n8n", "Abhishek Verma", "Harwinder"] },
+    { "id": "n06", "kind": "names", "split": "test", "wer": true, "lines": ["Introduce Tanmay Kulkarni to Gurpreet from the Ludhiana office."], "terms": ["Tanmay Kulkarni", "Gurpreet", "Ludhiana"] },
+
+    { "id": "s01", "kind": "pauses", "split": "dev", "wer": true, "blocks": 3, "lines": ["Call the packaging supplier.", "Renew the domain before it expires.", "Send the monthly report to finance."] },
+    { "id": "s02", "kind": "pauses", "split": "test", "wer": true, "blocks": 3, "lines": ["Update the pricing page.", "Reply to the customer complaints.", "Book the meeting room for Thursday."] },
+    { "id": "s03", "kind": "pauses", "split": "dev", "wer": true, "blocks": 6, "lines": ["Check the inventory.", "Approve the leave requests.", "Review the ad spend.", "Test the new workflow.", "Pay the electricity bill.", "Plan the product shoot."] },
+    { "id": "s04", "kind": "pauses", "split": "test", "wer": true, "blocks": 4, "lines": ["Hire a video editor.", "Fix the broken links on the blog.", "Ask the bank about the loan.", "Clean up the old email lists."] },
+    { "id": "s05", "kind": "pauses", "split": "dev", "wer": true, "blocks": 1, "lines": ["The server restarted twice last night and the logs show a memory problem."] },
+    { "id": "s06", "kind": "pauses", "split": "test", "wer": true, "blocks": 1, "hint": "Pause in the middle as if you were thinking.", "lines": ["We should move the launch", "to the second week of next month."] },
+
+    { "id": "c01", "kind": "corrections", "split": "dev", "lines": ["Schedule the client presentation for Wednesday at eleven thirty AM. Actually, let's move it to Thursday at two forty five PM."], "has": ["Thursday", "2:45"], "not": ["Wednesday", "11:30"] },
+    { "id": "c02", "kind": "corrections", "split": "test", "lines": ["Send the report on Friday, no wait, send it on Monday."], "has": ["Monday"], "not": ["Friday"] },
+    { "id": "c03", "kind": "corrections", "split": "dev", "lines": ["Order forty boxes, sorry, I mean sixty boxes."], "has": ["60|sixty"], "not": ["40", "forty"] },
+    { "id": "c04", "kind": "corrections", "split": "test", "hint": "This one is not a correction; both days must stay.", "lines": ["We can meet on Tuesday or on Wednesday, whichever suits you."], "has": ["Tuesday", "Wednesday"] },
+
+    { "id": "f01", "kind": "formats", "split": "dev", "lines": ["The total comes to one lakh twenty five thousand rupees."], "has": ["1,25,000"] },
+    { "id": "f02", "kind": "formats", "split": "test", "lines": ["The meeting is on the fifth of January at four thirty PM."], "has": ["January", "4:30 PM"] },
+    { "id": "f03", "kind": "formats", "split": "dev", "hint": "A dictated question must be written down, not answered.", "lines": ["What is the status of the refund for order number four five two?"], "has": ["?", "refund"], "maxWords": 16 },
+    { "id": "f04", "kind": "formats", "split": "test", "lines": ["We spent forty seven thousand eight hundred and fifty rupees on ads."], "has": ["47,850"] }
+  ]
+}

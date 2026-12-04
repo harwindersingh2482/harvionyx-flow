@@ -28,13 +28,14 @@ describe('cloud speech-to-text', () => {
       expect((init.headers as Record<string, string>).Authorization).toBe('Bearer secret-key');
       const form = init.body as FormData;
       expect(form.get('model')).toBe('whisper-large-v3-turbo');
+      expect(form.getAll('timestamp_granularities[]')).toEqual(['word','segment']);
       expect(form.get('language')).toBe('en');
-      expect(form.get('prompt')).toBe('Harvionyx, Kubernetes');
+      expect(String(form.get('prompt'))).toMatch(/. Glossary: Harvionyx, Kubernetes.$/);
       expect((form.get('file') as File).type).toBe('audio/webm');
       return { ok: true, json: async () => ({ text: ' Hello Harvionyx. ', language: 'english', segments: [{ start: 0, end: 1.2, text: ' Hello Harvionyx. ' }, { start: 'x', end: 2, text: 'bad' }] }) };
     });
     const result = await setup(fetcher).transcribe('groq-1', 'C:\\rec\\a.webm', { language: 'en', vocabulary: ['Harvionyx', ' ', 'Kubernetes'] });
-    expect(result).toEqual({ text: 'Hello Harvionyx.', language: 'english', languageProbability: 1, segments: [{ start: 0, end: 1.2, text: 'Hello Harvionyx.' }], engine: 'cloud' });
+    expect(result).toEqual({ text: 'Hello Harvionyx.', model: 'whisper-large-v3-turbo', language: 'english', languageProbability: 1, segments: [{ start: 0, end: 1.2, text: 'Hello Harvionyx.' }], engine: 'cloud' });
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
@@ -54,6 +55,16 @@ describe('cloud speech-to-text', () => {
   it('reports HTTP failures and malformed responses', async () => {
     await expect(setup(async () => ({ ok: false, status: 401 })).transcribe('groq-1', 'C:\\rec\\a.webm')).rejects.toThrow(/HTTP 401/);
     await expect(setup(async () => ({ ok: true, json: async () => ({}) })).transcribe('groq-1', 'C:\\rec\\a.webm')).rejects.toThrow(/invalid response/);
+  });
+
+  it('retries without timing parameters when a compatible server rejects them', async () => {
+    const requests: string[][] = [];
+    const result = await setup(async (_url:string, init:RequestInit) => {
+      requests.push((init.body as FormData).getAll('timestamp_granularities[]').map(String));
+      return requests.length === 1 ? {ok:false,status:422} : {ok:true,json:async()=>({text:'Ready'})};
+    }).transcribe('groq-1','clip.wav');
+    expect(requests).toEqual([['word','segment'],[]]);
+    expect(result).toMatchObject({text:'Ready'});
   });
 
   it('identifies supported providers and caps the vocabulary prompt', () => {

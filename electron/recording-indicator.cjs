@@ -1,6 +1,11 @@
 const MODES = new Set(['hidden', 'resting', 'recording', 'processing']);
 
-function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath, onAction = () => {}, setIntervalFn = setInterval, clearIntervalFn = clearInterval, hoverPollMs = 33, settings = null }) {
+// A card shown on the bar itself: a detected meeting, or a short message.
+const PROMPT_WIDTH = 360;
+const PROMPT_EXTRA = 76;
+const BAR_HEIGHT = 36;
+
+function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath, onAction = () => {}, setIntervalFn = setInterval, clearIntervalFn = clearInterval, setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout, hoverPollMs = 33, settings = null }) {
   let indicator = null;
   let mode = 'hidden';
   let hovered = false;
@@ -13,6 +18,11 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
   let theme = 'dark';
   let variant = 'dictation';
   let customPosition = null; // Set when user drags the bar to a custom position
+  let prompt = null; // The card on screen: { title, body, accept, onAccept, onDismiss, side, timer, restore }
+  let pending = null; // A card waiting for a recording to finish
+  let restHiddenUntil = 0; // The bar stays away at rest until this time
+  let restTimer = null;
+  let wantsRest = false; // The app last asked for the resting bar
 
   // Load saved position asynchronously at startup
   if (settings) {
@@ -23,7 +33,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     }).catch(() => {});
   }
 
-  function payload() { return { mode, elapsed, level, theme: 'dark', hovered, aiCommandEnabled, language }; }
+  function payload() { return { mode, elapsed, level, theme: 'dark', hovered, aiCommandEnabled, language, prompt: prompt ? { title: prompt.title, body: prompt.body, accept: prompt.accept, side: prompt.side } : null }; }
   function sendUpdate() {
     if (indicator && !indicator.isDestroyed()) indicator.webContents?.send('recording:indicator-update', payload());
   }
@@ -67,10 +77,17 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     });
     setMouseInteractive(false);
     indicator.on('closed', () => { indicator = null; });
+    // The bar is a drag handle, so Windows treats a right-click on it as a
+    // title-bar click; show the bar's own menu instead of the system one.
+    indicator.on('system-context-menu', event => {
+      event?.preventDefault?.();
+      requestMenu();
+    });
     indicator.webContents?.on('did-finish-load', () => { sendVariant(); sendUpdate(); });
     indicator.loadFile(filePath);
     indicator.on('moved', () => {
-      if (!indicator || indicator.isDestroyed()) return;
+      // The window is larger while a card is shown; that is not a user move.
+      if (!indicator || indicator.isDestroyed() || prompt) return;
       const bounds = indicator.getBounds();
       customPosition = { x: bounds.x, y: bounds.y };
       if (settings && typeof settings.update === 'function') {
@@ -106,7 +123,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
   }
 
   function pollHover() {
-    if (mode !== 'resting' || !indicator || indicator.isDestroyed() || typeof screen.getCursorScreenPoint !== 'function') return false;
+    if (prompt || mode !== 'resting' || !indicator || indicator.isDestroyed() || typeof screen.getCursorScreenPoint !== 'function') return false;
     let point;
     try { point = screen.getCursorScreenPoint(); } catch { return false; }
     if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;
@@ -120,7 +137,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     }
     if (inside === hovered) return false;
     hovered = inside;
-    setWidthCentered(hovered ? 150 : 48);
+    setWidthCentered(hovered ? 176 : 48);
     setMouseInteractive(hovered);
     sendUpdate();
     return true;
@@ -138,8 +155,88 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     hoverTimer = null;
   }
 
+  function workAreaFor(bounds) {
+    const display = typeof screen.getDisplayMatching === 'function' ? screen.getDisplayMatching(bounds) : screen.getPrimaryDisplay();
+    return (display && display.workArea) || screen.getPrimaryDisplay().workArea;
+  }
+
+  function present(entry) {
+    const win = createWindow();
+    if (mode === 'hidden') followCursorDisplay();
+    stopHoverPolling();
+    hovered = false;
+    const bounds = win.getBounds();
+    const area = workAreaFor(bounds);
+    const center = bounds.x + bounds.width / 2;
+    // The card opens above the bar, or below it when the bar sits at the top.
+    const above = bounds.y - PROMPT_EXTRA >= area.y;
+    const x = Math.max(area.x + 4, Math.min(area.x + area.width - PROMPT_WIDTH - 4, Math.round(center - PROMPT_WIDTH / 2)));
+    prompt = { ...entry, side: above ? 'above' : 'below', restore: { center, y: bounds.y }, timer: null };
+    win.setBounds({ x, y: above ? bounds.y - PROMPT_EXTRA : bounds.y, width: PROMPT_WIDTH, height: BAR_HEIGHT + PROMPT_EXTRA });
+    pointerInteractive = true;
+    if (typeof win.setIgnoreMouseEvents === 'function') win.setIgnoreMouseEvents(false);
+    if (entry.timeoutMs > 0 && typeof setTimeoutFn === 'function') {
+      prompt.timer = setTimeoutFn(() => { const gone = clearPrompt(); gone?.onDismiss?.('timeout'); }, entry.timeoutMs);
+      prompt.timer?.unref?.();
+    }
+    sendUpdate();
+    if (!win.isVisible?.()) win.showInactive();
+    return true;
+  }
+
+  // Removes the card and gives the window its bar size back.
+  function clearPrompt() {
+    if (!prompt) return null;
+    const gone = prompt;
+    prompt = null;
+    if (gone.timer !== null) clearTimeoutFn(gone.timer);
+    if (indicator && !indicator.isDestroyed()) {
+      const width = mode === 'resting' ? 48 : 184;
+      indicator.setBounds({ x: Math.round(gone.restore.center - width / 2), y: gone.restore.y, width, height: BAR_HEIGHT });
+      if (mode === 'hidden') { pointerInteractive = false; indicator.setIgnoreMouseEvents?.(true); indicator.hide(); }
+      else if (mode === 'resting') { setMouseInteractive(false); startHoverPolling(); }
+      sendUpdate();
+    }
+    return gone;
+  }
+
+  function showPrompt(input, { timeoutMs = 20000 } = {}) {
+    if (!input || typeof input.title !== 'string' || !input.title.trim()) throw new Error('Invalid indicator prompt');
+    const entry = {
+      title: input.title.trim().slice(0, 80),
+      body: typeof input.body === 'string' ? input.body.trim().slice(0, 200) : '',
+      accept: typeof input.accept === 'string' && typeof input.onAccept === 'function' ? input.accept.trim().slice(0, 24) : '',
+      onAccept: typeof input.onAccept === 'function' ? input.onAccept : null,
+      onDismiss: typeof input.onDismiss === 'function' ? input.onDismiss : null,
+      timeoutMs: Number.isFinite(timeoutMs) ? Math.max(0, timeoutMs) : 20000,
+    };
+    // Never cover a dictation in progress: wait until the bar is free.
+    if (mode === 'recording' || mode === 'processing') { pending = entry; return 'queued'; }
+    clearPrompt();
+    present(entry);
+    return 'shown';
+  }
+
+  function dismissPrompt() {
+    pending = null;
+    return Boolean(clearPrompt());
+  }
+
   function setMode(next) {
     if (!MODES.has(next)) throw new Error('Invalid recording indicator state');
+    wantsRest = next === 'resting';
+    if (wantsRest && Date.now() < restHiddenUntil) next = 'hidden';
+    const busy = next === 'recording' || next === 'processing';
+    // A card steps aside for a recording and returns when the bar is free.
+    const carried = clearPrompt();
+    if (carried && busy && !pending) pending = carried;
+    const result = applyMode(next);
+    const again = busy ? null : (carried || pending);
+    if (again) { if (again === pending || !carried) pending = null; present(again); }
+    return result;
+  }
+
+  function applyMode(next) {
     const previousMode = mode;
     mode = next;
     if (mode === 'hidden') {
@@ -153,7 +250,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     if (previousMode !== next && (previousMode === 'hidden' || mode === 'recording')) followCursorDisplay();
     if (mode === 'resting') {
       hovered = (previousMode === 'recording' || previousMode === 'processing') && pointInsideExpandedBar(screen.getCursorScreenPoint?.());
-      setWidthCentered(hovered ? 150 : 48);
+      setWidthCentered(hovered ? 176 : 48);
       setMouseInteractive(hovered);
       startHoverPolling();
     } else if (mode === 'processing') {
@@ -237,10 +334,55 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
   }
 
   function acceptsSender(sender) { return !!indicator && !indicator.isDestroyed() && indicator.webContents === sender; }
+  // "Hide for an hour": the bar stays away while idle, and still appears
+  // for a recording or a card.
+  function showAtRest() {
+    restHiddenUntil = 0;
+    if (restTimer !== null) { clearTimeoutFn(restTimer); restTimer = null; }
+    if (mode === 'hidden' && wantsRest) setMode('resting');
+    return mode;
+  }
+
+  function hideAtRest(ms = 60 * 60 * 1000) {
+    if (!Number.isFinite(ms) || ms <= 0) return showAtRest();
+    restHiddenUntil = Date.now() + ms;
+    if (restTimer !== null) clearTimeoutFn(restTimer);
+    restTimer = setTimeoutFn(() => { restTimer = null; showAtRest(); }, ms);
+    restTimer?.unref?.();
+    if (mode === 'resting') setMode('resting');
+    return mode;
+  }
+
+  // One right-click can arrive twice (from Windows and from the page), so a
+  // second request straight after the first is dropped.
+  let lastMenuAt = 0;
+  function requestMenu() {
+    if (mode !== 'resting' && mode !== 'recording') return false;
+    const at = Date.now();
+    if (at - lastMenuAt < 400) return true;
+    lastMenuAt = at;
+    onAction('menu');
+    return true;
+  }
+
+  // Opens a native menu on the bar. The bar never takes focus, so the app
+  // being typed into keeps it.
+  function popupMenu(menu) {
+    if (!menu || typeof menu.popup !== 'function' || !indicator || indicator.isDestroyed()) return false;
+    try { menu.popup({ window: indicator }); return true; } catch { return false; }
+  }
+
   function handleAction(sender, action) {
-    if (!acceptsSender(sender) || !['start', 'ask-ai', 'notes', 'stop', 'cancel', 'snap', 'language'].includes(action)) return false;
+    if (!acceptsSender(sender) || !['start', 'ask-ai', 'notes', 'text-menu', 'stop', 'cancel', 'snap', 'language', 'menu', 'prompt-accept', 'prompt-dismiss'].includes(action)) return false;
+    if (action === 'prompt-accept' || action === 'prompt-dismiss') {
+      const gone = clearPrompt();
+      if (!gone) return false;
+      if (action === 'prompt-accept') gone.onAccept?.(); else gone.onDismiss?.('dismissed');
+      return true;
+    }
     if (action === 'snap') return snapToNearestEdge();
-    if ((action === 'start' || action === 'ask-ai' || action === 'notes' || action === 'language') && mode !== 'resting') return false;
+    if (action === 'menu') return requestMenu();
+    if ((action === 'start' || action === 'ask-ai' || action === 'notes' || action === 'text-menu' || action === 'language') && mode !== 'resting') return false;
     if ((action === 'stop' || action === 'cancel') && mode !== 'recording') return false;
     onAction(action);
     return true;
@@ -257,6 +399,11 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
   }
 
   function close() {
+    if (restTimer !== null) { clearTimeoutFn(restTimer); restTimer = null; }
+    restHiddenUntil = 0;
+    if (prompt && prompt.timer !== null) clearTimeoutFn(prompt.timer);
+    prompt = null;
+    pending = null;
     mode = 'hidden';
     hovered = false;
     stopHoverPolling();
@@ -264,7 +411,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     indicator = null;
   }
 
-  return Object.freeze({ setMode, setElapsed, setLevel, setTheme, setAICommandEnabled, setLanguage, setVariant, getVariant: () => variant, followCursorDisplay, snapToNearestEdge, acceptsSender, handleAction, pollHover, close, loadPosition, getCustomPosition: () => customPosition, getMode: () => mode, getHovered: () => hovered, isPointerInteractive: () => pointerInteractive });
+  return Object.freeze({ showPrompt, dismissPrompt, getPrompt: () => (prompt ? { title: prompt.title, body: prompt.body, accept: prompt.accept, side: prompt.side } : null), hasPendingPrompt: () => Boolean(pending), setMode, setElapsed, setLevel, setTheme, setAICommandEnabled, setLanguage, setVariant, getVariant: () => variant, followCursorDisplay, snapToNearestEdge, acceptsSender, handleAction, pollHover, close, loadPosition, getCustomPosition: () => customPosition, getMode: () => mode, hideAtRest, showAtRest, popupMenu, isHiddenAtRest: () => Date.now() < restHiddenUntil, getHovered: () => hovered, isPointerInteractive: () => pointerInteractive });
 }
 
 module.exports = { MODES, createRecordingIndicator };

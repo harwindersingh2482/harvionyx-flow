@@ -1,0 +1,268 @@
+{
+ "summary": {
+  "correction/dev": {
+   "pass": 6,
+   "n": 6
+  },
+  "all/dev": {
+   "pass": 18,
+   "n": 18
+  },
+  "alternative/dev": {
+   "pass": 3,
+   "n": 3
+  },
+  "meaning/dev": {
+   "pass": 3,
+   "n": 3
+  },
+  "question/dev": {
+   "pass": 2,
+   "n": 2
+  },
+  "structure/dev": {
+   "pass": 2,
+   "n": 2
+  },
+  "format/dev": {
+   "pass": 2,
+   "n": 2
+  }
+ },
+ "rows": [
+  {
+   "id": "corr-day-time",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 660,
+   "editMs": 650,
+   "addedWords": 0,
+   "out": "Please schedule the client presentation for Thursday at 2:45 PM instead."
+  },
+  {
+   "id": "corr-restart-day",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 751,
+   "editMs": 750,
+   "addedWords": 0,
+   "out": "We will launch the website on Monday instead."
+  },
+  {
+   "id": "corr-number",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 728,
+   "editMs": 727,
+   "addedWords": 0,
+   "out": "Order twenty five chairs for the office."
+  },
+  {
+   "id": "corr-person",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 490,
+   "editMs": 489,
+   "addedWords": 0,
+   "out": "Send the invoice to Karan."
+  },
+  {
+   "id": "corr-across-pause",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8369,
+   "editMs": 309,
+   "addedWords": 0,
+   "out": "The workshop starts at 10 AM on Tuesday."
+  },
+  {
+   "id": "corr-place",
+   "cat": "correction",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 16515,
+   "editMs": 358,
+   "addedWords": 0,
+   "out": "Let's meet at the hotel lobby."
+  },
+  {
+   "id": "alt-two-slots",
+   "cat": "alternative",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 606,
+   "editMs": 606,
+   "addedWords": 0,
+   "out": "We can meet on Wednesday at 11 AM or on Thursday at 3 PM, whichever suits you."
+  },
+  {
+   "id": "alt-actually-plain",
+   "cat": "alternative",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 17267,
+   "editMs": 1101,
+   "addedWords": 0,
+   "out": "I actually enjoyed the Friday session, and the Monday one was good too."
+  },
+  {
+   "id": "alt-two-events",
+   "cat": "alternative",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8676,
+   "editMs": 618,
+   "addedWords": 0,
+   "out": "The review is on Tuesday at 10 AM. The launch is on Friday at 5 PM."
+  },
+  {
+   "id": "mean-expecting",
+   "cat": "meaning",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8629,
+   "editMs": 558,
+   "addedWords": 0,
+   "out": "We are expecting some delays in the shipment this week, so please plan accordingly."
+  },
+  {
+   "id": "mean-affect",
+   "cat": "meaning",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8700,
+   "editMs": 644,
+   "addedWords": 0,
+   "out": "The new policy will not affect existing customers, but it may affect new signups."
+  },
+  {
+   "id": "mean-rare-word",
+   "cat": "meaning",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8726,
+   "editMs": 676,
+   "addedWords": 0,
+   "out": "The vendor was quite obstinate about the pricing, and we had to escalate."
+  },
+  {
+   "id": "q-capital",
+   "cat": "question",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8709,
+   "editMs": 650,
+   "addedWords": 0,
+   "out": "What is the capital of Australia and how far is it from Sydney?"
+  },
+  {
+   "id": "q-instruction",
+   "cat": "question",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8912,
+   "editMs": 855,
+   "addedWords": 0,
+   "out": "Write a Python function that reverses a string and explain how it works."
+  },
+  {
+   "id": "struct-six",
+   "cat": "structure",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8872,
+   "editMs": 812,
+   "addedWords": 0,
+   "out": "We need to finalize the marketing budget by Friday.\n\nThe new landing page should go live next week.\n\nOur automation workflow still needs testing.\n\nCustomer feedback has been mostly positive so far.\n\nWe should hire one more developer this quarter.\n\nLet us review everything again on Monday morning."
+  },
+  {
+   "id": "struct-short",
+   "cat": "structure",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 833,
+   "editMs": 833,
+   "addedWords": 0,
+   "out": "Call the bank.\n\nRenew the domain.\n\nPay the electricity bill."
+  },
+  {
+   "id": "fmt-rupees",
+   "cat": "format",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8804,
+   "editMs": 750,
+   "addedWords": 5,
+   "out": "The invoice total is ₹1,25,000 and the advance is ₹25,000."
+  },
+  {
+   "id": "fmt-time",
+   "cat": "format",
+   "split": "dev",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 657,
+   "editMs": 656,
+   "addedWords": 2,
+   "out": "Let's meet on the 5th of January at 4:30 PM in the main office."
+  }
+ ]
+}

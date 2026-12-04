@@ -4,6 +4,7 @@
 // the user's own snippets and replacements.
 
 const { applyBacktrack } = require('./backtrack.cjs');
+const { repairSpeech } = require('./speech-repair.cjs');
 
 const FILLER_PATTERN = /(^|[\s,.;!?])(?:u+m+|u+h+|e+r+m+|e+r+|h+m+m*|m+h+m+|a+h+)(?=$|[\s,.;!?])[,]?/gi;
 
@@ -43,7 +44,7 @@ function removeOkTics(text) {
 
 // "the the plan" -> "the plan", "I I think" -> "I think".
 function removeStutters(text) {
-  return text.replace(/(?<![\p{L}\p{N}'’])([\p{L}'’]+)(?:[\s,]+\1(?![\p{L}\p{N}'’]))+/giu, (match, word) => (DOUBLE_OK.has(word.toLocaleLowerCase()) ? match : word));
+  return text.replace(/(?<![\p{L}\p{N}'’])([\p{L}'’]+)(?:[ \t,]+\1(?![\p{L}\p{N}'’]))+/giu, (match, word) => (DOUBLE_OK.has(word.toLocaleLowerCase()) ? match : word));
 }
 
 function removeFillers(text) {
@@ -60,7 +61,7 @@ function applyVoiceCommands(text) {
     guard += 1;
   }
   result = result
-    .replace(/[\s,.]*\bnew\s+paragraph\b[\s,.]*/gi, '\n\n')
+    .replace(/[\s,]*\b(?:start\s+a\s+new\s+paragraph|new\s+paragraph|new\s+point)\b[\s,.]*/gi, '\n\n')
     .replace(/[\s,.]*\bnew\s+line\b[\s,.]*/gi, '\n');
   return result;
 }
@@ -149,7 +150,17 @@ function formatDictation(text, options = {}) {
   let result = text.replace(/\r\n?/g, '\n');
   if (options.removeFillers !== false) result = removeFillers(result);
   if (options.voiceCommands !== false) result = applyVoiceCommands(result);
-  if (options.backtrack) result = applyBacktrack(result);
+  if (options.backtrack) {
+    // Restarts, restated instructions and doubled words first; the short
+    // in-clause corrections after.
+    const repaired = repairSpeech(result, { words: options.words });
+    if (typeof options.onRepairs === 'function' && repaired.repairs.length) options.onRepairs(repaired.repairs);
+    result = applyBacktrack(repaired.text);
+  } else if (options.removeFillers !== false) {
+    const repaired = repairSpeech(result, { words: options.words, corrections: false });
+    if (typeof options.onRepairs === 'function' && repaired.repairs.length) options.onRepairs(repaired.repairs);
+    result = repaired.text;
+  }
   result = tidySpacing(result);
   if (result) result = capitaliseSentences(result);
   result = applySnippets(result, options.snippets);

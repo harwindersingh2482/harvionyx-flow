@@ -47,12 +47,26 @@ function createHistoryStore(filePath, io) {
           model: typeof entry.model === 'string' ? entry.model.slice(0, 32) : '',
           language: typeof entry.language === 'string' ? entry.language.slice(0, 32) : '',
         };
+        const review = entry.review;
+        if (review && typeof review.raw === 'string' && typeof review.cleaned === 'string'
+            && review.raw.length <= 100000 && review.cleaned.length <= 100000) {
+          row.review = { raw: review.raw, cleaned: review.cleaned, engine: String(review.engine || '').slice(0,32),
+            model: String(review.model || '').slice(0,128), editor: String(review.editor || '').slice(0,100) };
+        }
         if (Number.isFinite(entry.durationSeconds) && entry.durationSeconds >= 0) row.durationSeconds = Math.min(86400, Math.round(entry.durationSeconds));
         if (Number.isInteger(entry.wordCount) && entry.wordCount >= 0) row.wordCount = entry.wordCount;
         if (typeof entry.appName === 'string' && entry.appName) row.appName = entry.appName.slice(0, 80);
         if (['dictation', 'command', 'transform'].includes(entry.purpose)) row.purpose = entry.purpose;
         if (typeof entry.originalText === 'string' && entry.originalText.trim() && entry.originalText.trim() !== row.text && entry.originalText.length <= 100000) row.originalText = entry.originalText.trim();
         if (Number.isInteger(entry.processingMs) && entry.processingMs >= 0) row.processingMs = Math.min(600000, entry.processingMs);
+        const quality = entry.quality;
+        if (quality && typeof quality === 'object') {
+          // Numbers and short labels only: no words from the dictation.
+          const safe = {};
+          for (const key of ['editor', 'pauseSource']) if (typeof quality[key] === 'string' && /^[a-z+ -]{1,32}$/.test(quality[key])) safe[key] = quality[key];
+          for (const key of ['pausesHeard', 'breaks', 'reverted', 'confidence', 'sttMs', 'editMs']) if (Number.isFinite(quality[key]) && quality[key] >= 0) safe[key] = Math.min(600000, Math.round(quality[key] * 100) / 100);
+          if (Object.keys(safe).length) row.quality = safe;
+        }
         await write([...rows, row].slice(-1000));
         return row;
       });

@@ -31,3 +31,10 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Benchmark audio and raw results (regenerate with scripts/bench)
+benchmarks/fixtures/
+benchmarks/raw/
+
+# Voice test set: your own recordings, kept on this computer only
+benchmarks/voice/

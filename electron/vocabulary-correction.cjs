@@ -12,6 +12,8 @@ const STOPWORDS = new Set(('a an and are as at be but by can do for from had has
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}'’]*/gu;
 
+const { accentKey } = require('./pronunciation.cjs');
+
 function lettersOnly(text) {
   return text.toLocaleLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '');
 }
@@ -65,11 +67,12 @@ function similarity(a, b) {
 // A plain lowercase dictionary word ("budget") is left to Whisper's hint.
 function isDistinctive(term) {
   const letters = lettersOnly(term);
-  if (letters.length < 4) return false;
+  // Three characters are enough only for an identifier with a digit ("n8n").
+  if (letters.length < 3 || (letters.length < 4 && !/\p{N}/u.test(term))) return false;
   return /\p{Lu}/u.test(term) || /\p{N}/u.test(term) || /\s/.test(term.trim());
 }
 
-function prepareTerms(vocabulary) {
+function prepareTerms(vocabulary, aliases) {
   if (!Array.isArray(vocabulary)) return [];
   const seen = new Set();
   const terms = [];
@@ -80,7 +83,12 @@ function prepareTerms(vocabulary) {
     if (!term || seen.has(key) || !isDistinctive(term)) continue;
     seen.add(key);
     const words = term.split(/\s+/).length;
-    terms.push({ term, words, letters: lettersOnly(term), sound: soundKey(term) });
+    // Forms this term was heard as before (taught by voice, or learned from a fix).
+    const heard = aliases instanceof Map ? (aliases.get(key) || []) : [];
+    terms.push({
+      term, words, letters: lettersOnly(term), sound: soundKey(term), accent: accentKey(term),
+      aliases: heard.map(item => ({ letters: lettersOnly(item), accent: accentKey(item) })).filter(alias => alias.letters.length >= 3),
+    });
   }
   return terms;
 }
@@ -96,6 +104,12 @@ function matchScore(candidate, entry, size) {
     const ordinaryWord = size === 1 && entry.words === 1 && !/[\p{N}]/u.test(entry.term) && !/.\p{Lu}/u.test(entry.term);
     return ordinaryWord ? 0 : 1;
   }
+  // A form this term was heard as before. The exact form is trusted; a close
+  // variant of it must be written like a name.
+  for (const alias of entry.aliases || []) {
+    if (letters === alias.letters) return 0.97;
+    if (Math.abs(letters.length - alias.letters.length) <= 2 && similarity(letters, alias.letters) >= 0.75 && accentKey(candidate) === alias.accent && (size > 1 || /^\p{Lu}/u.test(candidate))) return 0.84;
+  }
   // Very different lengths are different words.
   if (Math.abs(letters.length - entry.letters.length) > Math.max(2, Math.round(entry.letters.length * 0.3))) return 0;
   const spelling = similarity(letters, entry.letters);
@@ -106,6 +120,20 @@ function matchScore(candidate, entry, size) {
   // lone lowercase word is usually a real word ("sentry" is not "Century").
   const looksLikeName = size > 1 || /^\p{Lu}/u.test(candidate);
   if (sound && spelling >= 0.7 && looksLikeName) return 0.85 + spelling / 100;
+  // One of the user's own names heard with a commonly confused sound (b/v,
+  // d/t) and otherwise spelled the same: "Baibhav" for "Vaibhav".
+  if (entry.personal && size === 1 && entry.words === 1 && spelling >= 0.8 && /^\p{Lu}/u.test(candidate) && accentKey(candidate) === entry.accent) return 0.84;
+  // A full name of several words where one word was heard with a commonly
+  // confused sound (b/v, d/t). Several words agreeing is strong evidence.
+  if (size > 1 && entry.words > 1 && size === entry.words && spelling >= 0.7 && /^\p{Lu}/u.test(candidate) && accentKey(candidate) === entry.accent) return 0.83;
+  // For long proper names, allow one missing interior consonant when
+  // both ends agree. Restrict this weaker evidence to personal terms.
+  if (entry.personal && size === 1 && entry.words === 1 && /^\p{Lu}\p{L}{7,}$/u.test(candidate)
+      && entry.letters.length >= 8 && spelling >= 0.62 && letters.slice(0, 3) === entry.letters.slice(0, 3)) {
+    const key = soundKey(candidate);
+    if (key.length >= 5 && entry.sound.length >= 5 && key.endsWith(entry.sound.slice(-3))
+        && editDistance(key, entry.sound) <= 1) return sound ? 0.81 : 0.78;
+  }
   return 0;
 }
 
@@ -122,9 +150,11 @@ function tokenize(text) {
   return tokens;
 }
 
-function correctVocabulary(text, vocabulary, { maxCorrections = 20 } = {}) {
+function correctVocabulary(text, vocabulary, { maxCorrections = 20, personal = vocabulary, aliases } = {}) {
   if (typeof text !== 'string' || !text.trim()) return { text: typeof text === 'string' ? text : '', corrections: [] };
-  const terms = prepareTerms(vocabulary);
+  const terms = prepareTerms(vocabulary, aliases);
+  const trusted = new Set(Array.isArray(personal) ? personal : []);
+  for (const entry of terms) entry.personal = trusted.has(entry.term);
   if (!terms.length) return { text, corrections: [] };
   const tokens = tokenize(text);
   const edits = [];
@@ -144,11 +174,15 @@ function correctVocabulary(text, vocabulary, { maxCorrections = 20 } = {}) {
         const heard = text.slice(run[0].start, run[run.length - 1].end);
         if (heard === entry.term) { best = { size, entry, score: 2, heard }; break; }
         const score = matchScore(heard, entry, size);
+        if (best && score >= 0.78 && score <= 0.81 && best.score >= 0.78 && best.score <= 0.81 && best.entry !== entry) {
+          best.ambiguous = true;
+          continue;
+        }
         if (score > 0 && (!best || score > best.score || (score === best.score && size > best.size))) best = { size, entry, score, heard };
       }
       if (best?.score === 2) break;
     }
-    if (best) {
+    if (best && !best.ambiguous) {
       const run = tokens.slice(index, index + best.size);
       if (best.heard !== best.entry.term) {
         edits.push({ start: run[0].start, end: run[run.length - 1].end, heard: best.heard, term: best.entry.term });
@@ -195,4 +229,20 @@ function prioritiseVocabulary(vocabulary, budgetChars = 600) {
   return chosen;
 }
 
-module.exports = { correctVocabulary, prioritiseVocabulary, soundKey, similarity, isDistinctive };
+// Writes a dictionary term with the user's own capitalisation when the same
+// letters were written in another case ("N8N" -> "n8n", "github" -> "GitHub").
+// Only terms with unusual casing qualify, so an ordinary word in the
+// dictionary never recapitalises normal prose.
+function restoreTermCasing(text, vocabulary) {
+  if (typeof text !== 'string' || !Array.isArray(vocabulary)) return text;
+  let result = text;
+  for (const raw of vocabulary) {
+    const term = typeof raw === 'string' ? raw.trim() : '';
+    if (term.length < 2 || term.length > 80 || /\s/.test(term) || /^\p{Lu}?\p{Ll}+$/u.test(term) || !/^[\p{L}\p{N}][\p{L}\p{N}._+#-]*$/u.test(term)) continue;
+    const pattern = new RegExp('(?<![\\p{L}\\p{N}])' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'giu');
+    result = result.replace(pattern, term);
+  }
+  return result;
+}
+
+module.exports = { correctVocabulary, prioritiseVocabulary, soundKey, similarity, isDistinctive, restoreTermCasing };

@@ -1,0 +1,56 @@
+{
+  "note": "SYNTHETIC fixtures: Windows SAPI text-to-speech with exact, known silences. They measure pause handling and formatting, not accent robustness. `gap` is the silence in seconds after a part. `brk` marks an intended point boundary; `strict` marks a gap that only strict mode should honour.",
+  "voices": ["Microsoft David Desktop", "Microsoft Zira Desktop"],
+  "fixtures": [
+    { "id": "six-2.0", "split": "dev", "parts": [
+      { "t": "We need to finalize the marketing budget by Friday.", "gap": 2.0, "brk": true },
+      { "t": "The new landing page should go live next week.", "gap": 2.0, "brk": true },
+      { "t": "Our automation workflow still needs testing.", "gap": 2.0, "brk": true },
+      { "t": "Customer feedback has been mostly positive so far.", "gap": 2.0, "brk": true },
+      { "t": "We should hire one more developer this quarter.", "gap": 2.0, "brk": true },
+      { "t": "Let us review everything again on Monday morning.", "gap": 0 } ] },
+    { "id": "six-1.5", "split": "dev", "parts": [
+      { "t": "The supplier confirmed the delivery for Tuesday.", "gap": 1.5, "brk": true },
+      { "t": "Payment terms are thirty days from the invoice.", "gap": 1.5, "brk": true },
+      { "t": "We still need a signed copy of the contract.", "gap": 1.5, "brk": true },
+      { "t": "The warehouse team wants two extra people.", "gap": 1.5, "brk": true },
+      { "t": "Shipping costs went up by eight percent.", "gap": 1.5, "brk": true },
+      { "t": "I will send a summary to everyone tonight.", "gap": 0 } ] },
+    { "id": "six-1.2", "split": "test", "parts": [
+      { "t": "Open the dashboard and check the weekly numbers.", "gap": 1.25, "brk": true },
+      { "t": "Email the client about the delayed shipment.", "gap": 1.25, "brk": true },
+      { "t": "Book a meeting room for Thursday afternoon.", "gap": 1.25, "brk": true },
+      { "t": "Update the pricing page before the launch.", "gap": 1.25, "brk": true },
+      { "t": "Ask the design team for the new logo files.", "gap": 1.25, "brk": true },
+      { "t": "Remind everyone about the holiday schedule.", "gap": 0 } ] },
+    { "id": "six-hesitant", "split": "test", "parts": [
+      { "t": "We need to finalize", "gap": 0.6 },
+      { "t": "the marketing budget by Friday.", "gap": 2.0, "brk": true },
+      { "t": "The new landing page", "gap": 0.7 },
+      { "t": "should go live next week.", "gap": 2.0, "brk": true },
+      { "t": "Our automation workflow", "gap": 0.5 },
+      { "t": "still needs testing.", "gap": 2.0, "brk": true },
+      { "t": "Customer feedback has been", "gap": 0.8 },
+      { "t": "mostly positive so far.", "gap": 2.0, "brk": true },
+      { "t": "We should hire", "gap": 0.6 },
+      { "t": "one more developer this quarter.", "gap": 2.0, "brk": true },
+      { "t": "Let us review everything", "gap": 0.7 },
+      { "t": "again on Monday morning.", "gap": 0 } ] },
+    { "id": "continuous", "split": "dev", "parts": [
+      { "t": "Thanks for sending the report yesterday.", "gap": 0.35 },
+      { "t": "I read it this morning and it looks good.", "gap": 0.4 },
+      { "t": "We can discuss the details when we meet.", "gap": 0 } ] },
+    { "id": "correction-across-pause", "split": "test", "parts": [
+      { "t": "Please schedule the client presentation for Wednesday at eleven thirty A M.", "gap": 1.6 },
+      { "t": "Actually, let's move it to Thursday at two forty five P M instead.", "gap": 0 } ] },
+    { "id": "unfinished-thought", "split": "test", "parts": [
+      { "t": "I think the most important thing is", "gap": 1.4, "strict": true },
+      { "t": "to ensure that our technology remains reliable, affordable, and easy to use.", "gap": 0 } ] },
+    { "id": "mixed-gaps", "split": "dev", "parts": [
+      { "t": "The first quarter results were better than expected.", "gap": 1.3, "brk": true },
+      { "t": "Revenue grew", "gap": 0.8 },
+      { "t": "by seventeen point five percent.", "gap": 2.5, "brk": true },
+      { "t": "Next quarter we will focus on retention.", "gap": 0 } ] }
+  ],
+  "noisy": ["six-2.0", "six-hesitant"]
+}

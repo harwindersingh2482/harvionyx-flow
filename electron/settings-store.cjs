@@ -1,10 +1,10 @@
 const path = require('node:path');
 
-const ALLOWED = new Set(['shortcut', 'shortcutMode', 'language', 'formatting', 'theme', 'vocabulary', 'personalInstructions', 'saveRecordings', 'aiCommandShortcutEnabled', 'aiCommandSilenceSeconds', 'spokenEmojisEnabled', 'launchAtLogin', 'closeToTray', 'showFloatingBarAtRest', 'muteSystemAudioWhileRecording', 'transcriptionEngine', 'transcriptionProviderId', 'localModel', 'aiProviderId', 'removeFillers', 'voiceCommands', 'snippets', 'replacements', 'appStyles', 'pasteLastShortcutEnabled', 'floatingBarPosition', 'dictationShortcutKey', 'aiCommandShortcutKey', 'autoCorrectTerms', 'micNoiseSuppression', 'preferredLanguages', 'cloudTranscriptionModel', 'backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'styleSamples', 'transforms', 'transformShortcutEnabled', 'defaultTransformId', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio', 'learnedWords', 'gpuAcceleration', 'checkForUpdates']);
+const ALLOWED = new Set(['microphoneId', 'meetingAutoStart', 'shortcut', 'shortcutMode', 'language', 'formatting', 'theme', 'vocabulary', 'personalInstructions', 'saveRecordings', 'aiCommandShortcutEnabled', 'aiCommandSilenceSeconds', 'spokenEmojisEnabled', 'launchAtLogin', 'closeToTray', 'showFloatingBarAtRest', 'muteSystemAudioWhileRecording', 'transcriptionEngine', 'transcriptionProviderId', 'localModel', 'aiProviderId', 'removeFillers', 'voiceCommands', 'snippets', 'replacements', 'appStyles', 'pasteLastShortcutEnabled', 'floatingBarPosition', 'dictationShortcutKey', 'aiCommandShortcutKey', 'autoCorrectTerms', 'micNoiseSuppression', 'preferredLanguages', 'cloudTranscriptionModel', 'pauseLayout', 'pauseSeconds', 'pauseMode', 'pauseAdaptive', 'dictationTrace', 'termRepair', 'autoLists', 'knownTerms', 'aiBackupModel', 'pronunciations', 'qualityReview', 'backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'styleSamples', 'transforms', 'transformShortcutEnabled', 'defaultTransformId', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio', 'learnedWords', 'gpuAcceleration', 'checkForUpdates']);
 const LANGUAGES = new Set(require('./languages.cjs').LANGUAGE_CODES);
 const FORMATTING = new Set(['raw', 'clean', 'professional']);
 const THEMES = new Set(['dark', 'light']);
-const DEFAULTS = Object.freeze({ shortcut: 'CapsLock', shortcutMode: 'hold', language: 'auto', formatting: 'clean', theme: 'dark', vocabulary: [], personalInstructions: '', saveRecordings: true, aiCommandShortcutEnabled: false, aiCommandSilenceSeconds: 3, spokenEmojisEnabled: true, launchAtLogin: false, closeToTray: true, showFloatingBarAtRest: false, muteSystemAudioWhileRecording: true, transcriptionEngine: 'local', transcriptionProviderId: '', localModel: 'small', aiProviderId: '', removeFillers: true, voiceCommands: true, snippets: [], replacements: [], appStyles: { messaging: 'formal', work: 'formal', email: 'formal', other: 'formal' }, pasteLastShortcutEnabled: true, floatingBarPosition: null, dictationShortcutKey: 'CapsLock', aiCommandShortcutKey: 'Shift+CapsLock', autoCorrectTerms: true, micNoiseSuppression: false, preferredLanguages: [], cloudTranscriptionModel: '', backtrack: true, autoLearnWords: true, contextAwareness: true, contextToAI: false, developerMode: true, escToCancel: true, doubleTapHandsFree: true, styleSamples: { messaging: [], work: [], email: [], other: [] }, transforms: [], transformShortcutEnabled: true, defaultTransformId: 'polish', undoAIShortcutEnabled: true, scratchpadShortcutEnabled: true, meetingDetection: true, meetingLiveTranscript: true, meetingDeleteAudio: false, learnedWords: [], gpuAcceleration: true, checkForUpdates: true });
+const DEFAULTS = Object.freeze({ microphoneId: '', meetingAutoStart: false, shortcut: 'CapsLock', shortcutMode: 'hold', language: 'auto', formatting: 'clean', theme: 'dark', vocabulary: [], personalInstructions: '', saveRecordings: true, aiCommandShortcutEnabled: false, aiCommandSilenceSeconds: 3, spokenEmojisEnabled: true, launchAtLogin: false, closeToTray: true, showFloatingBarAtRest: false, muteSystemAudioWhileRecording: true, transcriptionEngine: 'local', transcriptionProviderId: '', localModel: 'small', aiProviderId: '', removeFillers: true, voiceCommands: true, snippets: [], replacements: [], appStyles: { messaging: 'formal', work: 'formal', email: 'formal', other: 'formal' }, pasteLastShortcutEnabled: true, floatingBarPosition: null, dictationShortcutKey: 'CapsLock', aiCommandShortcutKey: 'Shift+CapsLock', autoCorrectTerms: true, micNoiseSuppression: false, preferredLanguages: [], cloudTranscriptionModel: '', pauseLayout: 'paragraphs', pauseMode: 'smart', pauseSeconds: 1.1, pauseAdaptive: true, dictationTrace: false, termRepair: true, autoLists: true, knownTerms: true, aiBackupModel: '', pronunciations: [], qualityReview: false, backtrack: true, autoLearnWords: true, contextAwareness: true, contextToAI: false, developerMode: true, escToCancel: true, doubleTapHandsFree: true, styleSamples: { messaging: [], work: [], email: [], other: [] }, transforms: [], transformShortcutEnabled: true, defaultTransformId: 'polish', undoAIShortcutEnabled: true, scratchpadShortcutEnabled: true, meetingDetection: true, meetingLiveTranscript: true, meetingDeleteAudio: false, learnedWords: [], gpuAcceleration: true, checkForUpdates: true });
 const ENGINES = new Set(['local', 'cloud']);
 const { LOCAL_MODELS } = require('./local-models.cjs');
 const STYLE_VALUES = new Set(['formal', 'casual', 'very-casual', 'excited']);
@@ -65,19 +65,43 @@ function validate(settings) {
   if (settings.floatingBarPosition !== null && settings.floatingBarPosition !== undefined) {
     if (typeof settings.floatingBarPosition !== 'object' || Array.isArray(settings.floatingBarPosition) || !Number.isFinite(settings.floatingBarPosition.x) || !Number.isFinite(settings.floatingBarPosition.y)) throw new Error('Invalid floating bar position');
   }
+  if (typeof settings.microphoneId !== 'string' || settings.microphoneId.length > 512) throw new Error('Invalid microphone setting');
   if (typeof settings.dictationShortcutKey !== 'string' || settings.dictationShortcutKey.length > 80) throw new Error('Invalid dictation shortcut key');
   if (typeof settings.aiCommandShortcutKey !== 'string' || settings.aiCommandShortcutKey.length > 80) throw new Error('Invalid AI command shortcut key');
   if (typeof settings.autoCorrectTerms !== 'boolean' || typeof settings.micNoiseSuppression !== 'boolean') throw new Error('Invalid recognition setting');
   if (!Array.isArray(settings.preferredLanguages) || settings.preferredLanguages.length > 5 || settings.preferredLanguages.some(code => code === 'auto' || !LANGUAGES.has(code))) throw new Error('Invalid preferred languages');
   if (typeof settings.cloudTranscriptionModel !== 'string' || settings.cloudTranscriptionModel.length > 128 || !/^[A-Za-z0-9._:/-]*$/.test(settings.cloudTranscriptionModel)) throw new Error('Invalid cloud transcription model');
-  for (const key of ['backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'transformShortcutEnabled', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio', 'gpuAcceleration', 'checkForUpdates']) {
+  for (const key of ['qualityReview', 'backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'transformShortcutEnabled', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio', 'meetingAutoStart', 'gpuAcceleration', 'checkForUpdates']) {
     if (typeof settings[key] !== 'boolean') throw new Error(`Invalid ${key} setting`);
   }
+  if (!['paragraphs','lines','bullets','numbered','off'].includes(settings.pauseLayout)) throw new Error('Invalid pause layout');
+  if (!['smart','strict'].includes(settings.pauseMode)) throw new Error('Invalid pause mode');
+  if (!Number.isFinite(settings.pauseSeconds) || settings.pauseSeconds < 0.3 || settings.pauseSeconds > 4) throw new Error('Invalid pause duration');
+  for (const key of ['pauseAdaptive', 'dictationTrace', 'termRepair', 'autoLists', 'knownTerms']) if (typeof settings[key] !== 'boolean') throw new Error(`Invalid ${key} setting`);
+  if (typeof settings.aiBackupModel !== 'string' || settings.aiBackupModel.length > 128 || !/^[A-Za-z0-9._:/@-]*$/.test(settings.aiBackupModel)) throw new Error('Invalid backup model');
+  const pronunciations = validatePronunciations(settings.pronunciations);
   const preferredLanguages = [...new Set(settings.preferredLanguages)];
   const { snippets, replacements } = validateWordTools(settings);
   const appStyles = Object.fromEntries(STYLE_CATEGORIES.map(key => [key, settings.appStyles[key]]));
   const { styleSamples, transforms, defaultTransformId, learnedWords } = validatePersonalisation(settings);
-  return { ...settings, vocabulary, preferredLanguages, snippets, replacements, appStyles, styleSamples, transforms, defaultTransformId, learnedWords, floatingBarPosition: settings.floatingBarPosition ?? null, dictationShortcutKey: settings.dictationShortcutKey || 'CapsLock', aiCommandShortcutKey: settings.aiCommandShortcutKey || 'Shift+CapsLock' };
+  return { ...settings, vocabulary, pronunciations, preferredLanguages, snippets, replacements, appStyles, styleSamples, transforms, defaultTransformId, learnedWords, floatingBarPosition: settings.floatingBarPosition ?? null, dictationShortcutKey: settings.dictationShortcutKey || 'CapsLock', aiCommandShortcutKey: settings.aiCommandShortcutKey || 'Shift+CapsLock' };
+}
+
+// What the recogniser wrote when the user said a dictionary term (taught by
+// voice or learned from a correction). Used to recognise the term next time.
+function validatePronunciations(value) {
+  if (!Array.isArray(value) || value.length > 300) throw new Error('Invalid pronunciations');
+  const seen = new Set();
+  const list = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || typeof item.term !== 'string' || !item.term.trim() || item.term.length > 80 || !Array.isArray(item.heard) || item.heard.length > 12 || item.heard.some(text => typeof text !== 'string' || !text.trim() || text.length > 80)) throw new Error('Invalid pronunciations');
+    const term = item.term.trim();
+    if (seen.has(term.toLowerCase())) continue;
+    seen.add(term.toLowerCase());
+    const heard = [...new Set(item.heard.map(text => text.trim()))];
+    if (heard.length) list.push({ term, heard });
+  }
+  return list;
 }
 
 function createSettingsStore(filePath, io) {

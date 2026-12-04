@@ -7,6 +7,9 @@
 const TOKEN = /[\p{L}\p{N}][\p{L}\p{N}'’_.-]*[\p{L}\p{N}]|[\p{L}\p{N}]/gu;
 const COMMON = new Set(['a', 'an', 'the', 'and', 'or', 'but', 'to', 'of', 'in', 'on', 'at', 'for', 'is', 'it', 'this', 'that', 'i', 'you', 'we', 'they', 'he', 'she', 'be', 'was', 'are', 'with', 'as', 'not', 'no', 'yes', 'so', 'do', 'if']);
 
+// "Ã©", "â€™" and the replacement character: UTF-8 read with the wrong code page.
+const DAMAGED = /�|[ÂÃ](?![\p{L}])|[ÂÃâ][\u0080-¿€‚-›ŒœŠšŽžˆ˜™]/u;
+
 function tokens(text) {
   return Array.from(String(text || '').matchAll(TOKEN), match => match[0]);
 }
@@ -101,10 +104,14 @@ function learnCorrections(insertedText, fieldText, vocabulary = []) {
     const from = run.from.join(' ');
     const to = run.to.join(' ');
     if (from.toLocaleLowerCase() === to.toLocaleLowerCase()) continue;
+    // Text damaged by a wrong character encoding is never a spelling to learn.
+    if (DAMAGED.test(from) || DAMAGED.test(to)) continue;
     if (run.to.every(word => COMMON.has(word.toLocaleLowerCase()))) continue;
     if (!run.to.some(looksLikeTerm)) continue;
     if (similarity(from, to) < 0.45) continue;
-    if (known.has(to.toLocaleLowerCase()) && learned.some(item => item.to === to)) continue;
+    // Multiple pronunciations of the same saved name can occur in one dictation.
+    if (learned.some(item => item.from === from)) continue;
+    if (known.has(from.toLocaleLowerCase()) && known.has(to.toLocaleLowerCase())) continue;
     learned.push({ from, to });
     if (learned.length >= 3) break;
   }

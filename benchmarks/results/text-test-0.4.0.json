@@ -1,0 +1,272 @@
+{
+ "summary": {
+  "correction/test": {
+   "pass": 6,
+   "n": 6
+  },
+  "all/test": {
+   "pass": 18,
+   "n": 18
+  },
+  "alternative/test": {
+   "pass": 3,
+   "n": 3
+  },
+  "meaning/test": {
+   "pass": 3,
+   "n": 3
+  },
+  "question/test": {
+   "pass": 2,
+   "n": 2
+  },
+  "structure/test": {
+   "pass": 2,
+   "n": 2
+  },
+  "format/test": {
+   "pass": 2,
+   "n": 2
+  }
+ },
+ "rows": [
+  {
+   "id": "corr-amount",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 581,
+   "editMs": 562,
+   "addedWords": 0,
+   "out": "The budget for the campaign is ₹60,000."
+  },
+  {
+   "id": "corr-date",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 367,
+   "editMs": 366,
+   "addedWords": 0,
+   "out": "Book the flight for the 16th of March."
+  },
+  {
+   "id": "corr-late",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 918,
+   "editMs": 917,
+   "addedWords": 0,
+   "out": "I spoke to the vendor yesterday and he agreed to deliver on Sunday.  \nHe also wants half the payment in advance."
+  },
+  {
+   "id": "corr-item",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 1210,
+   "editMs": 1180,
+   "addedWords": 0,
+   "out": "Add milk, butter and eggs to the list."
+  },
+  {
+   "id": "corr-verb",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 462,
+   "editMs": 462,
+   "addedWords": 0,
+   "out": "Tell Meera I will email her tonight."
+  },
+  {
+   "id": "corr-time-only",
+   "cat": "correction",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 597,
+   "editMs": 596,
+   "addedWords": 0,
+   "out": "The demo is at 4:30 PM on Thursday."
+  },
+  {
+   "id": "alt-not-but",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 543,
+   "editMs": 542,
+   "addedWords": 0,
+   "out": "We did not choose the red design, but we may still use the blue one for the app."
+  },
+  {
+   "id": "alt-first-then",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 235,
+   "editMs": 234,
+   "addedWords": 0,
+   "out": "First we planned it for June, then we moved it to July, and now the client wants August."
+  },
+  {
+   "id": "alt-no-answer",
+   "cat": "alternative",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": false,
+   "warnings": [
+    "AI auto-edit was skipped (Provider response was incomplete and was not inserted. Ask for a shorter draft or select a model with a higher output limit.); inserted the cleaned transcript."
+   ],
+   "ms": 3065,
+   "editMs": 3064,
+   "addedWords": 0,
+   "out": "No, I mean it. We should ship on Monday and review on Wednesday."
+  },
+  {
+   "id": "mean-uncertain",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 925,
+   "editMs": 924,
+   "addedWords": 0,
+   "out": "I think we might be able to finish it by Friday, but I am not sure."
+  },
+  {
+   "id": "mean-suspect",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 272,
+   "editMs": 271,
+   "addedWords": 0,
+   "out": "We are suspecting a problem with the payment gateway and we are inspecting the logs."
+  },
+  {
+   "id": "mean-except",
+   "cat": "meaning",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 8333,
+   "editMs": 273,
+   "addedWords": 0,
+   "out": "Everyone except the finance team has accepted the invite."
+  },
+  {
+   "id": "q-ai",
+   "cat": "question",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 483,
+   "editMs": 482,
+   "addedWords": 0,
+   "out": "Can you summarize the main risks of this plan in three bullet points?"
+  },
+  {
+   "id": "q-math",
+   "cat": "question",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 257,
+   "editMs": 256,
+   "addedWords": 0,
+   "out": "How much is eighteen percent of ₹4,500?"
+  },
+  {
+   "id": "struct-related",
+   "cat": "structure",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 828,
+   "editMs": 828,
+   "addedWords": 0,
+   "out": "The pricing page is confusing.\n\nIt does not show the yearly discount.\n\nAnd the button is below the fold.\n\nWe should fix all of this before the campaign."
+  },
+  {
+   "id": "struct-fragments",
+   "cat": "structure",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": false,
+   "warnings": [
+    "AI auto-edit was skipped (Provider request failed (HTTP 429)); inserted the cleaned transcript."
+   ],
+   "ms": 24385,
+   "editMs": 135,
+   "addedWords": 0,
+   "out": "More leads from linkedin\n\nFaster replies on whatsapp\n\nA weekly newsletter\n\nBetter onboarding emails\n\nAnd one webinar every month"
+  },
+  {
+   "id": "fmt-grammar",
+   "cat": "format",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 985,
+   "editMs": 984,
+   "addedWords": 1,
+   "out": "Me and Rohit went to the client office yesterday, and they were very happy with the demo."
+  },
+  {
+   "id": "fmt-apostrophe",
+   "cat": "format",
+   "split": "test",
+   "pass": true,
+   "failures": [],
+   "polished": true,
+   "warnings": [],
+   "ms": 497,
+   "editMs": 497,
+   "addedWords": 6,
+   "out": "It's not ready yet, and I don't think it's going to be ready by tomorrow."
+  }
+ ]
+}

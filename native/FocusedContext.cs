@@ -24,7 +24,8 @@ internal static class FocusedContext
         foreach (char c in value ?? "")
         {
             if (c == '"' || c == '\\') { builder.Append('\\').Append(c); }
-            else if (c < 0x20 || c == 0x2028 || c == 0x2029) { builder.Append("\\u").Append(((int)c).ToString("x4")); }
+            // Non-ASCII is written as \uXXXX so text survives any console code page.
+            else if (c < 0x20 || c > 0x7e) { builder.Append("\\u").Append(((int)c).ToString("x4")); }
             else builder.Append(c);
         }
         return builder.ToString();

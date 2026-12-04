@@ -8,9 +8,24 @@ files:
   - electron/**
   - package.json
   - '!**/*.map'
+  # The voice runtime ships binaries for every system; keep only Windows x64.
+  - '!node_modules/onnxruntime-node/bin/napi-v3/darwin/**'
+  - '!node_modules/onnxruntime-node/bin/napi-v3/linux/**'
+  - '!node_modules/onnxruntime-node/bin/napi-v3/win32/arm64/**'
+# Native voice libraries must sit on disk next to their DLLs, not inside the archive.
+asarUnpack:
+  - node_modules/onnxruntime-node/**
+  - node_modules/sharp/**
+  - node_modules/@img/**
+  # The Hindi and Punjabi pronunciation data is read from disk.
+  - node_modules/@echogarden/espeak-ng-emscripten/**
 extraResources:
   - from: build/icon.ico
     to: app-icon.ico
+  - from: browser-extension
+    to: browser-extension
+    filter:
+      - '**/*'
   - from: native/HarvionyxKeyboardHook.exe
     to: HarvionyxKeyboardHook.exe
   - from: python/dist/HarvionyxWhisperWorker

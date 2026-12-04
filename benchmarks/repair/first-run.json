@@ -1,0 +1,783 @@
+{
+  "evidence": "text cases, no audio, no AI provider",
+  "summary": {
+    "dev / correction": {
+      "pass": 4,
+      "total": 5
+    },
+    "dev / restart": {
+      "pass": 2,
+      "total": 2
+    },
+    "dev / negative": {
+      "pass": 1,
+      "total": 1
+    },
+    "dev / list": {
+      "pass": 1,
+      "total": 1
+    },
+    "dev / terms": {
+      "pass": 2,
+      "total": 2
+    },
+    "heldout / correction": {
+      "pass": 13,
+      "total": 14
+    },
+    "heldout / restart": {
+      "pass": 6,
+      "total": 8
+    },
+    "heldout / duplicate": {
+      "pass": 4,
+      "total": 5
+    },
+    "heldout / negative-duplicate": {
+      "pass": 5,
+      "total": 5
+    },
+    "heldout / list": {
+      "pass": 6,
+      "total": 6
+    },
+    "heldout / negative-list": {
+      "pass": 6,
+      "total": 6
+    },
+    "heldout / terms": {
+      "pass": 5,
+      "total": 6
+    },
+    "heldout / negative-terms": {
+      "pass": 6,
+      "total": 6
+    },
+    "heldout / negative-correction": {
+      "pass": 13,
+      "total": 13
+    }
+  },
+  "rows": [
+    {
+      "set": "dev",
+      "cat": "correction",
+      "in": "Send it to Rahul, sorry, Rohit.",
+      "out": "Send it to Rohit.",
+      "pass": true,
+      "same": false,
+      "ms": 48.4854
+    },
+    {
+      "set": "dev",
+      "cat": "correction",
+      "in": "The budget is fifty thousand rupees, actually make that seventy-five thousand rupees.",
+      "out": "The budget is seventy-five thousand rupees.",
+      "pass": false,
+      "same": false,
+      "ms": 3.6318
+    },
+    {
+      "set": "dev",
+      "cat": "restart",
+      "in": "I was planning to, I think we should postpone the launch.",
+      "out": "I think we should postpone the launch.",
+      "pass": true,
+      "same": false,
+      "ms": 0.8095
+    },
+    {
+      "set": "dev",
+      "cat": "correction",
+      "in": "Book the meeting for Monday, no Tuesday, actually Wednesday.",
+      "out": "Book the meeting for Wednesday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.7514
+    },
+    {
+      "set": "dev",
+      "cat": "correction",
+      "in": "Send the invoice to accounting tomorrow, actually send it to management today.",
+      "out": "Send the invoice to management today.",
+      "pass": true,
+      "same": false,
+      "ms": 0.4159
+    },
+    {
+      "set": "dev",
+      "cat": "negative",
+      "in": "Send the invoice to accounting tomorrow and send a separate copy to management today.",
+      "out": "Send the invoice to accounting tomorrow and send a separate copy to management today.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2836
+    },
+    {
+      "set": "dev",
+      "cat": "correction",
+      "in": "Please send the revised proposal to the marketing department by Wednesday evening. Actually send it to the financial department. Department by Friday afternoon instead.",
+      "out": "Please send the revised proposal to the financial department by Friday afternoon.",
+      "pass": true,
+      "same": false,
+      "ms": 0.595
+    },
+    {
+      "set": "dev",
+      "cat": "restart",
+      "in": "I'm confident about our team, Sorry, I'm confident that our team will deliver the project on time.",
+      "out": "I'm confident that our team will deliver the project on time.",
+      "pass": true,
+      "same": false,
+      "ms": 0.874
+    },
+    {
+      "set": "dev",
+      "cat": "list",
+      "in": "I think we should prioritize three things, improving operational efficiency, strengthening customer relationships, and reducing unnecessary expenses.",
+      "out": "I think we should prioritize three things:\n- Improving operational efficiency.\n- Strengthening customer relationships.\n- Reducing unnecessary expenses.",
+      "pass": true,
+      "same": false,
+      "ms": 1.3404
+    },
+    {
+      "set": "dev",
+      "cat": "terms",
+      "in": "We are evaluating Langchain, Pinecon and N8n for the workflow.",
+      "out": "We are evaluating LangChain, Pinecone and n8n for the workflow.",
+      "pass": true,
+      "same": false,
+      "ms": 0.5477
+    },
+    {
+      "set": "dev",
+      "cat": "terms",
+      "in": "Please introduce me to Vaishnavi Ayer.",
+      "out": "Please introduce me to Vaishnavi Iyer.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2434
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Call Priya at 3 PM, sorry, 4 PM.",
+      "out": "Call Priya at 4 PM.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2263
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "The meeting is in Mumbai, I mean Pune.",
+      "out": "The meeting is in Pune.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1954
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "We need 12 laptops, no wait, 15 laptops.",
+      "out": "We need 15 laptops.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1905
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Share the report with Anita, actually with Suresh.",
+      "out": "Share the report with Suresh.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1793
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "The deadline is March 5th, correction, March 8th.",
+      "out": "The deadline is March 8th.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1777
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Transfer 20,000 rupees to the vendor, actually make that 25,000 rupees.",
+      "out": "Transfer ₹25,000 to the vendor.",
+      "pass": true,
+      "same": false,
+      "ms": 3.0471
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Email the draft to the legal team on Thursday, actually email it to the compliance team on Monday.",
+      "out": "Email the draft to the compliance team on Monday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.3197
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Schedule the review for 10 AM, no, 11:30 AM.",
+      "out": "Schedule the review for 11:30 AM.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2551
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Order 40 units, rather 60 units.",
+      "out": "Order 60 units.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1822
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "The flight lands in Delhi on Sunday, sorry, on Saturday.",
+      "out": "The flight lands in Delhi on Saturday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2052
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Ask Karthik to review it, I mean Deepak.",
+      "out": "Ask Karthik to review it, I mean Deepak.",
+      "pass": false,
+      "same": false,
+      "ms": 0.4862
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Let's meet on Thursday. Scratch that. Let's meet on Friday.",
+      "out": "Let's meet on Friday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2063
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "The price is 450 dollars, no wait, 540 dollars.",
+      "out": "The price is 540 dollars.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1832
+    },
+    {
+      "set": "heldout",
+      "cat": "correction",
+      "in": "Send the contract to Meera by Tuesday. Actually, send it to Farhan by Thursday instead.",
+      "out": "Send the contract to Farhan by Thursday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2563
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "We should probably, let me rephrase that, we must finish the audit this week.",
+      "out": "We must finish the audit this week.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2431
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "The client wants, what I meant was, the client needs a refund.",
+      "out": "The client needs a refund.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2014
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "I think the, I think the server is down.",
+      "out": "I think the server is down.",
+      "pass": true,
+      "same": false,
+      "ms": 0.7322
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "Our revenue went, sorry, our revenue grew by 12% last quarter.",
+      "out": "Our revenue grew by 12% last quarter.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2093
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "Can you, could you send me the file?",
+      "out": "Can you, could you send me the file?",
+      "pass": false,
+      "same": false,
+      "ms": 0.2129
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "The team is working on, no that's not right, the team has finished the migration.",
+      "out": "The team has finished the migration.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1816
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "I was going to, we should cancel the order.",
+      "out": "I was going to, we should cancel the order.",
+      "pass": false,
+      "same": false,
+      "ms": 0.3363
+    },
+    {
+      "set": "heldout",
+      "cat": "restart",
+      "in": "The warehouse is, let me start again, the warehouse opens at 9 AM.",
+      "out": "The warehouse opens at 9 AM.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2191
+    },
+    {
+      "set": "heldout",
+      "cat": "duplicate",
+      "in": "Please update the the spreadsheet.",
+      "out": "Please update the spreadsheet.",
+      "pass": true,
+      "same": false,
+      "ms": 0.4631
+    },
+    {
+      "set": "heldout",
+      "cat": "duplicate",
+      "in": "We will ship it to the to the Chennai office.",
+      "out": "We will ship it to the to the Chennai office.",
+      "pass": false,
+      "same": false,
+      "ms": 0.3032
+    },
+    {
+      "set": "heldout",
+      "cat": "duplicate",
+      "in": "Send it to the marketing team. Team by Monday morning.",
+      "out": "Send it to the marketing team by Monday morning.",
+      "pass": true,
+      "same": false,
+      "ms": 0.3331
+    },
+    {
+      "set": "heldout",
+      "cat": "duplicate",
+      "in": "I need the report by by Friday.",
+      "out": "I need the report by Friday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2481
+    },
+    {
+      "set": "heldout",
+      "cat": "duplicate",
+      "in": "She said that she would she would join later.",
+      "out": "She said that she would join later.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2493
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-duplicate",
+      "in": "It was a very, very long day.",
+      "out": "It was a very, very long day.",
+      "pass": true,
+      "same": true,
+      "ms": 0.3359
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-duplicate",
+      "in": "I had had enough of the delays.",
+      "out": "I had had enough of the delays.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2109
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-duplicate",
+      "in": "No, no, that is fine.",
+      "out": "No, no, that is fine.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2527
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-duplicate",
+      "in": "The plan is simple. Simple plans work best.",
+      "out": "The plan is simple. Simple plans work best.",
+      "pass": true,
+      "same": true,
+      "ms": 0.6519
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-duplicate",
+      "in": "Bye bye for now.",
+      "out": "Bye bye for now.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1803
+    },
+    {
+      "set": "heldout",
+      "cat": "list",
+      "in": "We have four priorities this quarter: hiring two engineers, launching the mobile app, reducing server costs and improving onboarding.",
+      "out": "We have four priorities this quarter:\n- Hiring two engineers.\n- Launching the mobile app.\n- Reducing server costs.\n- Improving onboarding.",
+      "pass": true,
+      "same": false,
+      "ms": 0.593
+    },
+    {
+      "set": "heldout",
+      "cat": "list",
+      "in": "There are three steps. First, install the driver. Second, restart the computer. Third, run the setup file.",
+      "out": "There are three steps:\n1. Install the driver.\n2. Restart the computer.\n3. Run the setup file.",
+      "pass": true,
+      "same": false,
+      "ms": 0.6549
+    },
+    {
+      "set": "heldout",
+      "cat": "list",
+      "in": "The agenda has the following items: budget review, hiring plan, and vendor selection.",
+      "out": "The agenda has the following items:\n- Budget review.\n- Hiring plan.\n- Vendor selection.",
+      "pass": true,
+      "same": false,
+      "ms": 0.3695
+    },
+    {
+      "set": "heldout",
+      "cat": "list",
+      "in": "I want to cover two points, the delayed shipment and the pricing change. After that we can take questions.",
+      "out": "I want to cover two points:\n- The delayed shipment.\n- The pricing change.\n\nAfter that we can take questions.",
+      "pass": true,
+      "same": false,
+      "ms": 0.3051
+    },
+    {
+      "set": "heldout",
+      "cat": "list",
+      "in": "First, check the logs. Second, restart the service. Third, notify the customer.",
+      "out": "1. Check the logs.\n2. Restart the service.\n3. Notify the customer.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2057
+    },
+    {
+      "set": "heldout",
+      "cat": "list",
+      "in": "We need to fix several issues: the login page crashes, the export button is missing, and the search is slow.",
+      "out": "We need to fix several issues:\n- The login page crashes.\n- The export button is missing.\n- The search is slow.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2373
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-list",
+      "in": "I bought apples, bananas and oranges.",
+      "out": "I bought apples, bananas and oranges.",
+      "pass": true,
+      "same": true,
+      "ms": 0.3874
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-list",
+      "in": "We talked about three things yesterday and then went home.",
+      "out": "We talked about three things yesterday and then went home.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2019
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-list",
+      "in": "First, thank you for coming.",
+      "out": "First, thank you for coming.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1912
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-list",
+      "in": "She is smart, kind and funny.",
+      "out": "She is smart, kind and funny.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1549
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-list",
+      "in": "The first quarter was strong and the second quarter was weaker.",
+      "out": "The first quarter was strong and the second quarter was weaker.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1601
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-list",
+      "in": "There are two options and I prefer the cheaper one.",
+      "out": "There are two options and I prefer the cheaper one.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1446
+    },
+    {
+      "set": "heldout",
+      "cat": "terms",
+      "in": "We deployed it on Kubernetes with a Postgresql database.",
+      "out": "We deployed it on Kubernetes with a PostgreSQL database.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1505
+    },
+    {
+      "set": "heldout",
+      "cat": "terms",
+      "in": "The frontend uses Typescript and Nextjs.",
+      "out": "The frontend uses TypeScript and Nextjs.",
+      "pass": false,
+      "same": false,
+      "ms": 0.1617
+    },
+    {
+      "set": "heldout",
+      "cat": "terms",
+      "in": "Push the code to Github and open a pull request.",
+      "out": "Push the code to GitHub and open a pull request.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1452
+    },
+    {
+      "set": "heldout",
+      "cat": "terms",
+      "in": "We use Mongodb and Graphql for the API.",
+      "out": "We use MongoDB and GraphQL for the API.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2107
+    },
+    {
+      "set": "heldout",
+      "cat": "terms",
+      "in": "Please call Rohan Chaterjee.",
+      "out": "Please call Rohan Chatterjee.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1914
+    },
+    {
+      "set": "heldout",
+      "cat": "terms",
+      "in": "Train the model with Pytorch and track it in Mlflow.",
+      "out": "Train the model with PyTorch and track it in MLflow.",
+      "pass": true,
+      "same": false,
+      "ms": 0.1482
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-terms",
+      "in": "Mr. Zubin Daruwala will join us.",
+      "out": "Mr. Zubin Daruwala will join us.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1216
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-terms",
+      "in": "I met Thandiwe Okonkwo at the conference.",
+      "out": "I met Thandiwe Okonkwo at the conference.",
+      "pass": true,
+      "same": true,
+      "ms": 0.3357
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-terms",
+      "in": "The swift response helped, and we can go ahead.",
+      "out": "The swift response helped, and we can go ahead.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2143
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-terms",
+      "in": "Rust on the pipes is a problem in the old plant.",
+      "out": "Rust on the pipes is a problem in the old plant.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2445
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-terms",
+      "in": "We had a spark of an idea, then a flash of insight.",
+      "out": "We had a spark of an idea, then a flash of insight.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1704
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-terms",
+      "in": "Sandeep Varma approved it.",
+      "out": "Sandeep Varma approved it.",
+      "pass": true,
+      "same": true,
+      "ms": 0.125
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "Actually, I think the plan is good.",
+      "out": "Actually, I think the plan is good.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1794
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "Sorry for the delay, I was in a meeting.",
+      "out": "Sorry for the delay, I was in a meeting.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1399
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "I mean it when I say thank you.",
+      "out": "I mean it when I say thank you.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1198
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "Send one copy to finance and another copy to legal.",
+      "out": "Send one copy to finance and another copy to legal.",
+      "pass": true,
+      "same": true,
+      "ms": 0.126
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "We can meet on Monday or, if that fails, on Tuesday.",
+      "out": "We can meet on Monday or, if that fails, on Tuesday.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2486
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "No, I did not receive the parcel.",
+      "out": "No, I did not receive the parcel.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1959
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "He would rather work from home on Fridays.",
+      "out": "He would rather work from home on Fridays.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1365
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "I am sorry, but the invoice is wrong.",
+      "out": "I am sorry, but the invoice is wrong.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2984
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "Wait, did you say Tuesday?",
+      "out": "Wait, did you say Tuesday?",
+      "pass": true,
+      "same": true,
+      "ms": 0.1288
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "Book a table for Friday and a cab for Saturday.",
+      "out": "Book a table for Friday and a cab for Saturday.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1289
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "The correction was published on Monday.",
+      "out": "The correction was published on Monday.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1084
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "Call Ravi today, and call Sunita tomorrow as well.",
+      "out": "Call Ravi today, and call Sunita tomorrow as well.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1158
+    },
+    {
+      "set": "heldout",
+      "cat": "negative-correction",
+      "in": "Instead of tea, I ordered coffee.",
+      "out": "Instead of tea, I ordered coffee.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1014
+    }
+  ]
+}

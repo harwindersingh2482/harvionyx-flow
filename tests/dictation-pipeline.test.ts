@@ -35,7 +35,7 @@ describe('dictation pipeline', () => {
     const rewrite = vi.fn(async () => ({ text: 'Send it.\nThanks!' }));
     const { pipeline, history } = setup({ formatting: 'clean', aiProviderId: 'p1', appStyles: { messaging: 'casual' } }, { rewrite, getAppContext: async () => ({ process: 'slack', title: 'general' }) });
     const result = await pipeline.process(request);
-    expect(rewrite).toHaveBeenCalledWith('p1', 'Send it\nThanks', 'clean', { context: { appName: 'slack', category: 'messaging', style: 'casual', code: false } });
+    expect(rewrite).toHaveBeenCalledWith('p1', 'Send it\nThanks', 'clean', { context: { appName: 'slack', category: 'messaging', style: 'casual', code: false }, preserveBlocks: true });
     expect(result).toMatchObject({ text: 'Send it.\nThanks!', polished: true });
     expect(history.append).toHaveBeenCalledWith(expect.objectContaining({ appName: 'slack', originalText: 'Send it\nThanks' }));
   });

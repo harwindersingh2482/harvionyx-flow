@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:">
+<title>Harvionyx Flow voice test</title>
+<style>
+  :root { color-scheme: light dark; --ink: #16181d; --soft: #5d6370; --line: #d9dce3; --bg: #f6f7f9; --card: #fff; --accent: #2f5bea; --rec: #d23b3b; --ok: #1e8a4c; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eef0f4; --soft: #a2a8b5; --line: #343843; --bg: #15171c; --card: #1e2128; --accent: #7d9bff; --rec: #ff6b6b; --ok: #5fd08f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 24px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 8px 0; }
+  .soft { color: var(--soft); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; margin-top: 18px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.rec { background: var(--rec); border-color: var(--rec); color: #fff; }
+  button.link { border: 0; background: none; color: var(--soft); text-decoration: underline; padding: 4px 0; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+  .spacer { flex: 1; }
+  .line { font-size: 22px; line-height: 1.45; margin: 0; }
+  .pause { margin: 10px 0; color: var(--soft); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  .hint { margin-top: 14px; padding: 8px 12px; border-left: 3px solid var(--accent); color: var(--soft); }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 14px; }
+  .dot { width: 20px; height: 8px; border-radius: 4px; background: var(--line); border: 0; padding: 0; }
+  .dot.done { background: var(--ok); }
+  .dot.here { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #status { min-height: 22px; }
+  #status.rec { color: var(--rec); font-weight: 600; }
+  audio { height: 34px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice test for Harvionyx Flow</h1>
+  <p class="soft">30 short readings, about 10 minutes. This measures how accurately Flow hears your voice.</p>
+
+  <section id="consent" class="card" hidden>
+    <p><strong>Before you record</strong></p>
+    <ul>
+      <li>Recordings are saved only on this computer, in <code id="folder"></code>.</li>
+      <li>This window uploads nothing.</li>
+      <li>When the scoring script is run later, each recording is sent once to the speech provider already set up in Flow, the same way a normal dictation is.</li>
+      <li>The recordings are used only to measure accuracy. Nothing is trained on them.</li>
+      <li>You can delete everything at any time with “Delete all recordings”.</li>
+    </ul>
+    <div class="row"><button id="agree" class="primary">I agree, start</button><button id="decline">Close without recording</button></div>
+  </section>
+
+  <section id="work" hidden>
+    <div class="card">
+      <p class="soft" id="count"></p>
+      <div id="prompt"></div>
+      <div class="hint" id="hint" hidden></div>
+      <div class="row">
+        <button id="record" class="primary">Record (Space)</button>
+        <audio id="player" controls hidden></audio>
+        <span class="spacer"></span>
+        <button id="back">Back</button>
+        <button id="next">Next</button>
+      </div>
+      <p id="status" class="soft"></p>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="soft">Speak the way you normally dictate, at your usual speed and distance from the microphone. Read the sentence once. Where it says “pause”, stay silent for about two seconds and keep recording. If you stumble, record it again; the new take replaces the old one.</p>
+    <div class="row"><button id="wipe" class="link">Delete all recordings</button><span class="spacer"></span><span id="done" class="soft"></span></div>
+  </section>
+</main>
+<script>
+const { ipcRenderer } = require('electron');
+const $ = id => document.getElementById(id);
+let state, index = 0, recorder = null, stream = null, chunks = [], startedAt = 0, timer = 0, playbackUrl = '';
+
+function mimeType() { return ['audio/webm;codecs=opus', 'audio/webm'].find(type => MediaRecorder.isTypeSupported(type)) || ''; }
+
+function render() {
+  const consented = Boolean(state.manifest.consent);
+  $('consent').hidden = consented; $('work').hidden = !consented;
+  $('folder').textContent = state.folder;
+  if (!consented) return;
+  const prompt = state.prompts[index], items = state.manifest.items;
+  $('count').textContent = `Reading ${index + 1} of ${state.prompts.length}` + (items[prompt.id] ? ` · saved (${items[prompt.id].seconds} s)` : '');
+  const box = $('prompt'); box.textContent = '';
+  prompt.lines.forEach((line, i) => {
+    if (i) { const pause = document.createElement('p'); pause.className = 'pause'; pause.textContent = '— pause about 2 seconds —'; box.append(pause); }
+    const p = document.createElement('p'); p.className = 'line'; p.textContent = line; box.append(p);
+  });
+  $('hint').hidden = !prompt.hint; $('hint').textContent = prompt.hint || '';
+  const dots = $('dots'); dots.textContent = '';
+  state.prompts.forEach((item, i) => {
+    const dot = document.createElement('button'); dot.className = 'dot' + (items[item.id] ? ' done' : '') + (i === index ? ' here' : '');
+    dot.title = `Reading ${i + 1}`; dot.onclick = () => { if (!recorder) { index = i; clearPlayback(); render(); } };
+    dots.append(dot);
+  });
+  $('back').disabled = index === 0 || Boolean(recorder);
+  $('next').disabled = index === state.prompts.length - 1 || Boolean(recorder);
+  $('record').textContent = recorder ? 'Stop (Space)' : items[prompt.id] ? 'Record again (Space)' : 'Record (Space)';
+  $('record').className = recorder ? 'rec' : 'primary';
+  const saved = Object.keys(items).length;
+  $('done').textContent = saved === state.prompts.length ? 'All 30 saved. You can close this window.' : `${saved} of ${state.prompts.length} saved`;
+}
+
+function clearPlayback() { if (playbackUrl) URL.revokeObjectURL(playbackUrl); playbackUrl = ''; $('player').hidden = true; $('player').removeAttribute('src'); $('status').textContent = ''; }
+
+async function start() {
+  clearPlayback();
+  try {
+    // Same capture settings as a normal Flow dictation.
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: state.noiseSuppression, autoGainControl: state.noiseSuppression } });
+  } catch (error) { $('status').textContent = 'Microphone is not available: ' + error.message; return; }
+  chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: mimeType(), audioBitsPerSecond: 64000 });
+  recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+  recorder.onstop = finish;
+  recorder.start(500); startedAt = Date.now();
+  $('status').className = 'rec';
+  timer = setInterval(() => { $('status').textContent = `Recording… ${((Date.now() - startedAt) / 1000).toFixed(0)} s`; }, 250);
+  render();
+}
+
+function stop() { if (recorder && recorder.state !== 'inactive') setTimeout(() => recorder && recorder.state !== 'inactive' && recorder.stop(), 300); }
+
+async function finish() {
+  clearInterval(timer); $('status').className = 'soft';
+  const seconds = (Date.now() - startedAt) / 1000;
+  const blob = new Blob(chunks, { type: recorder.mimeType });
+  stream.getTracks().forEach(track => track.stop()); stream = null; recorder = null;
+  const id = state.prompts[index].id;
+  if (seconds < 1) { $('status').textContent = 'That was too short. Please record again.'; render(); return; }
+  try {
+    state.manifest = await ipcRenderer.invoke('voice:save', id, new Uint8Array(await blob.arrayBuffer()), seconds);
+    playbackUrl = URL.createObjectURL(blob); $('player').src = playbackUrl; $('player').hidden = false;
+    $('status').textContent = 'Saved. Listen back if you like, then press Next (Enter).';
+  } catch (error) { $('status').textContent = error.message; }
+  render();
+}
+
+function step(delta) { if (recorder) return; const next = index + delta; if (next < 0 || next >= state.prompts.length) return; index = next; clearPlayback(); render(); }
+
+$('record').onclick = () => (recorder ? stop() : start());
+$('next').onclick = () => step(1);
+$('back').onclick = () => step(-1);
+$('agree').onclick = async () => { state.manifest = await ipcRenderer.invoke('voice:consent'); render(); };
+$('decline').onclick = () => window.close();
+$('wipe').onclick = async () => {
+  if (recorder || !confirm('Delete every recording made in this window? This cannot be undone.')) return;
+  state.manifest = await ipcRenderer.invoke('voice:delete-all'); index = 0; clearPlayback(); render();
+};
+document.addEventListener('keydown', event => {
+  if (!state || !state.manifest.consent || event.repeat) return;
+  if (event.code === 'Space') { event.preventDefault(); $('record').click(); }
+  else if (event.code === 'Enter' || event.code === 'ArrowRight') { event.preventDefault(); step(1); }
+  else if (event.code === 'ArrowLeft') step(-1);
+});
+document.querySelectorAll('button').forEach(button => button.addEventListener('keyup', event => { if (event.code === 'Space') event.preventDefault(); }));
+
+(async () => {
+  state = await ipcRenderer.invoke('voice:state');
+  const first = state.prompts.findIndex(prompt => !state.manifest.items[prompt.id]);
+  index = first < 0 ? 0 : first;
+  render();
+  if (state.selfTest) {
+    // Checks the capture and save path with Chromium's fake microphone; never runs for a real session.
+    let ok = false;
+    try {
+      const media = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const test = new MediaRecorder(media, { mimeType: mimeType() }); const parts = [];
+      test.ondataavailable = event => parts.push(event.data);
+      await new Promise(resolve => { test.onstop = resolve; test.start(200); setTimeout(() => test.stop(), 1500); });
+      media.getTracks().forEach(track => track.stop());
+      ok = new Blob(parts).size > 200 && $('consent').hidden === Boolean(state.manifest.consent);
+    } catch { ok = false; }
+    ipcRenderer.invoke('voice:self-test-done', ok);
+  }
+})();
+</script>
+</body>
+</html>

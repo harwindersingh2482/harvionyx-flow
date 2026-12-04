@@ -70,7 +70,7 @@ function createFlowFeatures(deps) {
         escRegistered = globalShortcut.register('Escape', () => {
           setEscape(false);
           sendRecordingCommand('cancel');
-          notify({ title: 'Dictation cancelled', body: 'Click to transcribe it anyway.', onClick: () => sendRecordingCommand('undo-cancel') });
+          notify({ title: 'Dictation cancelled', body: 'Transcribe it anyway?', accept: 'Transcribe', onClick: () => sendRecordingCommand('undo-cancel') });
           diagnostic('dictation.esc-cancel', 'info', { result: 'cancelled' });
         });
       } else if (!enabled && escRegistered) {
@@ -222,6 +222,16 @@ function createFlowFeatures(deps) {
     return nextLanguage;
   }
 
+  async function setLanguage(code) {
+    const prefs = await getSettings();
+    if (typeof code !== 'string' || !languageCycle(prefs).includes(code)) return prefs.language;
+    const next = await updateSettings({ language: code });
+    settingsCache = next;
+    indicator.setLanguage(languageLabel(code));
+    sendToRenderer('flow:event', { type: 'settings', settings: next });
+    return code;
+  }
+
   // ---- Shortcuts ---------------------------------------------------------------
   function setShortcut(name, accelerator, enabled, handler) {
     const current = registered.get(name);
@@ -273,7 +283,7 @@ function createFlowFeatures(deps) {
     registered.clear();
   }
 
-  return Object.freeze({ captureContext, takeScreenContext, onIndicatorState, afterInsert, watchCorrections, applyLearned, undoLearned, undoAIEdit, runTransform, transformSelection, cycleLanguage, configure, registerIpc, dispose });
+  return Object.freeze({ captureContext, takeScreenContext, onIndicatorState, afterInsert, watchCorrections, applyLearned, undoLearned, undoAIEdit, runTransform, transformSelection, cycleLanguage, setLanguage, languageChoices: prefs => languageCycle(prefs || {}), configure, registerIpc, dispose });
 }
 
 module.exports = { createFlowFeatures, languageLabel, UNDO_AI_ACCELERATOR, TRANSFORM_ACCELERATOR, SCRATCHPAD_ACCELERATOR };

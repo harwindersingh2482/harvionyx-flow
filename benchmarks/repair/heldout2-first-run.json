@@ -1,0 +1,313 @@
+{
+  "evidence": "text cases, no audio, no AI provider",
+  "summary": {
+    "heldout2 / correction": {
+      "pass": 5,
+      "total": 6
+    },
+    "heldout2 / restart": {
+      "pass": 3,
+      "total": 3
+    },
+    "heldout2 / duplicate": {
+      "pass": 3,
+      "total": 3
+    },
+    "heldout2 / list": {
+      "pass": 2,
+      "total": 2
+    },
+    "heldout2 / terms": {
+      "pass": 2,
+      "total": 2
+    },
+    "heldout2 / negative-correction": {
+      "pass": 6,
+      "total": 6
+    },
+    "heldout2 / negative-duplicate": {
+      "pass": 2,
+      "total": 2
+    },
+    "heldout2 / negative-list": {
+      "pass": 3,
+      "total": 3
+    },
+    "heldout2 / negative-terms": {
+      "pass": 3,
+      "total": 3
+    }
+  },
+  "rows": [
+    {
+      "set": "heldout2",
+      "cat": "correction",
+      "in": "Remind Nisha about the audit, I mean Tanvi.",
+      "out": "Remind Tanvi about the audit.",
+      "pass": true,
+      "same": false,
+      "ms": 45.9642
+    },
+    {
+      "set": "heldout2",
+      "cat": "correction",
+      "in": "The workshop starts at 2 PM, sorry, 2:30 PM.",
+      "out": "The workshop starts at 2:30 PM.",
+      "pass": true,
+      "same": false,
+      "ms": 4.1349
+    },
+    {
+      "set": "heldout2",
+      "cat": "correction",
+      "in": "Ship 300 boxes to Jaipur, no wait, to Indore.",
+      "out": "Ship 300 boxes to Indore.",
+      "pass": true,
+      "same": false,
+      "ms": 0.5203
+    },
+    {
+      "set": "heldout2",
+      "cat": "correction",
+      "in": "Raise the invoice for forty thousand rupees, actually make that forty-five thousand rupees.",
+      "out": "Raise the invoice for ₹45,000.",
+      "pass": true,
+      "same": false,
+      "ms": 2.5878
+    },
+    {
+      "set": "heldout2",
+      "cat": "correction",
+      "in": "Submit the form by Wednesday, correction, by Friday.",
+      "out": "Submit the form by Friday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.3958
+    },
+    {
+      "set": "heldout2",
+      "cat": "correction",
+      "in": "Forward the email to the sales team this evening, actually forward it to the support team tomorrow morning.",
+      "out": "Forward the email tomorrow morning to the support team.",
+      "pass": false,
+      "same": false,
+      "ms": 0.4428
+    },
+    {
+      "set": "heldout2",
+      "cat": "restart",
+      "in": "The vendor has, sorry, the vendor has not confirmed the delivery.",
+      "out": "The vendor has not confirmed the delivery.",
+      "pass": true,
+      "same": false,
+      "ms": 0.6638
+    },
+    {
+      "set": "heldout2",
+      "cat": "restart",
+      "in": "We will launch in, let me rephrase that, we plan to launch in early June.",
+      "out": "We plan to launch in early June.",
+      "pass": true,
+      "same": false,
+      "ms": 0.6391
+    },
+    {
+      "set": "heldout2",
+      "cat": "restart",
+      "in": "I think we, I think we need more time.",
+      "out": "I think we need more time.",
+      "pass": true,
+      "same": false,
+      "ms": 0.4284
+    },
+    {
+      "set": "heldout2",
+      "cat": "duplicate",
+      "in": "Can you check the the latest build?",
+      "out": "Can you check the latest build?",
+      "pass": true,
+      "same": false,
+      "ms": 0.4538
+    },
+    {
+      "set": "heldout2",
+      "cat": "duplicate",
+      "in": "We spoke with the with the supplier yesterday.",
+      "out": "We spoke with the supplier yesterday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.2574
+    },
+    {
+      "set": "heldout2",
+      "cat": "duplicate",
+      "in": "Send the samples to the Pune warehouse. Warehouse by Thursday.",
+      "out": "Send the samples to the Pune warehouse by Thursday.",
+      "pass": true,
+      "same": false,
+      "ms": 0.4316
+    },
+    {
+      "set": "heldout2",
+      "cat": "list",
+      "in": "The project has three phases: planning the rollout, training the staff and measuring the results.",
+      "out": "The project has three phases:\n- Planning the rollout.\n- Training the staff.\n- Measuring the results.",
+      "pass": true,
+      "same": false,
+      "ms": 1.1441
+    },
+    {
+      "set": "heldout2",
+      "cat": "list",
+      "in": "Here are the following steps. First, back up the database. Second, apply the update. Third, verify the logs.",
+      "out": "Here are the following steps:\n1. Back up the database.\n2. Apply the update.\n3. Verify the logs.",
+      "pass": true,
+      "same": false,
+      "ms": 1.32
+    },
+    {
+      "set": "heldout2",
+      "cat": "terms",
+      "in": "The pipeline runs on Airflow and writes to Bigquery.",
+      "out": "The pipeline runs on Airflow and writes to BigQuery.",
+      "pass": true,
+      "same": false,
+      "ms": 0.4407
+    },
+    {
+      "set": "heldout2",
+      "cat": "terms",
+      "in": "We wrote the service in Fastapi with a Redis cache.",
+      "out": "We wrote the service in FastAPI with a Redis cache.",
+      "pass": true,
+      "same": false,
+      "ms": 0.3671
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-correction",
+      "in": "Sorry, could you repeat the address?",
+      "out": "Sorry, could you repeat the address?",
+      "pass": true,
+      "same": true,
+      "ms": 0.2409
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-correction",
+      "in": "I actually enjoyed the presentation.",
+      "out": "I actually enjoyed the presentation.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2008
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-correction",
+      "in": "Pay the electrician today and pay the plumber next week.",
+      "out": "Pay the electrician today and pay the plumber next week.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2052
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-correction",
+      "in": "No wait time is expected at the counter.",
+      "out": "No wait time is expected at the counter.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1946
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-correction",
+      "in": "I would rather not travel on Sunday.",
+      "out": "I would rather not travel on Sunday.",
+      "pass": true,
+      "same": true,
+      "ms": 0.4066
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-correction",
+      "in": "She apologised and said sorry to the whole team.",
+      "out": "She apologised and said sorry to the whole team.",
+      "pass": true,
+      "same": true,
+      "ms": 0.8389
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-duplicate",
+      "in": "That that you ordered has arrived.",
+      "out": "That that you ordered has arrived.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2787
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-duplicate",
+      "in": "We walked on and on for hours.",
+      "out": "We walked on and on for hours.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1754
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-list",
+      "in": "The three of us went to lunch, and it was great.",
+      "out": "The three of us went to lunch, and it was great.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1815
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-list",
+      "in": "Second, I disagree with the estimate.",
+      "out": "Second, I disagree with the estimate.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1721
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-list",
+      "in": "We have several options, but none of them is cheap.",
+      "out": "We have several options, but none of them is cheap.",
+      "pass": true,
+      "same": true,
+      "ms": 0.2258
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-terms",
+      "in": "Ask Gurpreet Dhillon to send the keys.",
+      "out": "Ask Gurpreet Dhillon to send the keys.",
+      "pass": true,
+      "same": true,
+      "ms": 0.3958
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-terms",
+      "in": "The next big thing is already here.",
+      "out": "The next big thing is already here.",
+      "pass": true,
+      "same": true,
+      "ms": 0.1488
+    },
+    {
+      "set": "heldout2",
+      "cat": "negative-terms",
+      "in": "We need to react quickly and express our thanks.",
+      "out": "We need to react quickly and express our thanks.",
+      "pass": true,
+      "same": true,
+      "ms": 0.17
+    }
+  ]
+}

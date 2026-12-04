@@ -61,9 +61,9 @@ describe('floating recording indicator', () => {
     controller.setTheme('light');
     controller.setElapsed(42);
     controller.setLevel(0.6);
-    expect(webContents.send).toHaveBeenLastCalledWith('recording:indicator-update', { mode: 'resting', elapsed: 42, level: 0.6, theme: 'dark', hovered: false, aiCommandEnabled: false, language: '' });
+    expect(webContents.send).toHaveBeenLastCalledWith('recording:indicator-update', { mode: 'resting', elapsed: 42, level: 0.6, theme: 'dark', hovered: false, aiCommandEnabled: false, language: '', prompt: null });
     controller.setLevel(10);
-    expect(webContents.send).toHaveBeenLastCalledWith('recording:indicator-update', { mode: 'resting', elapsed: 42, level: 1, theme: 'dark', hovered: false, aiCommandEnabled: false, language: '' });
+    expect(webContents.send).toHaveBeenLastCalledWith('recording:indicator-update', { mode: 'resting', elapsed: 42, level: 1, theme: 'dark', hovered: false, aiCommandEnabled: false, language: '', prompt: null });
     expect(controller.getMode()).toBe('resting');
   });
 
@@ -108,12 +108,12 @@ describe('floating recording indicator', () => {
     expect(controller.pollHover()).toBe(true);
     expect(controller.getHovered()).toBe(true);
     expect(win.setIgnoreMouseEvents).toHaveBeenLastCalledWith(false);
-    expect(win.getBounds()).toMatchObject({ width: 150, x: 1217 });
+    expect(win.getBounds()).toMatchObject({ width: 176, x: 1204 });
     expect(webContents.send).toHaveBeenLastCalledWith('recording:indicator-update', expect.objectContaining({ hovered: true }));
     setCursor(1335, 118);
     expect(controller.pollHover()).toBe(false);
     expect(controller.getHovered()).toBe(true);
-    setCursor(1375, 118);
+    setCursor(1395, 118);
     expect(controller.pollHover()).toBe(true);
     expect(controller.getHovered()).toBe(false);
     expect(win.getBounds()).toMatchObject({ width: 48, x: 1268 });

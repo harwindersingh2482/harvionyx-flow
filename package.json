@@ -1,6 +1,6 @@
 {
   "name": "harvionyx-flow",
-  "version": "0.2.2",
+  "version": "0.6.1",
   "private": true,
   "description": "Local-first Windows voice dictation",
   "license": "MIT",
@@ -18,6 +18,9 @@
     "test:e2e": "npm run build:keyboard-hook && node tests/electron-cdp.e2e.cjs"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@echogarden/espeak-ng-emscripten": "^0.3.5",
+    "kokoro-js": "^1.2.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

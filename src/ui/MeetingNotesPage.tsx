@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getSupportedAudioMimeType } from '../audio/recording';
 import Markdown from './Markdown';
 import { WHISPER_LANGUAGES } from './languages';
+import { createMeetingWatch } from './meeting-watch';
 import { TEMPLATE_OPTIONS, TRANSLATE_LANGUAGES, audioMimeFor, labelSpeakers, parseTranscriptLine, pickLiveModel, stampOf, type EnergySample, type Segment } from './meeting-tools';
 
 type Props = {
@@ -127,6 +128,8 @@ export default function MeetingNotesPage(props: Props) {
   const [recordingLanguage, setRecordingLanguage] = useState(props.language || 'auto');
   const [levels, setLevels] = useState({ mic: 0, pc: 0 });
   const [pcSilent, setPcSilent] = useState(false);
+  const [micSilent, setMicSilent] = useState(false);
+  const stopRef = useRef<() => void>(() => undefined);
   const [pcCaptured, setPcCaptured] = useState(false);
   const [paused, setPaused] = useState(false);
   const pausedAt = useRef(0);
@@ -169,6 +172,7 @@ export default function MeetingNotesPage(props: Props) {
     if (event.id === activeTranscriptionId.current) setTranscriptionProgress(event.message);
   }), []);
   useEffect(() => window.flow.onMeetingMark?.(() => markRef.current()), []);
+  useEffect(() => window.flow.onMeetingCommand?.(() => stopRef.current()), []);
   useEffect(() => {
     const timer = window.setInterval(() => {
       if (isRecording.current && !pausedAt.current) setElapsed(Math.floor(recordedSeconds()));
@@ -322,16 +326,23 @@ export default function MeetingNotesPage(props: Props) {
       const samples = new Float32Array(meter.fftSize);
       const rms = (node: AnalyserNode) => { node.getFloatTimeDomainData(samples); let sum = 0; for (const sample of samples) sum += sample * sample; return Math.sqrt(sum / samples.length); };
       let ticks = 0; let pcHeard = false;
+      const watch = createMeetingWatch(); setMicSilent(false);
       timeline.current = [];
       const meterId = window.setInterval(() => {
-        if (!isRecording.current) { window.clearInterval(meterId); setLevels({ mic: 0, pc: 0 }); setPcSilent(false); return; }
-        const mic = Math.min(1, rms(meter) * 7); const pc = pcMeter ? Math.min(1, rms(pcMeter) * 7) : 0;
+        if (!isRecording.current) { window.clearInterval(meterId); setLevels({ mic: 0, pc: 0 }); setPcSilent(false); setMicSilent(false); return; }
+        const rawMic = rms(meter); const mic = Math.min(1, rawMic * 7); const pc = pcMeter ? Math.min(1, rms(pcMeter) * 7) : 0;
         if (pc > 0.02) pcHeard = true;
         ticks++;
         // Loudness of each side over recorded time, for the You / Others labels.
         if (!pausedAt.current && timeline.current.length < 60000) timeline.current.push({ t: recordedSeconds(), mic, pc });
         void window.flow.setRecordingLevel(Math.max(mic, pc)).catch(() => {});
         if (ticks % 2 === 0) { setLevels({ mic, pc }); setPcSilent(Boolean(pcMeter) && !pcHeard && ticks > 100); }
+        // Muted microphone, a long silence and the maximum length.
+        for (const notice of watch.tick({ seconds: recordedSeconds(), mic, pc, rawMic, paused: Boolean(pausedAt.current) })) {
+          void window.flow.meetingNotice?.(notice).catch(() => {});
+          if (notice === 'limit') { props.onMessage('The 4-hour limit was reached. Saving the meeting notes.'); stopRef.current(); }
+        }
+        if (ticks % 12 === 0) setMicSilent(watch.isMicSilent());
       }, 80);
       r.start(750); captureStarted.current = Date.now(); pausedAt.current = 0; pausedTotal.current = 0; setPaused(false); isRecording.current = true; props.onRecordingChange(true); setElapsed(0); setCaptureState('recording');
       void window.flow.setMeetingRecording?.(true).catch(() => {});
@@ -379,6 +390,7 @@ export default function MeetingNotesPage(props: Props) {
     }).catch(error => setNoteError(errorText(error, 'Could not mark the moment')));
   }
   markRef.current = () => markMoment();
+  stopRef.current = () => { if (isRecording.current) void stopNote(true); };
 
   async function updateHighlight(note: MeetingNote, index: number, label: string | null) {
     const list = [...(note.highlights || [])];
@@ -625,6 +637,7 @@ export default function MeetingNotesPage(props: Props) {
             <label className="meeting-language-option">Language<select aria-label="Recording language" value={recordingLanguage} disabled={busy} onChange={event => setRecordingLanguage(event.target.value)}><option value="auto">Detect automatically</option>{WHISPER_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
             {captureState === 'recording' && <div className="meeting-levels" aria-label="Live audio levels"><span className="meeting-level"><b>Mic</b><i style={{ width: `${Math.round(levels.mic * 100)}%` }} /></span>{pcCaptured && <span className="meeting-level is-pc"><b>PC</b><i style={{ width: `${Math.round(levels.pc * 100)}%` }} /></span>}</div>}
           </div>
+          {micSilent && <p className="meeting-capture-hint" role="status">No sound from your microphone. Check that it is not muted or unplugged; sound from this PC is still being recorded.</p>}
           {pcSilent && <p className="meeting-capture-hint" role="status">No sound from this PC yet. Play the meeting, podcast, or video — audio from any app is captured, even with headphones on. Check that Windows is not muted.</p>}
           {captureState === 'recording' && tab !== 'transcript' && <div className="meeting-live-peek" aria-live="polite"><span className="live-dot" />{liveEnabled ? (liveLines.length ? liveLines.slice(-2).map(line => parseTranscriptLine(line).text).join(' ') : 'Live transcript starts in about 20 seconds…') : usesCloud ? 'Live transcript works with local Whisper; the full transcript appears when you stop.' : 'Live transcript is off in Settings.'}</div>}
           {selected.language && selected.language !== 'auto' && !busy && selected.transcript && <p className="meeting-language-detected">Transcript language: {languageName(selected.language)}</p>}

@@ -1,0 +1,33 @@
+{
+  "note": "Text-level cases: a sentence as a speech recogniser might write it, with a misheard name or term. These measure the correction stage only. They are NOT evidence of speech recognition accuracy. 'reported' cases are the errors the user reported; 'unseen' cases use names and terms that were never used while building the matcher; 'negative' cases contain ordinary words that sound like a dictionary term and must not change.",
+  "cases": [
+    {"id":"rep-n8n-nodict","group":"reported","vocabulary":[],"in":"I built the automation workflow in Anatan and connected it to Google Sheets.","has":["n8n"],"not":["anatan"]},
+    {"id":"rep-n8n-dict","group":"reported","vocabulary":["n8n"],"in":"We run the lead workflow in Anetan every morning.","has":["n8n"],"not":["anetan"]},
+    {"id":"rep-verma-nodict","group":"reported","vocabulary":[],"in":"Please send the report to Abhishek Barma before Friday.","has":["Abhishek Verma"],"not":["barma"]},
+    {"id":"rep-verma-dict","group":"reported","vocabulary":["Abhishek Verma"],"in":"Please send the report to Abhishek Barma before Friday.","has":["Abhishek Verma"],"not":["barma"]},
+    {"id":"rep-rishabh-dict","group":"reported","vocabulary":["Rishabh"],"in":"I spoke with Arishav about the launch plan yesterday.","has":["Rishabh"],"not":["arishav"]},
+    {"id":"rep-rishabh-far-dict","group":"reported","vocabulary":["Rishabh"],"in":"I spoke with Darisha about the launch plan yesterday.","has":["Rishabh"],"not":["darisha"]},
+    {"id":"rep-harvionyx-dict","group":"reported","vocabulary":["Harvionyx"],"in":"The new build of Haryonix Flow is ready for testing.","has":["Harvionyx"],"not":["haryonix"]},
+
+    {"id":"un-supabase-nodict","group":"unseen","vocabulary":[],"in":"The login data is stored in Super Base and the frontend is deployed on Vercel.","has":["Supabase"],"not":["super base"]},
+    {"id":"un-kubernetes-nodict","group":"unseen","vocabulary":[],"in":"We deployed the service on Cooper Netties with three replicas.","has":["Kubernetes"],"not":["cooper"]},
+    {"id":"un-zerodha-dict","group":"unseen","vocabulary":["Zerodha"],"in":"I moved my mutual funds to Zero Dha last month.","has":["Zerodha"],"not":["zero dha"]},
+    {"id":"un-deshmukh-dict","group":"unseen","vocabulary":["Priyanka Deshmukh"],"in":"Ask Priyanka Deshmuk to approve the purchase order.","has":["Priyanka Deshmukh"],"not":["deshmuk "]},
+    {"id":"un-tanmay-dict","group":"unseen","vocabulary":["Tanmay"],"in":"Tanmai will join the call at four.","has":["Tanmay"],"not":["tanmai"]},
+    {"id":"un-shreyas-dict","group":"unseen","vocabulary":["Shreyas"],"in":"I asked Sreyas to review the pull request.","has":["Shreyas"],"not":["sreyas"]},
+    {"id":"un-vaibhav-dict","group":"unseen","vocabulary":["Vaibhav"],"in":"The invoice was raised by Baibhav from the accounts team.","has":["Vaibhav"],"not":["baibhav"]},
+    {"id":"un-postgres-nodict","group":"unseen","vocabulary":[],"in":"The orders table lives in Post Gress and we query it from the dashboard.","has":["Postgres"],"not":["post gress"]},
+    {"id":"un-qdrant-dict","group":"unseen","vocabulary":["Qdrant"],"in":"We store the embeddings in Quadrant and search them from the API.","has":["Qdrant"],"not":["quadrant"]},
+    {"id":"un-thiruvananthapuram-dict","group":"unseen","vocabulary":["Thiruvananthapuram"],"in":"The warehouse in Tiruvanantapuram opens next month.","has":["Thiruvananthapuram"],"not":["tiruvanantapuram"]},
+    {"id":"un-gurpreet-dict","group":"unseen","vocabulary":["Gurpreet Dhillon"],"in":"Gurprit Dillon confirmed the delivery for Monday.","has":["Gurpreet Dhillon"],"not":["gurprit"]},
+
+    {"id":"neg-indian-n8n","group":"negative","vocabulary":["n8n"],"in":"The Indian market grew faster than any other nation this year.","has":["Indian","nation"],"not":["n8n"]},
+    {"id":"neg-karma-verma","group":"negative","vocabulary":["Abhishek Verma"],"in":"She said it was just bad karma and moved on.","has":["karma"],"not":["verma"]},
+    {"id":"neg-sharma-verma","group":"negative","vocabulary":["Abhishek Verma"],"in":"Rohit Sharma scored a century in the final.","has":["Rohit Sharma"],"not":["verma"]},
+    {"id":"neg-quadrant","group":"negative","vocabulary":["Qdrant"],"in":"Put that item in the top right quadrant of the chart.","has":["quadrant"],"not":["qdrant"]},
+    {"id":"neg-sentry-century","group":"negative","vocabulary":["Century"],"in":"The sentry at the gate checked every pass.","has":["sentry"],"not":["century"]},
+    {"id":"neg-tan-may","group":"negative","vocabulary":["Tanmay"],"in":"You may get a tan if you stay out in May.","has":["tan","may"],"not":["tanmay"]},
+    {"id":"neg-real-name","group":"negative","vocabulary":["Rishabh"],"in":"Rishika and Rishi will present the numbers on Thursday.","has":["Rishika","Rishi "],"not":["rishabh"]},
+    {"id":"neg-plain","group":"negative","vocabulary":["n8n","Harvionyx","Rishabh"],"in":"I will finish the report today and send it to the whole team tomorrow.","has":["report","team"],"not":["n8n","harvionyx","rishabh"]}
+  ]
+}

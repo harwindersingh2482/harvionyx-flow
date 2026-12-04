@@ -53,6 +53,23 @@ describe('separate application pages', () => {
     expect(container.querySelector('[aria-label="AI providers"]')).toBeNull();
   });
 
+  it('lets the speaker choose bullet points and adjust the pause threshold', async () => {
+    await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
+    const select = (prefix:string) => Array.from(container.querySelectorAll('label'))
+      .find(label=>label.textContent?.startsWith(prefix))!.querySelector('select')!;
+    expect(select('When I pause').value).toBe('natural');
+    expect(select('Pause length').value).toBe('1.1');
+    const update = vi.fn(async (patch:object)=>({pauseLayout:'bullets', pauseSeconds:1.1,...patch}));
+    Object.assign(window.flow,{updateSettings:update});
+    for (const [label,value] of [['When I pause','bullets'],['Pause length','1.5']]) {
+      await act(async()=>{const control=select(label);control.value=value;control.dispatchEvent(new Event('change',{bubbles:true}));});
+    }
+    expect(update).toHaveBeenCalledWith({pauseLayout:'bullets',pauseMode:'strict'});
+    await act(async()=>{const control=select('When I pause');control.value='numbered';control.dispatchEvent(new Event('change',{bubbles:true}));});
+    expect(update).toHaveBeenCalledWith({pauseLayout:'numbered',pauseMode:'strict'});
+    expect(update).toHaveBeenCalledWith({pauseSeconds:1.5});
+  });
+
   it('keeps provider and appearance controls on the Settings page', async () => {
     await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
     expect(container.textContent).toContain('AI providers');
