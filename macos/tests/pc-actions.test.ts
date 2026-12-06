@@ -166,13 +166,13 @@ describe('spoken PC actions: carrying them out', () => {
       return { actions, openExternal, launch };
     };
     const found = make(vi.fn(async (url: string) => { expect(url).toBe('https://www.youtube.com/results?search_query=shape%20of%20you'); return page; }));
-    await expect(found.actions.run('Play Shape of You')).resolves.toMatchObject({ handled: true, ok: true, type: 'play', message: 'Playing “shape of you” on YouTube' });
+    await expect(found.actions.run('Play Shape of You')).resolves.toMatchObject({ handled: true, ok: true, type: 'play', message: 'Playing shape of you on YouTube' });
     expect(found.openExternal).toHaveBeenCalledWith('https://www.youtube.com/watch?v=abcDEF12345');
     await found.actions.run('Play Shape of You in Brave');
     expect(found.launch).toHaveBeenLastCalledWith(BRAVE, ['https://www.youtube.com/watch?v=abcDEF12345']);
     for (const fetchText of [vi.fn(async () => { throw new Error('offline'); }), vi.fn(async () => '"videoId":"<script>"'), undefined]) {
       const missing = make(fetchText);
-      await expect(missing.actions.run('Play Shape of You')).resolves.toMatchObject({ ok: true, message: 'Opened YouTube results for “shape of you”' });
+      await expect(missing.actions.run('Play Shape of You')).resolves.toMatchObject({ ok: true, message: 'Opened YouTube results for shape of you' });
       expect(missing.openExternal).toHaveBeenCalledWith('https://www.youtube.com/results?search_query=shape%20of%20you');
     }
   });

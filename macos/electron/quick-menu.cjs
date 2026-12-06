@@ -4,7 +4,8 @@
 const path = require('node:path');
 
 const SHORTCUTS = Object.freeze(['Ctrl+Alt+Space', 'Ctrl+Shift+Space', 'Alt+Q', 'Ctrl+Alt+M', 'Ctrl+Shift+Y']);
-const DEFAULTS = Object.freeze({ enabled: true, shortcut: SHORTCUTS[0] });
+// `direct`: the direct shortcuts (modifier keys + 1 to 9) that run an action on the selection without opening the menu.
+const DEFAULTS = Object.freeze({ enabled: true, shortcut: SHORTCUTS[0], direct: true });
 const WIDTH = 348;
 const SPEAK_ITEMS = Object.freeze([
   { id: 'read', title: 'Read aloud', speak: true },
@@ -14,7 +15,7 @@ const SPEAK_ITEMS = Object.freeze([
 
 function normalisePreferences(input) {
   const source = input && typeof input === 'object' ? input : {};
-  return { enabled: source.enabled !== false, shortcut: SHORTCUTS.includes(source.shortcut) ? source.shortcut : DEFAULTS.shortcut };
+  return { enabled: source.enabled !== false, shortcut: SHORTCUTS.includes(source.shortcut) ? source.shortcut : DEFAULTS.shortcut, direct: source.direct !== false };
 }
 
 function createQuickMenuPreferences({ file, io }) {

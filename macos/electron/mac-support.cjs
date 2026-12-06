@@ -1,6 +1,6 @@
 // macOS pieces: app names as the rest of the app knows them, and the spoken
 // "open / search / volume" actions done the Mac way.
-const { parseAction, siteUrl, ENGINES, FOLDERS, POWER_PROMPTS } = require('./pc-actions.cjs');
+const { parseAction, siteUrl, ENGINES, FOLDERS, POWER_PROMPTS, createVideoLookup } = require('./pc-actions.cjs');
 
 // The app in front is reported by its Mac name; dictation styles and meeting
 // detection look for the short names below.
@@ -50,14 +50,7 @@ function createMacActions({ openExternal, openPath, getPath, run, fetchText = nu
     return ` in ${BROWSER_APPS[browser]}`;
   }
 
-  async function firstVideo(query) {
-    if (typeof fetchText !== 'function') return '';
-    try {
-      const page = await fetchText(ENGINES.youtube.url + encodeURIComponent(query));
-      const found = /"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/.exec(String(page || ''));
-      return found ? found[1] : '';
-    } catch { return ''; }
-  }
+  const lookup = createVideoLookup(fetchText);
 
   async function startApp(spoken) {
     const cleaned = String(spoken || '').replace(/[^\p{L}\p{N} .+&'-]/gu, '').trim().slice(0, 60);
@@ -82,15 +75,32 @@ function createMacActions({ openExternal, openPath, getPath, run, fetchText = nu
     }
     if (intent.type === 'play') {
       const engine = ENGINES[intent.engine] || ENGINES.youtube;
-      if (intent.engine === 'youtube' || intent.engine === 'youtubemusic') {
-        const id = await firstVideo(intent.query);
-        if (id) {
-          const where = await openUrl((intent.engine === 'youtube' ? 'https://www.youtube.com/watch?v=' : 'https://music.youtube.com/watch?v=') + id, intent.browser);
-          return `Playing “${intent.query}” on ${engine.name}${where}`;
-        }
+      // YouTube is asked first, whatever the service: it finds the real title
+      // behind a misheard or misspelt name. On YouTube that video is opened so
+      // it starts by itself; elsewhere its corrected spelling is searched for.
+      const found = await lookup(intent.query);
+      // Said back the short way a person would ("Goat by Sidhu Moose Wala"), not as the video's full title.
+      const said = intent.label || found.corrected || intent.query;
+      if (found.id && (intent.engine === 'youtube' || intent.engine === 'youtubemusic')) {
+        const where = await openUrl((intent.engine === 'youtube' ? 'https://www.youtube.com/watch?v=' : 'https://music.youtube.com/watch?v=') + found.id, intent.browser);
+        return `Playing ${said} on ${engine.name}${where}`;
       }
-      const where = await openUrl(engine.url + encodeURIComponent(intent.query), intent.browser);
-      return `Opened ${engine.name} results for “${intent.query}”${where}`;
+      const query = found.corrected || intent.query;
+      const where = await openUrl(engine.url + encodeURIComponent(query), intent.browser);
+      return `Opened ${engine.name} results for ${intent.label || query}${where}`;
+    }
+    if (intent.type === 'close') {
+      const cleaned = String(intent.target || '').replace(/[^\p{L}\p{N} .+&'-]/gu, '').trim().slice(0, 60);
+      if (cleaned.length < 2) throw new Error('I did not catch what to close');
+      const name = APP_NAMES[cleaned.toLocaleLowerCase()] || cleaned;
+      // Only an app that is really open is quit; the script fails when there is none.
+      try { await script(`tell application "System Events" to set found to (name of every application process whose background only is false and name contains "${name}")\nif (count of found) is 0 then error "not open"\ntell application (item 1 of found) to quit`); }
+      catch { throw new Error(`I could not find ${name} open on this Mac`); }
+      return `Closed ${name}`;
+    }
+    if (intent.type === 'web') {
+      const where = await openUrl(intent.url, intent.browser);
+      return `Opened ${new URL(intent.url).hostname.replace(/^www\./, '')}${where}`;
     }
     if (intent.type === 'search') {
       const engine = ENGINES[intent.engine] || ENGINES.google;
@@ -120,19 +130,30 @@ function createMacActions({ openExternal, openPath, getPath, run, fetchText = nu
     return startApp(target);
   }
 
+  // Carries out one understood action (from the fixed phrases, or chosen by the AI and checked by readIntentReply).
+  async function act(intent) {
+    if (!intent || typeof intent !== 'object') return { handled: false };
+    if (intent.type === 'power') {
+      if (!MAC_PROMPTS[intent.action]) return { handled: true, ok: false, type: 'power', message: 'That action is not available on the Mac yet' };
+      return { handled: true, ok: true, type: 'power', confirm: { action: intent.action, ...MAC_PROMPTS[intent.action] }, message: `${MAC_PROMPTS[intent.action].title} Confirm on the floating bar.` };
+    }
+    try {
+      const message = await perform(intent);
+      // The AI's own wording of what was done is what the user hears.
+      return message ? { handled: true, ok: true, type: intent.type, message: intent.say || message } : { handled: false };
+    } catch (error) {
+      return { handled: true, ok: false, type: intent.type, message: String(error && error.message || 'That action failed').slice(0, 200) };
+    }
+  }
+
   return Object.freeze({
+    // The fixed phrases only; the AI's reading of a request goes through act().
     async run(text) {
       if (typeof text !== 'string' || text.length > 2000) return { handled: false };
       const intent = parseAction(text);
-      if (!intent) return { handled: false };
-      if (intent.type === 'power') return { handled: true, ok: true, type: 'power', confirm: { action: intent.action, ...MAC_PROMPTS[intent.action] }, message: `${MAC_PROMPTS[intent.action].title} Confirm on the floating bar.` };
-      try {
-        const message = await perform(intent);
-        return message ? { handled: true, ok: true, type: intent.type, message } : { handled: false };
-      } catch (error) {
-        return { handled: true, ok: false, type: intent.type, message: String(error && error.message || 'That action failed').slice(0, 200) };
-      }
+      return intent ? act(intent) : { handled: false };
     },
+    act,
     async power(action) {
       if (!POWER_SCRIPTS[action]) throw new Error('Unknown power action');
       await script(POWER_SCRIPTS[action]);

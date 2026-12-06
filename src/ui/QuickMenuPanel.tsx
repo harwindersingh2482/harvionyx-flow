@@ -4,6 +4,8 @@ type Row={key:string;id?:string;title:string;instruction:string};
 let nextKey=0;
 const rowOf=(item:{id?:string;title:string;instruction:string}):Row=>({key:`row-${nextKey+=1}`,id:item.id,title:item.title,instruction:item.instruction});
 
+const DIRECT_LABELS:Record<string,string>={'reply-yes':'Reply: yes, I am interested','reply-no':'Reply: decline politely','read':'Read aloud','summarise':'Summarise','translate':'Translate to English (replaces the selection)','rewrite':'Rewrite clearly (replaces the selection)','reply-details':'Reply: ask for more details','podcast-short':'Podcast: quick explanation','podcast-full':'Podcast: full explanation'};
+
 /** Settings card for the quick menu (the actions menu in any desktop app) and the user's own menu items. */
 export function QuickMenuPanel({onMessage}:{onMessage:(text:string)=>void}){
   const [info,setInfo]=useState<QuickMenuInfo|null>(null);
@@ -16,7 +18,7 @@ export function QuickMenuPanel({onMessage}:{onMessage:(text:string)=>void}){
     Promise.resolve(window.flow?.quickMenuInfo?.()).then(value=>{if(live.current&&value)setInfo(value)}).catch(()=>{});
     Promise.resolve(window.flow?.customActions?.()).then(value=>{if(live.current&&value){setRows(value.items.map(rowOf));setMax(value.max)}}).catch(()=>{});
     return()=>{live.current=false}},[]);
-  const update=async(patch:{enabled?:boolean;shortcut?:string})=>{try{const value=await window.flow?.setQuickMenu?.(patch);if(value){setInfo(value);if(value.moved)onMessage('Another app already uses that shortcut, so the quick menu uses '+value.shortcut+' instead.');else if(value.enabled&&value.failed)onMessage(`${value.shortcut} is already used by another app. Pick a different shortcut.`)}}catch{onMessage('The quick menu setting could not be saved.')}};
+  const update=async(patch:{enabled?:boolean;shortcut?:string;direct?:boolean})=>{try{const value=await window.flow?.setQuickMenu?.(patch);if(value){setInfo(value);if(value.moved)onMessage('Another app already uses that shortcut, so the quick menu uses '+value.shortcut+' instead.');else if(value.enabled&&value.failed)onMessage(`${value.shortcut} is already used by another app. Pick a different shortcut.`)}}catch{onMessage('The quick menu setting could not be saved.')}};
   const edit=(key:string,patch:Partial<Row>)=>{setRows(list=>list.map(row=>row.key===key?{...row,...patch}:row));setDirty(true)};
   const remove=(key:string)=>{setRows(list=>list.filter(row=>row.key!==key));setDirty(true)};
   const add=()=>{setRows(list=>[...list,rowOf({title:'',instruction:''})]);setDirty(true)};
@@ -33,6 +35,10 @@ export function QuickMenuPanel({onMessage}:{onMessage:(text:string)=>void}){
     <label className="control-label checkbox-setting"><span><input type="checkbox" checked={info.enabled} onChange={event=>void update({enabled:event.target.checked})}/> Turn on the quick menu shortcut</span></label>
     <label className="control-label">Shortcut<select aria-label="Quick menu shortcut" value={info.shortcut} disabled={!info.enabled} onChange={event=>void update({shortcut:event.target.value})}>{info.shortcuts.map(key=><option key={key} value={key}>{key}</option>)}</select></label>
     {info.enabled&&info.failed&&<p className="settings-note" role="alert">{info.shortcut} is already used by another app, so it will not open the menu. Pick a different shortcut.</p>}
+    <h3>Skip the menu</h3>
+    <p className="settings-note">Two faster ways to do the same things. <strong>Say it:</strong> select the text, press your AI command shortcut and say what you want, for example <strong>&ldquo;reply I am interested&rdquo;</strong>, <strong>&ldquo;say no politely&rdquo;</strong>, <strong>&ldquo;summarise this&rdquo;</strong> or <strong>&ldquo;read this&rdquo;</strong>. <strong>Press one key:</strong> select the text and press a direct shortcut below; the action starts straight away, with no menu. A reply is shown on the floating bar and copied: click where it should go and press <strong>Insert</strong>.</p>
+    <label className="control-label checkbox-setting"><span><input type="checkbox" checked={info.direct} onChange={event=>void update({direct:event.target.checked})}/> Turn on the direct shortcuts</span></label>
+    {info.direct&&<ul className="settings-note">{info.directKeys.map(item=><li key={item.id}><strong>{item.label}</strong> {DIRECT_LABELS[item.id]||item.id}{item.registered?'':' (used by another app, so it is not active)'}</li>)}</ul>}
     <h3>Your own menu items</h3>
     <p className="settings-note">Add your own actions, for example &ldquo;Make it formal&rdquo;, &ldquo;Translate to Punjabi&rdquo; or &ldquo;Turn into a WhatsApp message&rdquo;. Give each a short name and say what the AI should do with the selected text. Up to {max} items.</p>
     {rows.map((row,index)=><div className="custom-action-row" key={row.key}>

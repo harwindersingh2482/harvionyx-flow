@@ -84,12 +84,12 @@ describe('saving audio',()=>{
 
 describe('quick menu',()=>{
   it('keeps only known shortcuts',async()=>{
-    expect(normalisePreferences(null)).toEqual({enabled:true,shortcut:SHORTCUTS[0]});
-    expect(normalisePreferences({enabled:false,shortcut:'Ctrl+C'})).toEqual({enabled:false,shortcut:SHORTCUTS[0]});
+    expect(normalisePreferences(null)).toEqual({enabled:true,shortcut:SHORTCUTS[0],direct:true});
+    expect(normalisePreferences({enabled:false,shortcut:'Ctrl+C'})).toEqual({enabled:false,shortcut:SHORTCUTS[0],direct:true});
     const {io,files}=memory();
     const store=createQuickMenuPreferences({file:'quick.json',io});
     await store.update({shortcut:'Alt+Q'});
-    expect(JSON.parse(String(files.get('quick.json')))).toEqual({enabled:true,shortcut:'Alt+Q'});
+    expect(JSON.parse(String(files.get('quick.json')))).toEqual({enabled:true,shortcut:'Alt+Q',direct:true});
   });
 
   function harness(selection:string){

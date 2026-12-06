@@ -37,8 +37,9 @@ const PODCAST_LANGUAGES = Object.freeze([
   { id: 'same', label: 'Same as the text' },
 ]);
 const LANGUAGE_IDS = new Set(PODCAST_LANGUAGES.map(item => item.id));
-const DEFAULT_PREFERENCES = Object.freeze({ voice: 'af_heart', voiceB: 'am_michael', voiceIndic: 'hf_alpha', voiceIndicB: 'hm_omega', podcastLanguage: 'en', speed: 1 });
-const KINDS = new Set(['read', 'podcast-short', 'podcast-full']);
+const DEFAULT_PREFERENCES = Object.freeze({ voice: 'af_heart', voiceB: 'am_michael', voiceIndic: 'hf_alpha', voiceIndicB: 'hm_omega', podcastLanguage: 'en', speed: 1, spokenReplies: true });
+// 'reply' is Flow's own spoken answer in AI command mode; it is read like 'read' but is not kept for saving.
+const KINDS = new Set(['read', 'podcast-short', 'podcast-full', 'reply']);
 const MAX_TEXT = 20000;
 
 function normalisePreferences(input) {
@@ -51,6 +52,7 @@ function normalisePreferences(input) {
     voiceIndicB: INDIC_IDS.has(source.voiceIndicB) ? source.voiceIndicB : DEFAULT_PREFERENCES.voiceIndicB,
     podcastLanguage: LANGUAGE_IDS.has(source.podcastLanguage) ? source.podcastLanguage : DEFAULT_PREFERENCES.podcastLanguage,
     speed: Number.isFinite(speed) ? Math.round(Math.max(0.7, Math.min(1.5, speed)) * 100) / 100 : DEFAULT_PREFERENCES.speed,
+    spokenReplies: source.spokenReplies !== false,
   };
 }
 
@@ -258,7 +260,7 @@ function createSpeechService({ engine, player, writeScript, preferences, onState
         const indic = speaker === 'A' ? (INDIC_IDS.has(voice) ? voice : chosen.voiceIndic) : chosen.voiceIndicB;
         return { text: piece, voice: tongue === 'en' ? english : indic, language: tongue, gap };
       };
-      if (kind === 'read') {
+      if (kind === 'read' || kind === 'reply') {
         if (!languageOf(source)) throw new Error('The built-in voice reads English, Hindi and Punjabi. Use a podcast option to hear this explained.');
         segments = splitForSpeech(source).map(piece => voiced(piece, 'A', 0.08)).filter(Boolean);
       } else {
@@ -275,7 +277,7 @@ function createSpeechService({ engine, player, writeScript, preferences, onState
       let finish = () => {};
       const mineRecord = { kind, parts: [{ samples: first.samples, gap: segments[0].gap }], sampleRate: first.sampleRate, complete: false, finished: null, finish: () => finish() };
       mineRecord.finished = new Promise(resolve => { finish = resolve; });
-      record = mineRecord;
+      if (kind !== 'reply') record = mineRecord;
       player.enqueue(mine, first.samples, first.sampleRate, segments[0].gap);
       sent = 1;
       set('playing');
