@@ -8,7 +8,7 @@
 
 Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whisper), so your voice never has to leave it.
 
-[**⬇ Download for Windows**](https://github.com/harwindersingh2482/harvionyx-flow/releases/latest) · [**⬇ Download for macOS (preview)**](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.6.2) · [Features](#features) · [Build from source](#build-from-source)
+[**⬇ Download for Windows**](https://github.com/harwindersingh2482/harvionyx-flow/releases/latest) · [**⬇ Download for macOS (preview)**](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.7.0) · [Features](#features) · [Build from source](#build-from-source)
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
 ![macOS preview](https://img.shields.io/badge/macOS-preview-555555?logo=apple)
@@ -20,7 +20,7 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 
 ---
 
-> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.6.2) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version is a preview and lives in the [`macos`](macos) folder.
+> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.7.0) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version is a preview and lives in the [`macos`](macos) folder.
 
 ## Why Harvionyx Flow
 
