@@ -302,22 +302,22 @@ html[data-theme="dark"] body, body { background: #0f1115; }
 
 /* ---- Gloss: dark glass with one violet accent (dark), glossy black (light) ---- */
 .app-shell, .setup-wizard {
-  --bg: #06070c;
-  --sidebar: rgba(12, 14, 22, .72);
-  --surface: rgba(18, 21, 32, .66);
-  --surface-raised: rgba(26, 30, 45, .72);
-  --surface-hover: rgba(40, 46, 70, .55);
-  --border: rgba(140, 150, 200, .14);
-  --border-strong: rgba(160, 170, 230, .28);
-  --text: #f3f4fb; --muted: #a9aec8; --subtle: #7d83a3;
-  --accent: #7b6cff; --accent-strong: #9a8cff; --accent-ink: #fff; --accent-soft: rgba(123, 108, 255, .14);
-  --grad: linear-gradient(180deg, #8475ff, #6252ec);
+  --bg: #050506;
+  --sidebar: rgba(12, 12, 14, .76);
+  --surface: rgba(20, 20, 23, .7);
+  --surface-raised: rgba(30, 30, 34, .76);
+  --surface-hover: rgba(255, 255, 255, .06);
+  --border: rgba(255, 255, 255, .10);
+  --border-strong: rgba(255, 255, 255, .22);
+  --text: #f6f6f8; --muted: #b0b0ba; --subtle: #80808c;
+  --accent: #ff2d95; --accent-strong: #ff6ab8; --accent-ink: #fff; --accent-soft: rgba(255, 45, 149, .14);
+  --grad: linear-gradient(180deg, #ff6ab8, #e0117a);
   --sheen: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.02) 40%, rgba(255,255,255,0) 60%);
   --shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 18px 40px -18px rgba(0,0,0,.75);
-  --gloss-glow: 0 10px 34px -14px rgba(123, 108, 255, .55);
-  --btn: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.04) 48%, rgba(255,255,255,0) 52%), linear-gradient(180deg, #8475ff, #5a4ae6);
-  --btn-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 -1px 0 rgba(0,0,0,.3) inset, 0 8px 22px -6px rgba(123,108,255,.6);
-  --btn-border: rgba(170, 160, 255, .55);
+  --gloss-glow: 0 10px 34px -14px rgba(255, 45, 149, .6);
+  --btn: linear-gradient(180deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,.18) 42%, rgba(255,255,255,0) 50%), linear-gradient(180deg, #ffb3d9 0%, #ff4fa8 22%, #ff1f8e 48%, #c40a68 52%, #ff2d95 78%, #ff8cc8 100%);
+  --btn-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 0 rgba(90,0,45,.6) inset, 0 0 0 1px rgba(0,0,0,.5), 0 0 18px rgba(255,45,149,.65), 0 8px 24px -6px rgba(255,45,149,.7);
+  --btn-border: #ffc2e0;
 }
 .app-shell[data-theme="light"], .setup-wizard[data-theme="light"] {
   --bg: #f4f5f7;
@@ -337,12 +337,12 @@ html[data-theme="dark"] body, body { background: #0f1115; }
   --btn-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 8px 20px -6px rgba(0,0,0,.5);
   --btn-border: #000;
 }
-html[data-theme="dark"] body, body { background: #06070c; }
+html[data-theme="dark"] body, body { background: #050506; }
 html[data-theme="light"] body { background: #f4f5f7; }
 .app-shell, .setup-wizard {
   background:
-    radial-gradient(900px 520px at 85% -10%, rgba(123, 108, 255, .16), transparent 60%),
-    radial-gradient(700px 480px at 8% 110%, rgba(80, 110, 255, .09), transparent 60%),
+    radial-gradient(900px 520px at 85% -10%, rgba(255, 45, 149, .13), transparent 60%),
+    radial-gradient(700px 480px at 8% 110%, rgba(255, 45, 149, .06), transparent 60%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -358,8 +358,8 @@ html[data-theme="light"] body { background: #f4f5f7; }
 .sidebar nav button:hover:not(.active) { background: var(--surface-hover); }
 .sidebar nav button.active, .sidebar nav button.active:hover {
   color: var(--text);
-  background: var(--sheen), linear-gradient(180deg, rgba(123,108,255,.22), rgba(123,108,255,.10));
-  box-shadow: 0 0 0 1px var(--border-strong) inset, 0 8px 22px -12px rgba(123, 108, 255, .7);
+  background: var(--sheen), linear-gradient(180deg, rgba(255,45,149,.22), rgba(255,45,149,.08));
+  box-shadow: 0 0 0 1px rgba(255,106,184,.55) inset, 0 0 18px -4px rgba(255, 45, 149, .6);
 }
 [data-theme="light"] .sidebar nav button.active, [data-theme="light"] .sidebar nav button.active:hover { color: #fff; background: var(--btn); box-shadow: var(--btn-shadow); }
 [data-theme="light"] .sidebar nav button.active * { color: #fff; }
