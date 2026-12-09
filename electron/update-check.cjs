@@ -28,7 +28,8 @@ function createUpdateChecker({ currentVersion, fetcher = fetch, repo = REPO }) {
       // Only ever link to this project's own release pages.
       const prefix = `https://github.com/${repo}/releases/`;
       const url = typeof body.html_url === 'string' && body.html_url.startsWith(prefix) ? body.html_url : RELEASES_PAGE;
-      return { current: currentVersion, latest, available: compareVersions(latest, currentVersion) > 0, url, notes: typeof body.body === 'string' ? body.body.slice(0, 600) : '' };
+      const available = compareVersions(latest, currentVersion) > 0;
+      return { current: currentVersion, latest, available, url, notes: typeof body.body === 'string' ? body.body.slice(0, 600) : '', installer: available ? require('./update-install.cjs').pickInstaller(body, repo) : null };
     },
   });
 }

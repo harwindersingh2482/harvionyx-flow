@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld('flow',Object.freeze({
  onGpuProgress:callback=>{if(typeof callback!=='function')throw new Error('Invalid callback');const listener=(_event,payload)=>{if(payload&&typeof payload==='object'&&typeof payload.stage==='string'&&typeof payload.message==='string')callback(payload)};ipcRenderer.on('gpu:progress',listener);return()=>ipcRenderer.removeListener('gpu:progress',listener)},
  checkForUpdates:()=>ipcRenderer.invoke('updates:check'),
  openUpdatePage:()=>ipcRenderer.invoke('updates:open'),
+ installUpdate:()=>ipcRenderer.invoke('updates:install'),
+ onUpdateReady:callback=>{if(typeof callback!=='function')throw new Error('Invalid callback');const listener=(_event,version)=>{if(typeof version==='string'&&version.length<=40)callback(version)};ipcRenderer.on('updates:ready',listener);return()=>ipcRenderer.removeListener('updates:ready',listener)},
  exportDiagnostics:()=>ipcRenderer.invoke('diagnostics:export'),
  reportDiagnostic:(event,level='info',details={})=>{if(!['recording.state','recording.failed','transcription.failed','model.download.failed','text.insert.failed'].includes(event)||!['info','warn','error'].includes(level)||!details||typeof details!=='object'||Array.isArray(details))throw new Error('Invalid diagnostic event');return ipcRenderer.invoke('diagnostics:record',{event,level,details})},
  listHistory:query=>{if(typeof query!=='string'||query.length>500)throw new Error('Invalid history search');return ipcRenderer.invoke('history:list',query)},

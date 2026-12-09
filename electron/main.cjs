@@ -11,7 +11,7 @@ const {saveImportedRecording,importRecordingFile,IMPORT_EXTENSIONS}=require('./i
 const {createSettingsStore}=require('./settings-store.cjs');
 const {createProviderVault,describeProviderFailure}=require('./provider-vault.cjs');
 const {createGpuPack}=require('./gpu-pack.cjs');
-const {createUpdateChecker,RELEASES_PAGE,REPO}=require('./update-check.cjs');
+const {createUpdateChecker,RELEASES_PAGE,REPO}=require('./update-check.cjs');const {createUpdateInstaller}=require('./update-install.cjs');
 const {createFlowFeatures}=require('./flow-features.cjs');
 const {createScratchpadStore}=require('./scratchpad-store.cjs');
 const {createRewriteService}=require('./rewrite-service.cjs');
@@ -346,7 +346,13 @@ ipcMain.handle('gpu:remove',async event=>{if(!ownWindow(event))throw new Error('
 // Update check: reads the public "latest release" record of this project on GitHub.
 const updateChecker=createUpdateChecker({currentVersion:app.getVersion()});
 let updateUrl=RELEASES_PAGE;
-ipcMain.handle('updates:check',async event=>{if(!ownWindow(event))throw new Error('Invalid update request');const result=await updateChecker.check();updateUrl=result.url;recordDiagnostic('updates.checked','info',{available:result.available});return result});
+const updateInstaller=createUpdateInstaller({folder:path.join(app.getPath('userData'),'updates'),onReady:version=>{recordDiagnostic('updates.downloaded','info',{});if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send('updates:ready',version)}});
+const canSelfUpdate=()=>process.platform==='win32'&&app.isPackaged&&!process.env.HARVIONYX_TEST_USER_DATA;
+ipcMain.handle('updates:check',async event=>{if(!ownWindow(event))throw new Error('Invalid update request');const {installer,...result}=await updateChecker.check();updateUrl=result.url;recordDiagnostic('updates.checked','info',{available:result.available});if(installer&&canSelfUpdate())void updateInstaller.download(installer).catch(()=>recordDiagnostic('updates.download-failed','warn',{}));return {...result,ready:updateInstaller.ready()?.version===result.latest}});
+ipcMain.handle('updates:install',async event=>{if(!ownWindow(event))throw new Error('Invalid update request');const ready=updateInstaller.ready();if(!ready||!canSelfUpdate())throw new Error('No update is ready to install');const script=path.join(path.dirname(ready.path),'install-update.cmd');await fs.writeFile(script,`@echo off
+start "" /wait "${ready.path}" /S
+start "" "${process.execPath}"
+`);recordDiagnostic('updates.installing','info',{});spawn('cmd.exe',['/d','/c',script],{detached:true,stdio:'ignore',windowsHide:true}).unref();isQuitting=true;setTimeout(()=>app.quit(),300);return true});
 ipcMain.handle('updates:open',async event=>{if(!ownWindow(event))throw new Error('Invalid update request');if(!updateUrl.startsWith(`https://github.com/${REPO}/releases/`))updateUrl=RELEASES_PAGE;await shell.openExternal(updateUrl);return true});
 const cloudTranscriber=createCloudTranscriber({providers:{list:()=>providerVault.list(),getSecret:id=>providerVault.getSecret(id)},readFile:file=>fs.readFile(file),stat:file=>fs.stat(file)});
 const pauseProfile=require('./pause-profile.cjs').createPauseProfile({filePath:path.join(app.getPath('userData'),'pause-profile.json'),fs});
