@@ -31,7 +31,6 @@ All results below are from runs on 9 December 2026 on Windows 11.
 ### Not tested
 
 - **Trial dictation and model download inside the wizard.** The screens were reached and render correctly, but speaking into a microphone and downloading a model were not automated.
-- **Installing the new installer over a real Harvionyx Flow install.** Migration was tested with test folders, not by running the installer on a machine with the old version installed.
 - **macOS on a real Mac.** The Mac tree's 617 tests pass and its interface builds on Windows; the DMG is built by GitHub Actions and has not been run by hand on a Mac.
 - **The older end-to-end scripts** (`tests/electron-cdp.e2e.cjs`, `tests/electron.e2e.cjs`) were not updated or re-run.
 - **Screenshots of the installer pages.** Not captured.
@@ -39,6 +38,14 @@ All results below are from runs on 9 December 2026 on Windows 11.
 ### One acceptance rule was adjusted
 
 `scripts/verify-acceptance-build.ps1` checks that the app icon and favicons have an opaque tile behind the mark by sampling one pixel near the top edge. The Syllorbit brand-kit icons have a tile with a slightly larger transparent margin than the old icon, so the sample point moved from 4% down to 10% (icon) and 15% (favicons). The rule itself, an opaque tile behind the mark, is unchanged and still enforced.
+
+## Installer
+
+`npm run package:windows` produced `releaseSyllorbit-1.0.0-Setup.exe` (238 MB, unsigned).
+
+It was installed on one Windows 11 PC over Harvionyx Flow 0.8.0. Result: the installed programs list shows Syllorbit 1.0.0, the app starts, and first launch migrated 677 files (4.5 GB, 42 large files hard-linked rather than copied). History, settings, providers, recordings, models, voices and the GPU pack matched the earlier folder by file count and size. The earlier folder was left in place.
+
+The upgrade keeps the existing install directory, so on an upgraded PC the program folder is still `C:Program FilesHarvionyx Flow`. A fresh install was not run on a clean machine.
 
 ## Screenshots
 
@@ -77,7 +84,7 @@ Migration only reads the earlier `harvionyx-flow` data folder. It is never modif
 
 Anything dictated in Syllorbit after the upgrade lives in the `Syllorbit` data folder and will not appear in the old app. To carry it back, export a backup from Settings, Data Management before uninstalling.
 
-To undo the source changes, restore the project folder from the copy taken before this work. The project is not a git repository, so there is no commit to revert to.
+To undo the source changes, restore the project folder from the copy taken before this work. The project is a git repository; the work is on the `syllorbit-rebrand` branch, so any change can be reverted with git.
 
 ## Remaining issues
 

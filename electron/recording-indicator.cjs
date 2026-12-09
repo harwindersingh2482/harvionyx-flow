@@ -61,12 +61,35 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     return true;
   }
 
+  // A saved position can end up under the taskbar or off the screen (a
+  // different monitor, scale or taskbar size since it was saved). Pull the
+  // bar back inside the usable area so it can always be seen.
+  function fitInsideWorkArea(bounds) {
+    let display = null;
+    try { display = screen.getDisplayMatching ? screen.getDisplayMatching(bounds) : screen.getPrimaryDisplay(); } catch { display = null; }
+    const area = display && display.workArea;
+    if (!area || !Number.isFinite(area.width) || !Number.isFinite(area.height)) return bounds;
+    const x = Math.max(area.x + 4, Math.min(area.x + area.width - bounds.width - 4, bounds.x));
+    const y = Math.max(area.y + 4, Math.min(area.y + area.height - bounds.height - 4, bounds.y));
+    return { x: Math.round(x), y: Math.round(y), width: bounds.width, height: bounds.height };
+  }
+
+  function keepOnScreen() {
+    if (!indicator || indicator.isDestroyed() || prompt) return false;
+    const bounds = indicator.getBounds();
+    const fitted = fitInsideWorkArea(bounds);
+    if (fitted.x === bounds.x && fitted.y === bounds.y) return false;
+    indicator.setBounds(fitted);
+    return true;
+  }
+
   function createWindow() {
     if (indicator && !indicator.isDestroyed()) return indicator;
     const display = screen.getPrimaryDisplay();
     const area = display.workArea;
-    const initialX = customPosition && Number.isFinite(customPosition.x) ? customPosition.x : (area.x + Math.floor((area.width - 184) / 2));
-    const initialY = customPosition && Number.isFinite(customPosition.y) ? customPosition.y : (area.y + area.height - 52);
+    const wantedX = customPosition && Number.isFinite(customPosition.x) ? customPosition.x : (area.x + Math.floor((area.width - 184) / 2));
+    const wantedY = customPosition && Number.isFinite(customPosition.y) ? customPosition.y : (area.y + area.height - 52);
+    const { x: initialX, y: initialY } = fitInsideWorkArea({ x: wantedX, y: wantedY, width: 184, height: 36 });
     indicator = new BrowserWindow({
       title: 'Syllorbit', width: 184, height: 36,
       x: initialX, y: initialY,
@@ -264,6 +287,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
       setWidthCentered(184);
       setMouseInteractive(mode === 'recording');
     }
+    keepOnScreen();
     sendUpdate();
     if (!win.isVisible?.()) win.showInactive();
     return mode;
@@ -393,7 +417,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
       customPosition = { x: pos.x, y: pos.y };
       if (indicator && !indicator.isDestroyed()) {
         const bounds = indicator.getBounds();
-        indicator.setBounds({ x: customPosition.x, y: customPosition.y, width: bounds.width, height: bounds.height });
+        indicator.setBounds(fitInsideWorkArea({ x: customPosition.x, y: customPosition.y, width: bounds.width, height: bounds.height }));
       }
     }
   }

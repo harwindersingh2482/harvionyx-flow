@@ -12,14 +12,17 @@
       .bar { --accent: #4b7bff; --accent-ink: #ffffff; --ink: #f2f4f7; --muted: #a3a9b6; --line: #ffffff24; --fill: #14171d; position: relative; width: 184px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px 0 14px; border-radius: 18px; background: var(--fill); border: 1px solid var(--line); box-shadow: 0 6px 20px #00000073, 0 1px 2px #0000004d, inset 0 1px 0 #ffffff0f; transition: width 180ms cubic-bezier(.2,.75,.25,1), height 180ms cubic-bezier(.2,.75,.25,1), padding 180ms ease, border-color 160ms ease, background-color 160ms ease; overflow: hidden; -webkit-app-region: drag; cursor: grab; }
       .bar[data-variant="command"] { --accent: #8f7bff; }
       /* Resting: a small quiet capsule with the orbit dot. */
-      .bar[data-mode="resting"][data-hovered="false"] { width: 46px; height: 14px; padding: 0; gap: 0; border-color: #ffffff3d; background: #14171df2; box-shadow: 0 2px 8px #00000066; -webkit-app-region: no-drag; cursor: default; }
+      .bar[data-mode="resting"][data-hovered="false"] { width: 46px; height: 14px; padding: 0; gap: 0; border-color: #ffffff73; background: #14171d; box-shadow: 0 0 0 1px #00000080, 0 2px 8px #00000080; -webkit-app-region: no-drag; cursor: default; }
       .bar[data-mode="resting"][data-hovered="false"]::before { content: ""; width: 20px; height: 3px; border-radius: 3px; background: #ffffff59; }
       .bar[data-mode="resting"][data-hovered="false"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #14171d; animation: rest-orbit 5.5s cubic-bezier(.45,0,.55,1) infinite; }
       @keyframes rest-orbit { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
-      .bar[data-mode="resting"][data-hovered="true"] { width: 176px; gap: 3px; padding: 0 5px 0 12px; }
+      .bar[data-mode="resting"][data-hovered="true"] { width: 176px; gap: 2px; padding: 0 5px 0 13px; }
+      .bar[data-mode="resting"][data-hovered="true"] button { width: 24px; height: 24px; }
+      .bar[data-mode="resting"][data-hovered="true"] button.primary { width: 26px; height: 26px; margin-right: 2px; }
+      .bar[data-mode="resting"][data-hovered="true"] button.chip { width: 34px; min-width: 0; height: 20px; padding: 0; margin-left: 1px; overflow: hidden; }
       /* Processing: a slim capsule with one travelling highlight. */
-      .bar[data-mode="processing"] { width: 58px; height: 14px; padding: 0; gap: 0; border-color: #ffffff3d; box-shadow: 0 2px 8px #00000066; }
-      .bar[data-mode="processing"]::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; background: linear-gradient(90deg, #ffffff1f 0%, #ffffff1f 35%, var(--accent) 50%, #ffffff1f 65%, #ffffff1f 100%); background-size: 240% 100%; animation: flow-shimmer 1.15s linear infinite; }
+      .bar[data-mode="processing"] { width: 46px; height: 14px; padding: 0; gap: 0; border-color: #ffffff3d; box-shadow: 0 2px 8px #00000066; }
+      .bar[data-mode="processing"]::after { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; background: linear-gradient(90deg, #ffffff1f 0%, #ffffff1f 35%, var(--accent) 50%, #ffffff1f 65%, #ffffff1f 100%); background-size: 240% 100%; animation: flow-shimmer 1.15s linear infinite; }
       @keyframes flow-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
       .bar[data-mode="recording"] { padding: 0 6px 0 14px; border-color: color-mix(in srgb, var(--accent) 60%, #ffffff24); }
       .bar[data-mode="hidden"] { visibility: hidden; }
