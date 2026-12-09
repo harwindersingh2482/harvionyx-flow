@@ -373,7 +373,7 @@ internal static class KeyboardHook
                 catch (Exception) { processName = ""; }
             }
         }
-        Console.Out.WriteLine("{\"process\":\"" + JsonEscape(processName) + "\",\"title\":\"" + JsonEscape(title) + "\"}");
+        Console.Out.WriteLine("{\"process\":\"" + JsonEscape(processName) + "\",\"title\":\"" + JsonEscape(title) + "\",\"windowId\":\"" + window.ToInt64().ToString() + "\"}");
         Console.Out.Flush();
         return 0;
     }
@@ -383,6 +383,7 @@ internal static class KeyboardHook
         if (args != null && args.Length == 1 && args[0] == "--paste") return SendPasteShortcut();
         if (args != null && args.Length == 1 && args[0] == "--copy") return SendCopyShortcut();
         if (args != null && args.Length == 1 && args[0] == "--foreground") return WriteForegroundApplication();
+        if (args != null && args.Length == 1 && args[0] == "--field") return FocusedContext.WriteField();
         if (args != null && args.Length == 1 && args[0] == "--context") return FocusedContext.Write();
         if (args != null && args.Length == 1 && args[0] == "--undo") return SendUndoShortcut();
         if (args != null && args.Length == 1 && args[0] == "--audio-only") return RunAudioOnly();

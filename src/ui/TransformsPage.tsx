@@ -41,7 +41,7 @@ export default function TransformsPage({ settings, hasProvider, onUpdate, onMess
   return <div className="settings-grid" id="transforms">
     <article className="panel settings-panel">
       <div className="panel-heading"><div><p className="eyebrow">ALT+SHIFT+T</p><h2>Your transforms</h2></div><span className="count-pill">{list.length}</span></div>
-      <p>Highlight text in any app and press Alt+Shift+T. Flow rewrites it with the default transform and pastes the result back. Press Alt+Shift+X to undo.{hasProvider ? '' : ' Save and select an AI provider in Settings first.'}{settings.transformShortcutEnabled ? '' : ' The shortcut is off in Settings.'}</p>
+      <p>Highlight text in any app and press Alt+Shift+T. Syllorbit rewrites it with the default transform and pastes the result back. Press Alt+Shift+X to undo.{hasProvider ? '' : ' Save and select an AI provider in Settings first.'}{settings.transformShortcutEnabled ? '' : ' The shortcut is off in Settings.'}</p>
       <div className="transform-list">{list.map(item => <div className={`transform-row${item.id === settings.defaultTransformId ? ' is-default' : ''}`} key={item.id}>
         <label><input type="radio" name="default-transform" aria-label={`Use ${item.name} as default`} checked={item.id === settings.defaultTransformId} onChange={() => void onUpdate({ defaultTransformId: item.id })} /> <strong>{item.name}</strong>{item.builtin ? <small> · built-in</small> : null}</label>
         <span className="transform-prompt">{item.prompt}</span>

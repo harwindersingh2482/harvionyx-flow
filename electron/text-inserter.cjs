@@ -11,8 +11,9 @@ function createTextInserter({ clipboard, sendPaste, sendCopy = null, wait = ms =
     for (const [format, buffer] of snapshot) clipboard.writeBuffer(format, buffer);
   }
 
-  async function perform(text) {
+  async function perform(text, checkTarget) {
     if (typeof text !== 'string' || !text.trim() || text.length > 1000000) throw new Error('Invalid text for insertion');
+    if(checkTarget)await checkTarget(performCapture);
     const snapshot = snapshotClipboard();
     let operationError;
     try {
@@ -36,7 +37,7 @@ function createTextInserter({ clipboard, sendPaste, sendCopy = null, wait = ms =
   // Copies the current selection of the foreground application without
   // permanently changing the user's clipboard. Returns '' when nothing is
   // selected (the clipboard stays empty after Ctrl+C).
-  async function performCapture() {
+  async function performCapture({ lineCopyEditor = false } = {}) {
     if (typeof sendCopy !== 'function') return '';
     const snapshot = snapshotClipboard();
     let text = '';
@@ -53,9 +54,10 @@ function createTextInserter({ clipboard, sendPaste, sendCopy = null, wait = ms =
     }
     try { restoreClipboard(snapshot); } catch { /* best effort; the selection text is still returned */ }
     // Editors such as VS Code copy the whole current line when nothing is
-    // selected. A lone line ending in a newline is treated as "no selection" so
-    // the AI result is not pasted as a duplicate line.
-    if (/^[^\n]*\r?\n$/.test(text)) return '';
+    // selected. There a lone line ending in a newline is treated as "no
+    // selection" so the AI result is not pasted as a duplicate line. In other
+    // apps the same shape is a real selection (a triple-clicked paragraph).
+    if (lineCopyEditor && /^[^\n]*\r?\n$/.test(text)) return '';
     if (!text.trim() || text.length > 100000) return '';
     return text;
   }
@@ -67,9 +69,16 @@ function createTextInserter({ clipboard, sendPaste, sendCopy = null, wait = ms =
   }
 
   return Object.freeze({
-    insert: text => enqueue(() => perform(text)),
-    captureSelection: () => enqueue(performCapture),
+    insert: (text, checkTarget) => enqueue(() => perform(text, checkTarget)),
+    captureSelection: options => enqueue(() => performCapture(options)),
   });
 }
 
-module.exports = { createTextInserter };
+// Older Windows helpers return only the process and title.
+function sameDestination(expected, current) {
+  return Boolean(expected?.process && current && expected.process === current.process &&
+    expected.title === current.title && (!expected.windowId || expected.windowId === current.windowId) &&
+    (!expected.fieldId || expected.fieldId === current.fieldId));
+}
+
+module.exports = { createTextInserter, sameDestination };

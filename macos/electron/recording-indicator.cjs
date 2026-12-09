@@ -68,7 +68,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     const initialX = customPosition && Number.isFinite(customPosition.x) ? customPosition.x : (area.x + Math.floor((area.width - 184) / 2));
     const initialY = customPosition && Number.isFinite(customPosition.y) ? customPosition.y : (area.y + area.height - 52);
     indicator = new BrowserWindow({
-      title: 'Harvionyx Flow', width: 184, height: 36,
+      title: 'Syllorbit', width: 184, height: 36,
       x: initialX, y: initialY,
       // A Mac "panel" may float over full-screen apps without taking focus.
       ...(process.platform === 'darwin' ? { type: 'panel', fullscreenable: false } : {}),

@@ -1,5 +1,5 @@
-// Harvionyx Flow browser extension: background service worker.
-// Adds the right-click menu, sends the selected text to the Harvionyx Flow
+// Syllorbit browser extension: background service worker.
+// Adds the right-click menu, sends the selected text to the Syllorbit
 // app on this PC (127.0.0.1 only) and shows the result in a small card on
 // the page. Nothing is sent anywhere else.
 
@@ -22,7 +22,7 @@ const MENU = [
 const SPEAK = new Set(['read', 'podcast-short', 'podcast-full']);
 const LABELS = Object.fromEntries(MENU.filter(item => item.title).map(item => [item.id, item.title.replace(/…$/, '')]));
 
-// Your own menu items (made in Harvionyx Flow → Settings) are remembered here so the menu is right even when the app is closed.
+// Your own menu items (made in Syllorbit → Settings) are remembered here so the menu is right even when the app is closed.
 const isCustom = kind => typeof kind === 'string' && /^custom:[a-z0-9]{6,16}$/.test(kind);
 async function customItems() {
   const saved = await chrome.storage.local.get('custom');
@@ -41,7 +41,7 @@ function buildMenu() {
     const own = await customItems();
     const ignore = () => { void chrome.runtime.lastError; };
     await new Promise(resolve => chrome.contextMenus.removeAll(resolve));
-    chrome.contextMenus.create({ id: 'flow', title: 'Harvionyx Flow', contexts: ['selection'] }, ignore);
+    chrome.contextMenus.create({ id: 'flow', title: 'Syllorbit', contexts: ['selection'] }, ignore);
     const list = own.length ? [...MENU.slice(0, 8), { id: 'sep-own', type: 'separator' }, ...own, ...MENU.slice(8)] : MENU;
     for (const item of list) chrome.contextMenus.create({ id: item.id, parentId: 'flow', title: item.title, type: item.type || 'normal', contexts: ['selection'] }, ignore);
   }).catch(() => {});
@@ -76,7 +76,7 @@ async function pairingCode() {
 // Sends one request to the desktop app. Returns { ok, text } or { ok:false, error }.
 async function askFlow(body, path = '/v1/action', timeout = 120000) {
   const token = await pairingCode();
-  if (!token) return { ok: false, error: 'Not paired yet. Open the extension’s options and paste the pairing code from Harvionyx Flow → Settings.', setup: true };
+  if (!token) return { ok: false, error: 'Not paired yet. Open the extension’s options and paste the pairing code from Syllorbit → Settings.', setup: true };
   let response;
   // A slow AI answer must not let the browser put this worker to sleep mid-request.
   const awake = setInterval(() => { void chrome.runtime.getPlatformInfo(); }, 20000);
@@ -84,13 +84,13 @@ async function askFlow(body, path = '/v1/action', timeout = 120000) {
     response = await fetch(`${BRIDGE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
   } catch {
     clearInterval(awake);
-    return { ok: false, error: 'Harvionyx Flow is not running on this PC. Open the app and try again.' };
+    return { ok: false, error: 'Syllorbit is not running on this PC. Open the app and try again.' };
   }
   try { return await readAnswer(response); } finally { clearInterval(awake); }
 }
 
 async function readAnswer(response) {
-  if (response.status === 401) return { ok: false, error: 'The pairing code is wrong or has changed. Copy the current one from Harvionyx Flow → Settings into the extension’s options.', setup: true };
+  if (response.status === 401) return { ok: false, error: 'The pairing code is wrong or has changed. Copy the current one from Syllorbit → Settings into the extension’s options.', setup: true };
   try {
     const answer = JSON.parse((await response.text()).trim());
     if (answer && answer.ok && Array.isArray(answer.items)) return { ok: true, items: answer.items };
@@ -98,7 +98,7 @@ async function readAnswer(response) {
     if (answer && answer.ok && typeof answer.text === 'string') return { ok: true, text: answer.text, speaking: answer.speaking === true };
     return { ok: false, error: String((answer && answer.error) || 'That did not work.') };
   } catch {
-    return { ok: false, error: 'Harvionyx Flow gave no answer. Try again.' };
+    return { ok: false, error: 'Syllorbit gave no answer. Try again.' };
   }
 }
 

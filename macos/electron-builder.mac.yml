@@ -1,5 +1,5 @@
 appId: com.harvionyx.flow
-productName: Harvionyx Flow
+productName: Syllorbit
 asar: true
 directories:
   output: release
@@ -42,11 +42,11 @@ mac:
   gatekeeperAssess: false
   target:
     - dmg
-  artifactName: Harvionyx-Flow-${version}-mac-${arch}.${ext}
+  artifactName: Syllorbit-${version}-mac-${arch}.${ext}
   extendInfo:
-    NSMicrophoneUsageDescription: Harvionyx Flow listens to your microphone only while you dictate, and turns your speech into text on this Mac.
-    NSAppleEventsUsageDescription: Harvionyx Flow uses this to change the volume or open apps when you ask it to.
+    NSMicrophoneUsageDescription: Syllorbit listens to your microphone only while you dictate, and turns your speech into text on this Mac.
+    NSAppleEventsUsageDescription: Syllorbit uses this to change the volume or open apps when you ask it to.
 dmg:
-  title: Harvionyx Flow ${version}
+  title: Syllorbit ${version}
   # An unsigned disk image; signing needs a paid Apple Developer account.
   sign: false

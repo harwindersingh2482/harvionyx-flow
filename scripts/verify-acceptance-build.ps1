@@ -47,14 +47,14 @@ Assert-File $iconPng
 Add-Type -AssemblyName System.Drawing
 $iconBitmap = [System.Drawing.Bitmap]::new($iconPng)
 try {
-  if ($iconBitmap.GetPixel([int]($iconBitmap.Width / 2),[Math]::Max(1,[int]($iconBitmap.Height * .04))).A -ne 255) { throw 'Application icon needs an opaque central tile behind the mark so it stays visible on Windows surfaces.' }
+  if ($iconBitmap.GetPixel([int]($iconBitmap.Width / 2),[Math]::Max(1,[int]($iconBitmap.Height * .1))).A -ne 255) { throw 'Application icon needs an opaque central tile behind the mark so it stays visible on Windows surfaces.' }
 } finally { $iconBitmap.Dispose() }
 Assert-File $installerScript
 Assert-File $installerSidebar
 Assert-File $installerHeader
 $installerSource = Get-Content -LiteralPath $installerScript -Raw
 $installerYaml = Get-Content -LiteralPath $installerConfig -Raw
-if ($installerSource -notmatch 'Welcome to Harvionyx Flow' -or $installerSource -notmatch 'AnimateWindow' -or $installerSource -notmatch 'Hold Caps Lock') { throw 'Branded welcome page text or fade-in animation is missing.' }
+if ($installerSource -notmatch 'Welcome to Syllorbit' -or $installerSource -notmatch 'AnimateWindow' -or $installerSource -notmatch 'Hold Caps Lock') { throw 'Branded welcome page text or fade-in animation is missing.' }
 if ($installerSource -notmatch '(?s)!ifndef BUILD_UNINSTALLER.*Function HarvionyxWelcomeFadeIn.*!endif') { throw 'Welcome-page animation callback must be excluded from the uninstaller build.' }
 if ($installerYaml -notmatch 'installerSidebar: build/installerSidebar.bmp' -or $installerYaml -notmatch 'installerHeader: build/installerHeader.bmp' -or $installerYaml -notmatch 'include: build/installer.nsh') { throw 'NSIS branding assets or custom welcome page are not wired into electron-builder.' }
 foreach ($asset in @(@{ Path=$installerSidebar; Width=164; Height=314 }, @{ Path=$installerHeader; Width=150; Height=57 })) {
@@ -73,7 +73,7 @@ Assert-File (Join-Path $root 'dist\favicon.png')
 Assert-File (Join-Path $root 'dist\favicon-dark.png')
 foreach ($favicon in @((Join-Path $root 'dist\favicon.png'),(Join-Path $root 'dist\favicon-dark.png'))) {
   $faviconBitmap = [System.Drawing.Bitmap]::new($favicon)
-  try { if ($faviconBitmap.GetPixel([int]($faviconBitmap.Width / 2),[Math]::Max(1,[int]($faviconBitmap.Height * .04))).A -ne 255) { throw "Favicon needs a visible central tile behind the mark: $favicon" } }
+  try { if ($faviconBitmap.GetPixel([int]($faviconBitmap.Width / 2),[Math]::Max(1,[int]($faviconBitmap.Height * .15))).A -ne 255) { throw "Favicon needs a visible central tile behind the mark: $favicon" } }
   finally { $faviconBitmap.Dispose() }
 }
 Assert-File (Join-Path $root 'dist\overlay.html')

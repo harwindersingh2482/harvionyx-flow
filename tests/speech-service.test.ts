@@ -68,9 +68,9 @@ describe('text preparation',()=>{
 
 describe('voice preferences',()=>{
   it('keeps only known voices and a sane speed',()=>{
-    expect(normalisePreferences({voice:'nope',voiceB:'bm_george',speed:9})).toEqual({voice:'af_heart',voiceB:'bm_george',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1.5,spokenReplies:true});
+    expect(normalisePreferences({voice:'nope',voiceB:'bm_george',speed:9})).toEqual({voice:'af_heart',voiceB:'bm_george',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1.5,spokenReplies:true,continuous:false,readingMode:'natural',latinLanguage:'en',pronunciations:''});
     expect(normalisePreferences({voiceIndic:'hm_psi',voiceIndicB:'af_heart',podcastLanguage:'pa'})).toMatchObject({voiceIndic:'hm_psi',voiceIndicB:'hm_omega',podcastLanguage:'pa'});
-    expect(normalisePreferences(null)).toEqual({voice:'af_heart',voiceB:'am_michael',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1,spokenReplies:true});expect(normalisePreferences({spokenReplies:false}).spokenReplies).toBe(false);
+    expect(normalisePreferences(null)).toEqual({voice:'af_heart',voiceB:'am_michael',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1,spokenReplies:true,continuous:false,readingMode:'natural',latinLanguage:'en',pronunciations:''});expect(normalisePreferences({spokenReplies:false}).spokenReplies).toBe(false);
   });
   it('saves changes to its file',async()=>{
     const files=new Map<string,string>();
@@ -78,8 +78,8 @@ describe('voice preferences',()=>{
     const store=createSpeechPreferences({file:'speech.json',io});
     expect((await store.get()).voice).toBe('af_heart');
     await store.update({voice:'bf_emma',speed:1.2});
-    expect(JSON.parse(files.get('speech.json')||'')).toEqual({voice:'bf_emma',voiceB:'am_michael',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1.2,spokenReplies:true});
-    expect(await createSpeechPreferences({file:'speech.json',io}).get()).toEqual({voice:'bf_emma',voiceB:'am_michael',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1.2,spokenReplies:true});
+    expect(JSON.parse(files.get('speech.json')||'')).toEqual({voice:'bf_emma',voiceB:'am_michael',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1.2,spokenReplies:true,continuous:false,readingMode:'natural',latinLanguage:'en',pronunciations:''});
+    expect(await createSpeechPreferences({file:'speech.json',io}).get()).toEqual({voice:'bf_emma',voiceB:'am_michael',voiceIndic:'hf_alpha',voiceIndicB:'hm_omega',podcastLanguage:'en',speed:1.2,spokenReplies:true,continuous:false,readingMode:'natural',latinLanguage:'en',pronunciations:''});
   });
 });
 

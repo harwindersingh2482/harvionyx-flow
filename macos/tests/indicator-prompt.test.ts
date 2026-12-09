@@ -120,7 +120,7 @@ describe('a card on the floating bar', () => {
     const onAccept = vi.fn();
     const detector = createMeetingDetector({
       getForeground: async () => ({ process: 'Zoom.exe', title: 'Zoom Meeting' }),
-      notify: ({ title, onClick }: { title: string; onClick: () => void }) => controller.showPrompt({ title, body: 'Take notes with Harvionyx Flow?', accept: 'Take notes', onAccept: onClick }),
+      notify: ({ title, onClick }: { title: string; onClick: () => void }) => controller.showPrompt({ title, body: 'Take notes with Syllorbit?', accept: 'Take notes', onAccept: onClick }),
       onAccept,
     });
     await detector.check();

@@ -1,5 +1,5 @@
-// Harvionyx Flow browser extension: background service worker.
-// Adds the right-click menu, sends the selected text to the Harvionyx Flow
+// Syllorbit browser extension: background service worker.
+// Adds the right-click menu, sends the selected text to the Syllorbit
 // app on this PC (127.0.0.1 only) and shows the result in a small card on
 // the page. Nothing is sent anywhere else.
 
@@ -16,13 +16,14 @@ const MENU = [
   { id: 'rewrite', title: 'Rewrite clearly' },
   { id: 'sep-voice', type: 'separator' },
   { id: 'read', title: 'Read aloud' },
+  { id: 'explain', title: 'Explain aloud with AI' },
   { id: 'podcast-short', title: 'Podcast: quick explanation' },
   { id: 'podcast-full', title: 'Podcast: full explanation' },
 ];
-const SPEAK = new Set(['read', 'podcast-short', 'podcast-full']);
+const SPEAK = new Set(['read', 'explain', 'podcast-short', 'podcast-full']);
 const LABELS = Object.fromEntries(MENU.filter(item => item.title).map(item => [item.id, item.title.replace(/…$/, '')]));
 
-// Your own menu items (made in Harvionyx Flow → Settings) are remembered here so the menu is right even when the app is closed.
+// Your own menu items (made in Syllorbit → Settings) are remembered here so the menu is right even when the app is closed.
 const isCustom = kind => typeof kind === 'string' && /^custom:[a-z0-9]{6,16}$/.test(kind);
 async function customItems() {
   const saved = await chrome.storage.local.get('custom');
@@ -41,7 +42,7 @@ function buildMenu() {
     const own = await customItems();
     const ignore = () => { void chrome.runtime.lastError; };
     await new Promise(resolve => chrome.contextMenus.removeAll(resolve));
-    chrome.contextMenus.create({ id: 'flow', title: 'Harvionyx Flow', contexts: ['selection'] }, ignore);
+    chrome.contextMenus.create({ id: 'flow', title: 'Syllorbit', contexts: ['selection'] }, ignore);
     const list = own.length ? [...MENU.slice(0, 8), { id: 'sep-own', type: 'separator' }, ...own, ...MENU.slice(8)] : MENU;
     for (const item of list) chrome.contextMenus.create({ id: item.id, parentId: 'flow', title: item.title, type: item.type || 'normal', contexts: ['selection'] }, ignore);
   }).catch(() => {});
@@ -76,7 +77,7 @@ async function pairingCode() {
 // Sends one request to the desktop app. Returns { ok, text } or { ok:false, error }.
 async function askFlow(body, path = '/v1/action', timeout = 120000) {
   const token = await pairingCode();
-  if (!token) return { ok: false, error: 'Not paired yet. Open the extension’s options and paste the pairing code from Harvionyx Flow → Settings.', setup: true };
+  if (!token) return { ok: false, error: 'Not paired yet. Open the extension’s options and paste the pairing code from Syllorbit → Settings.', setup: true };
   let response;
   // A slow AI answer must not let the browser put this worker to sleep mid-request.
   const awake = setInterval(() => { void chrome.runtime.getPlatformInfo(); }, 20000);
@@ -84,13 +85,13 @@ async function askFlow(body, path = '/v1/action', timeout = 120000) {
     response = await fetch(`${BRIDGE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
   } catch {
     clearInterval(awake);
-    return { ok: false, error: 'Harvionyx Flow is not running on this PC. Open the app and try again.' };
+    return { ok: false, error: 'Syllorbit is not running on this PC. Open the app and try again.' };
   }
   try { return await readAnswer(response); } finally { clearInterval(awake); }
 }
 
 async function readAnswer(response) {
-  if (response.status === 401) return { ok: false, error: 'The pairing code is wrong or has changed. Copy the current one from Harvionyx Flow → Settings into the extension’s options.', setup: true };
+  if (response.status === 401) return { ok: false, error: 'The pairing code is wrong or has changed. Copy the current one from Syllorbit → Settings into the extension’s options.', setup: true };
   try {
     const answer = JSON.parse((await response.text()).trim());
     if (answer && answer.ok && Array.isArray(answer.items)) return { ok: true, items: answer.items };
@@ -98,7 +99,7 @@ async function readAnswer(response) {
     if (answer && answer.ok && typeof answer.text === 'string') return { ok: true, text: answer.text, speaking: answer.speaking === true };
     return { ok: false, error: String((answer && answer.error) || 'That did not work.') };
   } catch {
-    return { ok: false, error: 'Harvionyx Flow gave no answer. Try again.' };
+    return { ok: false, error: 'Syllorbit gave no answer. Try again.' };
   }
 }
 
@@ -118,12 +119,17 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const kind = String(info.menuItemId);
   const label = await labelFor(kind);
   if (!label) return;
-  const text = (await selectedText(tab.id, info.frameId, info.selectionText)).slice(0, 20000);
+  const text = await selectedText(tab.id, info.frameId, info.selectionText);
   if (!text) return;
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, files: ['panel.js'] });
   } catch {
     return; // Browser pages (settings, web store) do not allow extensions to show anything.
+  }
+  if(text.length>20000){
+    await tell(tab.id,{type:'working',kind,label});
+    await tell(tab.id,{type:'result',kind,label,ok:false,error:'Select up to 20,000 characters at a time.'});
+    return;
   }
   const reply = kind.startsWith('reply');
   const replace = kind === 'rewrite' || isCustom(kind);
@@ -142,8 +148,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.type === 'flow-options') { chrome.runtime.openOptionsPage(); return false; }
   if (message.type === 'flow-speech' && ['stop', 'pause', 'resume', 'status', 'save'].includes(message.action)) { void askFlow({ action: message.action }, '/v1/speech', message.action === 'save' ? 900000 : 10000).then(respond); return true; }
   if (message.type !== 'flow-run' || (!Object.hasOwn(LABELS, message.kind) && !isCustom(message.kind)) || typeof message.text !== 'string') return false;
-  if (SPEAK.has(message.kind)) { void askFlow({ kind: message.kind, text: message.text.slice(0, 20000) }, '/v1/speak', 900000).then(answer => respond(answer.ok ? { ok: true, script: answer.text } : answer)); return true; }
-  void askFlow({ kind: message.kind, text: message.text.slice(0, 20000), gist: typeof message.gist === 'string' ? message.gist.slice(0, 2000) : undefined, language: message.language === 'english' ? 'english' : 'same' }).then(respond);
+  if(message.text.length>20000){respond({ok:false,error:"Select up to 20,000 characters at a time."});return false;}
+  if (SPEAK.has(message.kind)) { void askFlow({ kind: message.kind, text: message.text }, '/v1/speak', 900000).then(answer => respond(answer.ok ? { ok: true, script: answer.text } : answer)); return true; }
+  void askFlow({ kind: message.kind, text: message.text, gist: typeof message.gist === 'string' ? message.gist.slice(0, 2000) : undefined, language: message.language === 'english' ? 'english' : 'same' }).then(respond);
   return true; // answer comes later
 });
 

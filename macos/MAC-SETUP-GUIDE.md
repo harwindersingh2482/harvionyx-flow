@@ -1,6 +1,6 @@
-# Harvionyx Flow on a Mac: setup guide
+# Syllorbit on a Mac: setup guide
 
-This folder is the macOS version of Harvionyx Flow. This guide has two parts:
+This folder is the macOS version of Syllorbit. This guide has two parts:
 
 1. **For your friends:** how to install the DMG and start dictating.
 2. **For you:** how to make the DMG (it has to be made on a Mac, or on GitHub's Macs).
@@ -23,21 +23,21 @@ This folder is the macOS version of Harvionyx Flow. This guide has two parts:
 ### 1. Install
 
 1. Double-click the DMG.
-2. Drag **Harvionyx Flow** onto the **Applications** folder.
+2. Drag **Syllorbit** onto the **Applications** folder.
 3. Eject the DMG.
 
 ### 2. Open it the first time
 
 The app is not signed with a paid Apple certificate, so macOS blocks the first launch. This is expected.
 
-1. Open **Applications** and double-click **Harvionyx Flow**. macOS says it cannot verify the app. Click **Done**.
+1. Open **Applications** and double-click **Syllorbit**. macOS says it cannot verify the app. Click **Done**.
 2. Open **System Settings → Privacy & Security** and scroll down.
-3. Next to "Harvionyx Flow was blocked", click **Open Anyway**, then confirm with your password or Touch ID.
+3. Next to "Syllorbit was blocked", click **Open Anyway**, then confirm with your password or Touch ID.
 
 If you do not see "Open Anyway", open **Terminal**, paste this and press Return, then open the app again:
 
 ```bash
-xattr -cr "/Applications/Harvionyx Flow.app"
+xattr -cr "/Applications/Syllorbit.app"
 ```
 
 ### 3. Allow two permissions
@@ -47,13 +47,13 @@ The app asks for these when it first starts. Both are needed.
 | Permission | Why | Where to switch it on |
 | --- | --- | --- |
 | **Microphone** | To hear you while you dictate | Click **Allow** when asked. Later: System Settings → Privacy & Security → Microphone |
-| **Accessibility** | To notice the hold-to-talk key and type the text into your apps | System Settings → Privacy & Security → Accessibility → switch on **Harvionyx Flow** |
+| **Accessibility** | To notice the hold-to-talk key and type the text into your apps | System Settings → Privacy & Security → Accessibility → switch on **Syllorbit** |
 
 The hold-to-talk key starts working a few seconds after you switch Accessibility on. If it does not, quit the app (menu bar icon → Quit) and open it again.
 
 ### 4. Download a speech model
 
-1. Open Harvionyx Flow and go to **Settings**.
+1. Open Syllorbit and go to **Settings**.
 2. Download a Whisper model. **Base** is a good start; **Small** is more accurate and slower.
 
 This is a one-time download. After it, dictation works offline.
@@ -83,11 +83,11 @@ AI features (rewrite, reply, summarise) need either [Ollama](https://ollama.com)
 
 | Problem | Fix |
 | --- | --- |
-| "Harvionyx Flow is damaged and can't be opened" | Run the `xattr -cr` command from step 2 |
+| "Syllorbit is damaged and can't be opened" | Run the `xattr -cr` command from step 2 |
 | Holding Right Option does nothing | Check Accessibility is switched on (step 3), then quit and reopen the app |
 | Text is not typed into the app | Same as above: Accessibility |
-| It stopped working **after installing a newer version** | In Accessibility, select Harvionyx Flow, click **−** to remove it, reopen the app and allow it again. This is needed after each update because the app is not signed by Apple |
-| No sound is recorded | System Settings → Privacy & Security → Microphone → switch on Harvionyx Flow |
+| It stopped working **after installing a newer version** | In Accessibility, select Syllorbit, click **−** to remove it, reopen the app and allow it again. This is needed after each update because the app is not signed by Apple |
+| No sound is recorded | System Settings → Privacy & Security → Microphone → switch on Syllorbit |
 | The DMG will not open the app at all on an Intel Mac | You have the Apple Silicon DMG; get the `x64` one |
 
 ### What is different from the Windows version
@@ -129,7 +129,7 @@ Then copy this whole folder to the Mac, open **Terminal** in it and run:
 bash scripts/build-mac.sh
 ```
 
-It takes 10 to 20 minutes the first time. The DMG appears in the `release` folder, named like `Harvionyx-Flow-0.6.1-mac-arm64.dmg`. A Mac builds the DMG for its own kind of chip.
+It takes 10 to 20 minutes the first time. The DMG appears in the `release` folder, named like `Syllorbit-1.0.0-mac-arm64.dmg`. A Mac builds the DMG for its own kind of chip.
 
 To try the app without making a DMG:
 
@@ -139,7 +139,7 @@ npm run build:helper
 npm run desktop
 ```
 
-(In this mode the speech worker runs from your own Python: `pip3 install -r python/requirements.txt` first. macOS will ask for Accessibility for **Terminal** or **Electron** instead of Harvionyx Flow.)
+(In this mode the speech worker runs from your own Python: `pip3 install -r python/requirements.txt` first. macOS will ask for Accessibility for **Terminal** or **Electron** instead of Syllorbit.)
 
 ### What the build does
 
@@ -148,7 +148,7 @@ npm run desktop
 | `scripts/build-mac-helper.sh` | Compiles `native/mac/HarvionyxKeyHelper.swift`: hold key, paste, app in front |
 | `scripts/build-mac-worker.sh` | Packs Python and faster-whisper into one folder, so friends need no Python |
 | `npm run build` | Builds the app screens |
-| `electron-builder` with `electron-builder.mac.yml` | Makes `Harvionyx Flow.app`, signs it "ad hoc", and wraps it in a DMG |
+| `electron-builder` with `electron-builder.mac.yml` | Makes `Syllorbit.app`, signs it "ad hoc", and wraps it in a DMG |
 
 ### Removing the "Open Anyway" step
 

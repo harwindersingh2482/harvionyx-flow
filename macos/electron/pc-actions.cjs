@@ -110,7 +110,7 @@ const APP_ALIASES = Object.freeze({
 });
 
 const OPEN_VERB = '(?:open up|open|launch|start up|start|run|go to|goto|visit|navigate to|browse to|show me|show|take me to|bring up|pull up|load)';
-const POLITE_START = /^(?:hey|hi|ok|okay|please|kindly|flow|harvionyx|can you|could you|would you|will you|i want you to|i need you to|i want to|i would like to|just|now|then|and|also)\s+/;
+const POLITE_START = /^(?:hey|hi|ok|okay|please|kindly|flow|harvionyx|syllorbit|can you|could you|would you|will you|i want you to|i need you to|i want to|i would like to|just|now|then|and|also)\s+/;
 const POLITE_END = /\s+(?:please|for me|now|right now|thanks|thank you|quickly)$/;
 
 function normalise(text) {
@@ -201,7 +201,7 @@ function parseAction(text) {
 // offers), so the AI can choose among the allowed actions but can never add a
 // new one or run anything by itself.
 
-const INTENT_HEAD = 'You are the command router of Harvionyx Flow, a voice assistant on the user’s computer. The user spoke one request, and speech recognition wrote it down, often with mistakes. Reason about it before you choose: reply with exactly one JSON object and nothing else, and begin that object with two fields, in this order, before "action". "heard": the whole request as the user most likely said it, with misheard and misspelt words put right. "wants": one short sentence saying exactly what the user wants to happen. Then fill in the ONE reply below that does exactly what "wants" says, with every detail from the request.';
+const INTENT_HEAD = 'You are the command router of Syllorbit, a voice assistant on the user’s computer. The user spoke one request, and speech recognition wrote it down, often with mistakes. Reason about it before you choose: reply with exactly one JSON object and nothing else, and begin that object with two fields, in this order, before "action". "heard": the whole request as the user most likely said it, with misheard and misspelt words put right. "wants": one short sentence saying exactly what the user wants to happen. Then fill in the ONE reply below that does exactly what "wants" says, with every detail from the request.';
 const INTENT_ACTIONS = [
   'Computer actions (B is a browser: "brave", "chrome", "edge", "firefox", "opera", "vivaldi", "default", or null when no browser was named):',
   '{"action":"play","service":"youtube"|"youtubemusic"|"spotify","query":"...","label":"...","browser":B}  the user wants to watch, hear or listen to something: a song, video, film, trailer, artist, album, playlist, channel, podcast or topic ("play", "put on", "start", "I want to hear", "I want to watch", "run that video"). This starts it playing. Use "youtube" when no service is named.',

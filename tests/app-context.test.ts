@@ -7,6 +7,7 @@ const context = require('../electron/app-context.cjs') as {
   normaliseAppStyles: (value: unknown) => Record<string, string>;
   applyLocalStyle: (text: string, style: string) => string;
   isSelectionCopyUnsafe: (processName: unknown) => boolean;
+  copiesLineWithoutSelection: (processName: unknown) => boolean;
 };
 
 describe('application context', () => {
@@ -38,5 +39,8 @@ describe('application context', () => {
     expect(context.isSelectionCopyUnsafe('pwsh')).toBe(true);
     expect(context.isSelectionCopyUnsafe('')).toBe(true);
     expect(context.isSelectionCopyUnsafe('notepad.exe')).toBe(false);
+    expect(context.copiesLineWithoutSelection('Code.exe')).toBe(true);
+    expect(context.copiesLineWithoutSelection('chrome')).toBe(false);
+    expect(context.copiesLineWithoutSelection('')).toBe(false);
   });
 });

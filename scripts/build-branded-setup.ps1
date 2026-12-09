@@ -1,11 +1,11 @@
 $ErrorActionPreference = 'Stop'
-# Wraps the electron-builder NSIS installer in the branded Harvionyx setup window.
+# Wraps the electron-builder NSIS installer in the branded Syllorbit setup window.
 $root = Split-Path -Parent $PSScriptRoot
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $compiler)) { throw "C# compiler not found: $compiler" }
 $version = (Get-Content -Raw -LiteralPath (Join-Path $root 'package.json') | ConvertFrom-Json).version
 $release = Join-Path $root 'release'
-$inner = Join-Path $release "Harvionyx-Flow-$version-x64-Setup.exe"
+$inner = Join-Path $release "Syllorbit-$version-x64-Setup.exe"
 $unpacked = Join-Path $release 'win-unpacked'
 if (-not (Test-Path -LiteralPath $inner -PathType Leaf)) { throw "Inner installer not found: $inner. Run electron-builder first." }
 if (-not (Test-Path -LiteralPath $unpacked -PathType Container)) { throw "Unpacked app not found: $unpacked" }
@@ -24,7 +24,7 @@ $shell = Join-Path $work 'HarvionyxSetupShell.exe'
 if ($LASTEXITCODE -ne 0) { throw "Branded setup compilation failed with code $LASTEXITCODE" }
 
 $installedBytes = (Get-ChildItem -LiteralPath $unpacked -Recurse -File | Measure-Object -Property Length -Sum).Sum
-$output = Join-Path $release "Harvionyx-Flow-$version-Setup.exe"
+$output = Join-Path $release "Syllorbit-$version-Setup.exe"
 $out = [System.IO.File]::Open($output, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write)
 try {
   foreach ($part in @($shell, $inner)) {

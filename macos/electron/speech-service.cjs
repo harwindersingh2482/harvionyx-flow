@@ -38,7 +38,7 @@ const PODCAST_LANGUAGES = Object.freeze([
 ]);
 const LANGUAGE_IDS = new Set(PODCAST_LANGUAGES.map(item => item.id));
 const DEFAULT_PREFERENCES = Object.freeze({ voice: 'af_heart', voiceB: 'am_michael', voiceIndic: 'hf_alpha', voiceIndicB: 'hm_omega', podcastLanguage: 'en', speed: 1, spokenReplies: true });
-// 'reply' is Flow's own spoken answer in AI command mode; it is read like 'read' but is not kept for saving.
+// 'reply' is Syllorbit's own spoken answer in AI command mode; it is read like 'read' but is not kept for saving.
 const KINDS = new Set(['read', 'podcast-short', 'podcast-full', 'reply']);
 const MAX_TEXT = 20000;
 

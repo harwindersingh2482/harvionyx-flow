@@ -180,7 +180,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
         watchdog = null;
         if (isMac && code === 2) {
           // Not allowed yet. Say so once, then keep trying quietly until it is.
-          if (!permissionWarned) emit({ type: 'error', message: 'Allow Harvionyx Flow in System Settings > Privacy & Security > Accessibility to use the Right Option key. Until then, press Control+Option+Space to start and stop dictation.' });
+          if (!permissionWarned) emit({ type: 'error', message: 'Allow Syllorbit in System Settings > Privacy & Security > Accessibility to use the Right Option key. Until then, press Control+Option+Space to start and stop dictation.' });
           permissionWarned = true;
           retryTimer = setTimeoutFn(() => {
             retryTimer = null;

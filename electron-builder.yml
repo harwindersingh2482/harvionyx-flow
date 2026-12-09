@@ -1,5 +1,6 @@
 appId: com.harvionyx.flow
-productName: Harvionyx Flow
+productName: Syllorbit
+copyright: Copyright © 2026 Harvionyx
 asar: true
 directories:
   output: release
@@ -22,6 +23,12 @@ asarUnpack:
 extraResources:
   - from: build/icon.ico
     to: app-icon.ico
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+  - from: licenses
+    to: licenses
+    filter:
+      - '**/*'
   - from: browser-extension
     to: browser-extension
     filter:
@@ -38,14 +45,19 @@ win:
     - target: nsis
       arch:
         - x64
-  artifactName: Harvionyx-Flow-${version}-x64-Setup.${ext}
+  artifactName: Syllorbit-${version}-x64-Setup.${ext}
+  legalTrademarks: Syllorbit by Harvionyx
 nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Harvionyx Flow
+  shortcutName: Syllorbit
+  uninstallDisplayName: Syllorbit
+  installerIcon: build/setup.ico
+  uninstallerIcon: build/icon.ico
+  runAfterFinish: true
   deleteAppDataOnUninstall: false
   installerSidebar: build/installerSidebar.bmp
   installerHeader: build/installerHeader.bmp

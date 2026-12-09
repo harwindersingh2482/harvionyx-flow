@@ -41,7 +41,7 @@ ipcMain.handle('voice:delete-all', () => { fs.rmSync(voiceDir, { recursive: true
 ipcMain.handle('voice:self-test-done', (_event, ok) => { console.log(ok ? 'self-test ok' : 'self-test FAILED'); app.exit(ok ? 0 : 1); });
 
 app.whenReady().then(async () => {
-  const win = new BrowserWindow({ width: 860, height: 720, title: 'Harvionyx Flow voice test', autoHideMenuBar: true, show: !selfTest, webPreferences: { nodeIntegration: true, contextIsolation: false } });
+  const win = new BrowserWindow({ width: 860, height: 720, title: 'Syllorbit voice test', autoHideMenuBar: true, show: !selfTest, webPreferences: { nodeIntegration: true, contextIsolation: false } });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', event => event.preventDefault());
   await win.loadFile(path.join(__dirname, 'voice-record.html'));

@@ -1,4 +1,4 @@
-// Main-process side of the newer Flow features: screen context capture,
+// Main-process side of the newer Syllorbit features: screen context capture,
 // auto-learning corrections, Undo AI edit, transforms, the floating-bar
 // language switch, Esc to cancel, and the scratchpad. Kept apart from
 // main.cjs so each piece can be tested with fakes.

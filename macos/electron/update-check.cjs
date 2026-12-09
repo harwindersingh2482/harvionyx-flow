@@ -1,6 +1,6 @@
 // Checks GitHub for a newer release. Nothing about the user is sent: it is a
 // plain GET of the public "latest release" record.
-const REPO = 'harwindersingh2482/harvionyx-flow';
+const REPO = 'harwindersingh2482/syllorbit';
 const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`;
 
 function parseVersion(value) {

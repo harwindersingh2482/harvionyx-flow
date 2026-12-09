@@ -177,6 +177,7 @@ function createCloudTranscriber({ providers, readFile, stat, fetcher = fetch, sl
         if (prompt) form.append('prompt', prompt);
         const send = () => fetcher(`${provider.baseUrl}/audio/transcriptions`, {
           method: 'POST',
+          redirect: 'error',
           headers: { Authorization: `Bearer ${apiKey}` },
           body: form,
           signal: AbortSignal.timeout(timeoutMs),

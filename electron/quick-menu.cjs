@@ -9,6 +9,7 @@ const DEFAULTS = Object.freeze({ enabled: true, shortcut: SHORTCUTS[0], direct: 
 const WIDTH = 348;
 const SPEAK_ITEMS = Object.freeze([
   { id: 'read', title: 'Read aloud', speak: true },
+  { id: 'explain', title: 'Explain aloud with AI', speak: true },
   { id: 'podcast-short', title: 'Podcast: quick explanation', speak: true },
   { id: 'podcast-full', title: 'Podcast: full explanation', speak: true },
 ]);
@@ -33,7 +34,7 @@ function createQuickMenuPreferences({ file, io }) {
   return Object.freeze({ get, update });
 }
 
-function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, actions, capture, insert, copy, speak = null, notify = () => {}, log = () => {}, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), settleMs = 300 }) {
+function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, actions, capture, destination = async () => undefined, insert, copy, speak = null, notify = () => {}, log = () => {}, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), settleMs = 300 }) {
   let win = null;
   let ready = null;
   let text = '';
@@ -45,7 +46,7 @@ function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, acti
 
   function ensure() {
     if (win && !win.isDestroyed()) return ready;
-    win = new BrowserWindow({ show: false, width: WIDTH, height: 420, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#1f1f27', title: 'Harvionyx Flow', webPreferences: { preload: path.join(dir, 'quick-menu-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
+    win = new BrowserWindow({ show: false, width: WIDTH, height: 420, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#1f1f27', title: 'Syllorbit', webPreferences: { preload: path.join(dir, 'quick-menu-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
     const created = win;
     created.setAlwaysOnTop(true, 'pop-up-menu');
     created.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -67,16 +68,20 @@ function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, acti
     win.setBounds({ x: Math.round(x), y: Math.round(y), width: WIDTH, height: tall });
   }
 
+  let target,replaceSelection=false;
   async function open({ from = 'shortcut' } = {}) {
     if (opening) return false;
     opening = true;
     try {
       if (state !== 'closed') hide();
       await wait(settleMs); // let the shortcut's own keys come up before copying the selection
+      replaceSelection=false;
+      target=await destination();
       let selected = '';
       try { selected = String(await capture() || '').trim(); } catch { selected = ''; }
       if (!selected) { notify({ title: 'Select some text first', body: from === 'bar' ? 'Select text in any app, then click the text button on the floating bar.' : 'Select text in any app, then press the quick menu shortcut.' }); log('quickmenu.open', 'info', { hasSelection: false }); return false; }
-      text = selected.slice(0, 20000);
+      if(selected.length>20000){notify({title:'Selection too long',body:'Select up to 20,000 characters at a time.'});return false;}
+      text = selected;
       const items = [...(await actions.menu()), ...(speak ? SPEAK_ITEMS : [])];
       await ensure();
       if (!win || win.isDestroyed()) return false;
@@ -100,6 +105,7 @@ function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, acti
     }
     state = 'working';
     try {
+      replaceSelection=Boolean((await actions.menu()).find(item=>item.id===kind)?.replace);
       const result = await actions.run({ kind, text, gist: typeof request.gist === 'string' ? request.gist : undefined, language: request.language === 'english' ? 'english' : 'same' });
       log('quickmenu.action', 'info', { kind: kind.startsWith('custom:') ? 'custom' : kind });
       if (state !== 'closed') state = 'result';
@@ -112,10 +118,11 @@ function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, acti
   });
   ipcMain.handle('quick:insert', async (event, value) => {
     if (!mine(event) || typeof value !== 'string' || !value.trim() || value.length > 100000) throw new Error('Invalid request');
+    const original=target,expected=replaceSelection?text:null;
     hide();
     await wait(220); // focus goes back to the app you were in
-    try { await insert(value); return { ok: true }; }
-    catch { try { copy(value); } catch { /* clipboard busy */ } notify({ title: 'Copied instead', body: 'It could not be typed in for you. Press Ctrl+V where it should go.' }); return { ok: false }; }
+    try { if(original===undefined)await insert(value);else if(expected!==null)await insert(value,original,expected);else await insert(value,undefined,''); return { ok: true }; }
+    catch { try { await copy(value); } catch { notify({title:"Could not insert or copy",body:"Check the destination and clipboard."});return {ok:false}; } notify({ title: 'Copied instead', body: 'It could not be typed in for you. Press Ctrl+V where it should go.' }); return { ok: false }; }
   });
   ipcMain.handle('quick:copy', (event, value) => { if (!mine(event) || typeof value !== 'string' || value.length > 100000) throw new Error('Invalid request'); copy(value); return { ok: true }; });
   ipcMain.on('quick:close', event => { if (mine(event)) hide(); });

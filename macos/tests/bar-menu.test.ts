@@ -36,7 +36,7 @@ describe('the floating bar menu', () => {
   it('lists dictation, notes, microphones, languages and hide', () => {
     const handlers = { start: vi.fn(), askAI: vi.fn(), notes: vi.fn(), microphone: vi.fn(), language: vi.fn(), hide: vi.fn(), open: vi.fn() };
     const menu: Item[] = buildBarMenu({ language: 'hi', languages: ['auto', 'en', 'hi'], microphones: [{ deviceId: 'a', label: 'Headset' }, { deviceId: 'b', label: 'Webcam' }], microphoneId: 'b', handlers });
-    expect(menu.map(item => item.label || item.type)).toEqual(['Start dictation', 'Ask AI', 'Take meeting notes', 'separator', 'Microphone', 'Language', 'separator', 'Hide for 1 hour', 'Open Harvionyx Flow']);
+    expect(menu.map(item => item.label || item.type)).toEqual(['Start dictation', 'Ask AI', 'Take meeting notes', 'separator', 'Microphone', 'Language', 'separator', 'Hide for 1 hour', 'Open Syllorbit']);
     const mics = menu[4].submenu!;
     expect(mics.map(item => [item.label, item.checked])).toEqual([['Default microphone', false], ['Headset', false], ['Webcam', true]]);
     mics[1].click!(); mics[0].click!();

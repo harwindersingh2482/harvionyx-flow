@@ -1,10 +1,14 @@
 const path = require('node:path');
 
-const ALLOWED = new Set(['microphoneId', 'meetingAutoStart', 'shortcut', 'shortcutMode', 'language', 'formatting', 'theme', 'vocabulary', 'personalInstructions', 'saveRecordings', 'aiCommandShortcutEnabled', 'aiCommandSilenceSeconds', 'spokenEmojisEnabled', 'launchAtLogin', 'closeToTray', 'showFloatingBarAtRest', 'muteSystemAudioWhileRecording', 'transcriptionEngine', 'transcriptionProviderId', 'localModel', 'aiProviderId', 'removeFillers', 'voiceCommands', 'snippets', 'replacements', 'appStyles', 'pasteLastShortcutEnabled', 'floatingBarPosition', 'dictationShortcutKey', 'aiCommandShortcutKey', 'autoCorrectTerms', 'micNoiseSuppression', 'preferredLanguages', 'cloudTranscriptionModel', 'pauseLayout', 'pauseSeconds', 'pauseMode', 'pauseAdaptive', 'dictationTrace', 'termRepair', 'autoLists', 'knownTerms', 'aiBackupModel', 'pronunciations', 'qualityReview', 'backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'styleSamples', 'transforms', 'transformShortcutEnabled', 'defaultTransformId', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio', 'learnedWords', 'gpuAcceleration', 'checkForUpdates']);
+const ALLOWED = new Set(['microphoneId', 'meetingAutoStart', 'shortcut', 'shortcutMode', 'language', 'formatting', 'theme', 'vocabulary', 'personalInstructions', 'saveRecordings', 'saveHistory', 'retentionDays', 'aiCommandShortcutEnabled', 'aiCommandSilenceSeconds', 'spokenEmojisEnabled', 'launchAtLogin', 'closeToTray', 'showFloatingBarAtRest', 'muteSystemAudioWhileRecording', 'transcriptionEngine', 'transcriptionProviderId', 'localModel', 'aiProviderId', 'removeFillers', 'voiceCommands', 'snippets', 'replacements', 'appStyles', 'pasteLastShortcutEnabled', 'floatingBarPosition', 'dictationShortcutKey', 'aiCommandShortcutKey', 'autoCorrectTerms', 'micNoiseSuppression', 'preferredLanguages', 'cloudTranscriptionModel', 'pauseLayout', 'pauseSeconds', 'pauseMode', 'pauseAdaptive', 'dictationTrace', 'termRepair', 'autoLists', 'knownTerms', 'aiBackupModel', 'pronunciations', 'qualityReview', 'backtrack', 'autoLearnWords', 'contextAwareness', 'contextToAI', 'developerMode', 'escToCancel', 'doubleTapHandsFree', 'styleSamples', 'transforms', 'transformShortcutEnabled', 'defaultTransformId', 'undoAIShortcutEnabled', 'scratchpadShortcutEnabled', 'meetingDetection', 'meetingLiveTranscript', 'meetingDeleteAudio', 'learnedWords', 'gpuAcceleration', 'checkForUpdates']);
 const LANGUAGES = new Set(require('./languages.cjs').LANGUAGE_CODES);
 const FORMATTING = new Set(['raw', 'clean', 'professional']);
-const THEMES = new Set(['dark', 'light']);
-const DEFAULTS = Object.freeze({ microphoneId: '', meetingAutoStart: false, shortcut: 'CapsLock', shortcutMode: 'hold', language: 'auto', formatting: 'clean', theme: 'dark', vocabulary: [], personalInstructions: '', saveRecordings: true, aiCommandShortcutEnabled: false, aiCommandSilenceSeconds: 3, spokenEmojisEnabled: true, launchAtLogin: false, closeToTray: true, showFloatingBarAtRest: false, muteSystemAudioWhileRecording: true, transcriptionEngine: 'local', transcriptionProviderId: '', localModel: 'small', aiProviderId: '', removeFillers: true, voiceCommands: true, snippets: [], replacements: [], appStyles: { messaging: 'formal', work: 'formal', email: 'formal', other: 'formal' }, pasteLastShortcutEnabled: true, floatingBarPosition: null, dictationShortcutKey: 'CapsLock', aiCommandShortcutKey: 'Shift+CapsLock', autoCorrectTerms: true, micNoiseSuppression: false, preferredLanguages: [], cloudTranscriptionModel: '', pauseLayout: 'paragraphs', pauseMode: 'smart', pauseSeconds: 1.1, pauseAdaptive: true, dictationTrace: false, termRepair: true, autoLists: true, knownTerms: true, aiBackupModel: '', pronunciations: [], qualityReview: false, backtrack: true, autoLearnWords: true, contextAwareness: true, contextToAI: false, developerMode: true, escToCancel: true, doubleTapHandsFree: true, styleSamples: { messaging: [], work: [], email: [], other: [] }, transforms: [], transformShortcutEnabled: true, defaultTransformId: 'polish', undoAIShortcutEnabled: true, scratchpadShortcutEnabled: true, meetingDetection: true, meetingLiveTranscript: true, meetingDeleteAudio: false, learnedWords: [], gpuAcceleration: true, checkForUpdates: true });
+const THEMES = new Set(['system', 'dark', 'light']);
+const RETENTION_DAYS = [0, 1, 7, 30, 90, 365];
+// What Harvionyx Flow did before these settings existed. Applied only when an
+// existing settings file has no explicit value, so an upgrade changes nothing.
+const LEGACY_DEFAULTS = Object.freeze({ saveRecordings: true, theme: 'dark' });
+const DEFAULTS = Object.freeze({ microphoneId: '', meetingAutoStart: false, shortcut: 'CapsLock', shortcutMode: 'hold', language: 'auto', formatting: 'clean', theme: 'system', vocabulary: [], personalInstructions: '', saveRecordings: false, saveHistory: true, retentionDays: 0, aiCommandShortcutEnabled: false, aiCommandSilenceSeconds: 3, spokenEmojisEnabled: true, launchAtLogin: false, closeToTray: true, showFloatingBarAtRest: false, muteSystemAudioWhileRecording: true, transcriptionEngine: 'local', transcriptionProviderId: '', localModel: 'small', aiProviderId: '', removeFillers: true, voiceCommands: true, snippets: [], replacements: [], appStyles: { messaging: 'formal', work: 'formal', email: 'formal', other: 'formal' }, pasteLastShortcutEnabled: true, floatingBarPosition: null, dictationShortcutKey: 'CapsLock', aiCommandShortcutKey: 'Shift+CapsLock', autoCorrectTerms: true, micNoiseSuppression: false, preferredLanguages: [], cloudTranscriptionModel: '', pauseLayout: 'paragraphs', pauseMode: 'smart', pauseSeconds: 1.1, pauseAdaptive: true, dictationTrace: false, termRepair: true, autoLists: true, knownTerms: true, aiBackupModel: '', pronunciations: [], qualityReview: false, backtrack: true, autoLearnWords: true, contextAwareness: true, contextToAI: false, developerMode: true, escToCancel: true, doubleTapHandsFree: true, styleSamples: { messaging: [], work: [], email: [], other: [] }, transforms: [], transformShortcutEnabled: true, defaultTransformId: 'polish', undoAIShortcutEnabled: true, scratchpadShortcutEnabled: true, meetingDetection: true, meetingLiveTranscript: true, meetingDeleteAudio: false, learnedWords: [], gpuAcceleration: true, checkForUpdates: true });
 const ENGINES = new Set(['local', 'cloud']);
 const { LOCAL_MODELS } = require('./local-models.cjs');
 const STYLE_VALUES = new Set(['formal', 'casual', 'very-casual', 'excited']);
@@ -50,8 +54,10 @@ function validate(settings) {
   if (!FORMATTING.has(settings.formatting)) throw new Error('Unsupported formatting mode');
   if (!THEMES.has(settings.theme)) throw new Error('Unsupported theme');
   if (typeof settings.saveRecordings !== 'boolean') throw new Error('Invalid recording privacy setting');
+  if (typeof settings.saveHistory !== 'boolean') throw new Error('Invalid history privacy setting');
+  if (!RETENTION_DAYS.includes(settings.retentionDays)) throw new Error('Invalid retention period');
   if (typeof settings.aiCommandShortcutEnabled !== 'boolean') throw new Error('Invalid AI command shortcut setting');
-  if (![0, 2, 3, 5].includes(settings.aiCommandSilenceSeconds)) throw new Error('Invalid AI command silence duration');
+  if (![0, 1, 1.5, 2, 3, 5].includes(settings.aiCommandSilenceSeconds)) throw new Error('Invalid AI command silence duration');
   if (typeof settings.spokenEmojisEnabled !== 'boolean') throw new Error('Invalid spoken emoji setting');
   if (typeof settings.launchAtLogin !== 'boolean' || typeof settings.closeToTray !== 'boolean' || typeof settings.showFloatingBarAtRest !== 'boolean' || typeof settings.muteSystemAudioWhileRecording !== 'boolean') throw new Error('Invalid Windows background behavior settings');
   if (typeof settings.personalInstructions !== 'string' || settings.personalInstructions.length > 2000) throw new Error('Personal instructions are too long');
@@ -109,13 +115,15 @@ function createSettingsStore(filePath, io) {
 
   async function read() {
     let saved = {};
+    let existing = false;
     try {
       saved = JSON.parse(await io.readFile(filePath, 'utf8'));
       if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Settings file is invalid');
+      existing = true;
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
     }
-    const migrated = { ...DEFAULTS, ...saved };
+    const migrated = { ...DEFAULTS, ...(existing ? LEGACY_DEFAULTS : {}), ...saved };
     if (saved.appStyles && typeof saved.appStyles === 'object' && !Array.isArray(saved.appStyles)) migrated.appStyles = { ...DEFAULTS.appStyles, ...saved.appStyles };
     if (saved.styleSamples && typeof saved.styleSamples === 'object' && !Array.isArray(saved.styleSamples)) migrated.styleSamples = { ...DEFAULTS.styleSamples, ...saved.styleSamples };
     if (!Object.hasOwn(saved, 'shortcutMode')) migrated.shortcutMode = migrated.shortcut === 'CapsLock' ? 'hold' : 'toggle';
@@ -152,4 +160,4 @@ function createSettingsStore(filePath, io) {
   });
 }
 
-module.exports = { createSettingsStore, DEFAULTS };
+module.exports = { createSettingsStore, DEFAULTS, LEGACY_DEFAULTS, RETENTION_DAYS };

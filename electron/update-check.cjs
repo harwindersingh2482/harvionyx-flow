@@ -1,6 +1,6 @@
 // Checks GitHub for a newer release. Nothing about the user is sent: it is a
 // plain GET of the public "latest release" record.
-const REPO = 'harwindersingh2482/harvionyx-flow';
+const REPO = 'harwindersingh2482/syllorbit';
 const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`;
 
 function parseVersion(value) {
@@ -19,7 +19,7 @@ function compareVersions(a, b) {
 function createUpdateChecker({ currentVersion, fetcher = fetch, repo = REPO }) {
   return Object.freeze({
     async check() {
-      const response = await fetcher(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'HarvionyxFlow' }, signal: AbortSignal.timeout(10000) });
+      const response = await fetcher(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Syllorbit' }, signal: AbortSignal.timeout(10000) });
       if (response.status === 404) return { current: currentVersion, latest: currentVersion, available: false, url: RELEASES_PAGE, notes: '' };
       if (!response.ok) throw new Error(`Could not check for updates (HTTP ${response.status})`);
       const body = await response.json();

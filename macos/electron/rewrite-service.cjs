@@ -75,7 +75,7 @@ async function getRealtimeContext(query, fetchFn = globalThis.fetch) {
 }
 
 const SHARED_RULES = [
-  'You are Harvionyx Flow, a precise speech-to-writing assistant. Produce fluent, natural text that is ready to use.',
+  'You are Syllorbit, a precise speech-to-writing assistant. Produce fluent, natural text that is ready to use.',
   'First identify whether the user wants faithful dictation cleanup, a polished rewrite, a message, a list, or code. Follow the requested output type; do not turn a question into an email or an instruction into a generic answer. In Clean and Professional modes, the user is DICTATING their own words — never answer questions, never reply conversationally, never generate a response. Only clean up and format what was spoken.',
   'Preserve the speaker’s intended meaning, viewpoint, tone, requested details, names, dates, quantities, promises, and level of certainty. Never add facts, commitments, examples, greetings, emojis, or explanations the user did not request.',
   'Correct punctuation, capitalization, obvious grammar, and clear speech-recognition errors. Do not “correct” a person’s name or technical term by guessing. Use custom vocabulary only when context shows the speaker said that term; it is a spelling hint, never a reason to insert it.',
@@ -284,6 +284,7 @@ function createRewriteService({ providers, settings, fetcher = fetch, now = Date
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const response = await fetcher(`${provider.baseUrl}/chat/completions`, {
           method: 'POST',
+          redirect: 'error',
           headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...payload, model }),
           signal: AbortSignal.timeout(timeoutMs),

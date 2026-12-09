@@ -14,7 +14,7 @@
     app.replaceChildren();
     const head = make('div', 'head');
     const title = make('div', 'title');
-    title.append(make('span', 'brand', 'Harvionyx Flow'), document.createTextNode(label ? ` · ${label}` : ''));
+    title.append(make('span', 'brand', 'Syllorbit'), document.createTextNode(label ? ` · ${label}` : ''));
     const close = button('×', () => window.quick.close(), 'close'); close.setAttribute('aria-label', 'Close');
     head.append(title, close);
     app.append(head);

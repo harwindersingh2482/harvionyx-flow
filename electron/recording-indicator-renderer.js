@@ -10,6 +10,9 @@ const textMenu = document.getElementById('text-menu') || null;
 const stop = document.getElementById('stop');
 const lang = document.getElementById('lang') || null;
 const cancel = document.getElementById('cancel');
+// Elapsed recording time; optional so older overlay markup keeps working.
+const timer = document.getElementById('timer') || null;
+let recordingSince = 0;
 // The card above the bar; optional so older overlay markup keeps working.
 const card = document.getElementById('prompt') || null;
 const cardTitle = document.getElementById('prompt-title') || null;
@@ -76,6 +79,16 @@ function render(payload = {}) {
   stop.hidden = !active;
   cancel.hidden = !active;
   wave.hidden = !active;
+  if (timer) {
+    if (active && !recordingSince) recordingSince = Date.now();
+    if (!active) recordingSince = 0;
+    timer.hidden = !active;
+    if (active) {
+      const seconds = Math.floor((Date.now() - recordingSince) / 1000);
+      const label = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      if (timer.textContent !== label) timer.textContent = label;
+    }
+  }
   // Newest level enters at the centre and ripples outward to both edges.
   history.pop();
   history.unshift(active ? inputLevel : 0);

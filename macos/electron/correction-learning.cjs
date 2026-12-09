@@ -1,4 +1,4 @@
-// Auto-learn: after Harvionyx inserts text, the user often fixes a misheard
+// Auto-learn: after Syllorbit inserts text, the user often fixes a misheard
 // name in place. Comparing what we inserted with what the field contains a few
 // seconds later reveals those fixes ("Harvey onyx" -> "Harvionyx"). Only
 // small, word-level substitutions that look like recognition errors are

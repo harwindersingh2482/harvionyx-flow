@@ -99,7 +99,7 @@ function createCommandConversation({ pcActions, understand = null, answer = null
     }
     if (intent.type === 'ask') {
       remember(text, `You asked the user: ${intent.question}`);
-      show({ title: 'Flow asks', body: intent.question, timeoutMs: 20000 });
+      show({ title: 'Syllorbit asks', body: intent.question, timeoutMs: 20000 });
       // The microphone opens by itself once the question has been spoken.
       if (await speakOut(intent.question)) listen();
       return byAi({ handled: true, ok: true, type: 'ask', message: intent.question });
@@ -107,7 +107,7 @@ function createCommandConversation({ pcActions, understand = null, answer = null
     if (intent.type === 'cannot') {
       // Said honestly rather than doing something else or pretending.
       remember(text, `You told the user: ${intent.say}`);
-      show({ title: 'Flow', body: intent.say, timeoutMs: 12000 });
+      show({ title: 'Syllorbit', body: intent.say, timeoutMs: 12000 });
       await speakOut(intent.say);
       return byAi({ handled: true, ok: false, type: 'cannot', message: intent.say });
     }
@@ -120,7 +120,7 @@ function createCommandConversation({ pcActions, understand = null, answer = null
       if (!reply) return byAi({ handled: true, ok: false, type: 'answer', message: 'The AI returned nothing' });
       remember(text, reply);
       const spoken = await speakOut(reply);
-      show({ title: 'Flow', body: preview(reply), ...(spoken ? { accept: 'Stop', onClick: () => stopSpeaking() } : {}), timeoutMs: 30000 });
+      show({ title: 'Syllorbit', body: preview(reply), ...(spoken ? { accept: 'Stop', onClick: () => stopSpeaking() } : {}), timeoutMs: 30000 });
       return byAi({ handled: true, ok: true, type: 'answer', message: reply });
     }
     if (intent.type === 'menu') {

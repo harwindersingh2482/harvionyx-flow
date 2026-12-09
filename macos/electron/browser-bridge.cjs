@@ -1,5 +1,5 @@
-// Local bridge for the Harvionyx Flow browser extension (right-click
-// "Reply with Harvionyx Flow" and friends).
+// Local bridge for the Syllorbit browser extension (right-click
+// "Reply with Syllorbit" and friends).
 //
 // The extension cannot hold the user's AI provider key, so it sends the
 // selected text here and the desktop app writes the result. The server:
@@ -74,7 +74,7 @@ function createBrowserBridge({ http, pairing, settings, providers, rewrite, acti
     const given = /^Bearer (.+)$/.exec(String(request.headers.authorization || ''));
     if (!given || !sameToken(given[1], await pairing.get())) return send(response, 401, { ok: false, error: 'The pairing code is missing or wrong' });
     const route = `${request.method} ${String(request.url || '').split('?')[0]}`;
-    if (route === 'POST /v1/ping') return send(response, 200, { ok: true, app: 'Harvionyx Flow', version });
+    if (route === 'POST /v1/ping') return send(response, 200, { ok: true, app: 'Syllorbit', version });
     const speaking = route === 'POST /v1/speak';
     if (route === 'POST /v1/menu') return send(response, 200, { ok: true, items: await runner.customItems() });
     if (route !== 'POST /v1/action' && route !== 'POST /v1/speech' && !speaking) return send(response, 404, { ok: false, error: 'Not found' });

@@ -31,7 +31,7 @@ describe('browser bridge',()=>{
     const {call}=await startBridge({version:'1.2.3'});
     const result=await call('/v1/ping',{method:'POST'});
     expect(result.status).toBe(200);
-    expect(result.body).toEqual({ok:true,app:'Harvionyx Flow',version:'1.2.3'});
+    expect(result.body).toEqual({ok:true,app:'Syllorbit',version:'1.2.3'});
     expect(result.cors).toBeNull();
   });
 

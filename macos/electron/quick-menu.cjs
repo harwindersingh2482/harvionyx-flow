@@ -45,7 +45,7 @@ function createQuickMenu({ BrowserWindow, screen, ipcMain, dir = __dirname, acti
 
   function ensure() {
     if (win && !win.isDestroyed()) return ready;
-    win = new BrowserWindow({ ...(process.platform === 'darwin' ? { type: 'panel' } : {}), show: false, width: WIDTH, height: 420, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#1f1f27', title: 'Harvionyx Flow', webPreferences: { preload: path.join(dir, 'quick-menu-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
+    win = new BrowserWindow({ ...(process.platform === 'darwin' ? { type: 'panel' } : {}), show: false, width: WIDTH, height: 420, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#1f1f27', title: 'Syllorbit', webPreferences: { preload: path.join(dir, 'quick-menu-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
     const created = win;
     created.setAlwaysOnTop(true, 'pop-up-menu');
     // On the Mac the menu must also open over full-screen apps and on any desktop.

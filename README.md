@@ -1,28 +1,31 @@
 <div align="center">
 
-<img src="build/icon.png" alt="Harvionyx Flow" width="96" />
+<img src="build/icon.png" alt="Syllorbit" width="96" />
 
-# Harvionyx Flow
+# Syllorbit
+
+by Harvionyx · *Your voice, in motion.* · pronounced “Sil-or-bit”
 
 **Talk instead of type. Private voice dictation and AI meeting notes for Windows and macOS.**
 
 Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whisper), so your voice never has to leave it.
 
-[**⬇ Download for Windows**](https://github.com/harwindersingh2482/harvionyx-flow/releases/latest) · [**⬇ Download for macOS (preview)**](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.7.0) · [Features](#features) · [Build from source](#build-from-source)
+[**⬇ Download for Windows**](https://github.com/harwindersingh2482/syllorbit/releases/latest) · [**⬇ Download for macOS (preview)**](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v0.7.0) · [Features](#features) · [Build from source](#build-from-source)
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
 ![macOS preview](https://img.shields.io/badge/macOS-preview-555555?logo=apple)
-![Local Whisper](https://img.shields.io/badge/speech--to--text-local%20Whisper-6E40C9)
-![Tests](https://img.shields.io/badge/tests-250%20passing-2EA44F)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Local Whisper](https://img.shields.io/badge/speech--to--text-local%20Whisper-1F55E0)
+[![Source licence: MIT](https://img.shields.io/badge/source%20licence-MIT-blue)](LICENSE)
 
 </div>
 
+> **Syllorbit was previously called Harvionyx Flow.** Upgrading keeps your history, dictionary, snippets, settings and models. See [docs/REBRAND_NOTES.md](docs/REBRAND_NOTES.md).
+
 ---
 
-> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/mac-v0.7.0) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version is a preview and lives in the [`macos`](macos) folder.
+> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v0.7.0) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version is a preview and lives in the [`macos`](macos) folder.
 
-## Why Harvionyx Flow
+## Why Syllorbit
 
 - **Private by default.** Dictation and meeting transcripts are made on your PC by local Whisper. Nothing is uploaded unless you choose a cloud provider.
 - **Works in any app.** Hold your shortcut, speak, let go. The text appears wherever your cursor is: Gmail, Word, Slack, VS Code, WhatsApp Web.
@@ -44,12 +47,18 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 | 🚀 **Graphics card speed-up** | With an NVIDIA card, download the optional GPU pack in Settings and Whisper runs on the card. |
 | 🎚️ **Tone per app** | Formal or casual writing style for messaging, email, work and other apps. |
 | 🗣️ **PC actions by voice** | In AI command mode, say "open YouTube in Brave", "open Notepad", "play Shape of You", "search for lo-fi music on YouTube", "open the Downloads folder", "volume up" or "lock my PC". "Shut down", "restart" and "sleep" ask you to confirm on the floating bar first. Only a fixed set of actions can run; spoken words are never executed as commands. |
-| 🔊 **Read aloud and podcast mode** | Select text, press the AI command shortcut and say **"read this aloud"**, **"explain this as a podcast"** or **"explain this properly as a podcast"**. Podcast mode turns the text into a short conversation between two hosts and plays it in two natural voices. In the browser the same options are in the right-click **Harvionyx Flow** menu. Say **"stop reading"** or click Stop on the floating bar to end it. The voice (Kokoro) runs on your PC: a one-time download of about 330 MB from **Settings**, then it works offline. It speaks English; text in other languages can be explained in English with podcast mode. |
-| 🖱️ **Right-click replies in the browser** | A companion extension for Chrome, Brave and Edge (in the `browser-extension` folder). Select a message, right-click, choose **Harvionyx Flow** and pick a reply (yes, decline, ask for details, or your own words), or summarise, translate or rewrite it. The draft appears in a small card you can edit and insert into the reply box. The extension talks only to the app on your PC, using a pairing code from **Settings**. |
+| 🔊 **Windows Read Aloud** | Select text and say **“read this aloud”**. Natural reading skips decoration, reads link labels and switches voices for English, Hindi and Punjabi scripts. Say **“read this exactly”** to hear common punctuation. The local voice needs a one-time download of about 330 MB. |
+| 🎧 **Playback** | In Settings → Read Aloud, follow the current passage, pause, resume, skip, restart, change speed or add pronunciations. Changing speed repeats the current passage. Select up to 20,000 characters per request. |
+| 💬 **Windows AI conversation** | Questions can be answered on screen with speech turned off. Try **“repeat that”**, **“copy that”**, **“insert that here”** or **“start over”**. The last answer is available in Read Aloud settings. Recent conversation context expires after three minutes of inactivity. Relevant context and selected text can go to the configured AI provider. |
+| 🧭 **Windows response choices** | Flow uses your selected AI provider to interpret requests and plan up to four related text tasks. Try “Explain this email, then draft a friendly reply saying Tuesday works.” Questions normally get a spoken answer when voice is available. Drafts go into a verified editable field or stay in preview. Edits require the original selection to match. Flow does not send messages. |
+| ⚙️ **Personal preferences** | In Settings → Read Aloud, choose whether to speak, preview or ask, and describe your preferred tone and format. Optional learning remembers explicit speech or display choices by application category. Review or clear those choices there. Personal instructions and relevant context go to your selected provider. Window identifiers stay local. |
+| 🎙️ **Optional follow-ups** | Enable automatic listening in Read Aloud settings to reopen the microphone after spoken answers and clarification questions. Press Esc to cancel. An unanswered turn closes after ten seconds. Start a manual command to capture a new selection. |
+| 📖 **Explanations and podcasts** | Say **“explain this aloud”** for one speaker or **“explain this as a podcast”** for two hosts. Both use your configured AI provider. Choose Ollama for local processing. |
+| 🖱️ **Right-click replies in the browser** | A companion extension for Chrome, Brave and Edge (in the `browser-extension` folder). Select a message, right-click, choose **Syllorbit** and pick a reply (yes, decline, ask for details, or your own words), or summarise, translate or rewrite it. The draft appears in a small card you can edit and insert into the reply box. The extension talks only to the app on your PC, using a pairing code from **Settings**. |
 | ⚡ **Quick menu in any app** | Select text in any desktop app (WhatsApp, Outlook, Word, a PDF), then point at the floating bar and click its **text button** (no keys needed), or press the quick menu shortcut (**Ctrl+Alt+Space**, or the next free one if another app already uses it; Settings shows which). A small menu opens at the pointer with the same choices as the browser right-click menu: reply, summarise, translate, rewrite, read aloud and podcast. The draft opens in the menu; **Insert** types it where your cursor is. Change or turn off the shortcut in **Settings → Quick menu**. |
 | 🌐 **Replies in the message's language** | Replies are written in the language and script of the message (Hindi, Punjabi, or Hindi typed in English letters). Press **In English** on the draft to get the same reply in English. |
 | 🗣️ **Hindi and Punjabi voice** | Read aloud speaks Hindi and Punjabi text as well as English, and podcast mode can explain in Hindi or Punjabi: pick **Podcast language** in Settings, or say **"explain this as a podcast in Hindi"**. Punjabi is spoken by the Hindi voices, so it has a Hindi accent. |
-| 💾 **Save audio as MP3** | Keep any read-aloud or podcast: click **Save audio** on the browser player card, **Save last audio as MP3** in Settings, or say **"save this podcast"**. Files go to **Music → Harvionyx Flow**. |
+| 💾 **Save audio as MP3** | Keep any read-aloud or podcast: click **Save audio** on the browser player card, **Save last audio as MP3** in Settings, or say **"save this podcast"**. Files go to **Music → Syllorbit**. |
 | ➕ **Your own menu items** | Add up to 12 actions of your own in **Settings → Quick menu** (for example "Make it formal" or "Translate to Punjabi"). They appear in the quick menu and in the browser right-click menu. |
 
 ### Meeting notes
@@ -84,9 +93,9 @@ Please ask everyone for permission before you record a conversation.
 
 ## Install
 
-1. Download `Harvionyx-Flow-…-Setup.exe` from the [latest release](https://github.com/harwindersingh2482/harvionyx-flow/releases/latest).
+1. Download `Syllorbit-…-x64-Setup.exe` from the [latest release](https://github.com/harwindersingh2482/syllorbit/releases/latest).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may show **"Windows protected your PC"**. Click **More info → Run anyway**.
-3. Open Harvionyx Flow, download a Whisper model in **Settings** (**Base** is a good start), and hold Caps Lock to dictate.
+3. Open Syllorbit, download a Whisper model in **Settings** (**Base** is a good start), and hold Caps Lock to dictate.
 4. Optional: for free AI on your own PC, install [Ollama](https://ollama.com), run `ollama pull llama3.2`, then choose **Ollama** under **Settings → AI providers**.
 
 **Needs:** Windows 10 or 11 (64-bit) and a microphone. About 1 GB of free disk space, plus the size of the models you download.
@@ -96,8 +105,8 @@ Please ask everyone for permission before you record a conversation.
 You'll need [Node.js](https://nodejs.org) 20+, [Python](https://www.python.org) 3.11 and the .NET Framework C# compiler that ships with Windows (`csc.exe`).
 
 ```powershell
-git clone https://github.com/harwindersingh2482/harvionyx-flow.git
-cd harvionyx-flow
+git clone https://github.com/harwindersingh2482/syllorbit.git
+cd syllorbit
 npm install
 pip install -r python/requirements.txt
 npm run desktop          # build and launch the app
@@ -134,7 +143,7 @@ tests/      Vitest tests
 - [ ] Android and iOS companion apps
 - [ ] Shared team meeting notes
 
-Ideas and bug reports are welcome in [Issues](https://github.com/harwindersingh2482/harvionyx-flow/issues).
+Ideas and bug reports are welcome in [Issues](https://github.com/harwindersingh2482/syllorbit/issues).
 
 ## Contributing
 
@@ -142,7 +151,9 @@ Pull requests are welcome. Please run `npm test` and `npx tsc --noEmit -p .` bef
 
 ## License
 
-[MIT](LICENSE). You can use, change and share it freely, including commercially, as long as the copyright notice stays in.
+The Syllorbit source code in this repository is under the [MIT licence](LICENSE).
+
+The installed application also bundles third-party components that keep their own licences, some of them copyleft (for example eSpeak NG under GPL-3.0, and LGPL libraries). They are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) with their licence texts in [licenses/](licenses). Open distribution obligations are tracked in [docs/LICENSING_REVIEW.md](docs/LICENSING_REVIEW.md); a packaged build should not be published until those are resolved.
 
 ---
 

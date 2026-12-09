@@ -60,7 +60,7 @@ function createMeetingNotesAI({ providers, fetcher = fetch }) {
     const apiKey = await providers.getSecret(providerId);
     let response;
     try { response = await fetcher(`${provider.baseUrl}/chat/completions`, {
-      method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      method: 'POST', redirect: 'error', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: provider.model, temperature: 0.15, max_tokens: maxTokens, messages: [{ role: 'system', content: SYSTEM_RULES }, { role: 'user', content: request }] }),
       signal: AbortSignal.timeout(providerTimeout(provider.baseUrl, 60000, 300000)),
     }); }

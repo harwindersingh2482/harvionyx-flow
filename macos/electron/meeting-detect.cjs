@@ -1,4 +1,4 @@
-// Spots a video meeting in the foreground window so Flow can offer to take
+// Spots a video meeting in the foreground window so Syllorbit can offer to take
 // notes. Only the process name and window title are looked at, locally.
 const RULES = [
   { app: 'Zoom', test: (proc, title) => proc === 'zoom' && /zoom meeting|zoom webinar|meeting$/i.test(title) },
@@ -31,7 +31,7 @@ function createMeetingDetector({ getForeground, notify, onAccept, isBusy = () =>
       if (lastPrompt.has(key) && now() - lastPrompt.get(key) < quietMs) return null;
       lastPrompt.set(key, now());
       if (lastPrompt.size > 50) lastPrompt.delete(lastPrompt.keys().next().value);
-      notify({ title: /meet|huddle/i.test(found.app) ? `${found.app} detected` : `${found.app} meeting detected`, body: 'Take notes with Harvionyx Flow? Click to start.', found, onClick: () => onAccept(found) });
+      notify({ title: /meet|huddle/i.test(found.app) ? `${found.app} detected` : `${found.app} meeting detected`, body: 'Take notes with Syllorbit? Click to start.', found, onClick: () => onAccept(found) });
       return found;
     } catch { return null; }
     finally { running = false; }

@@ -51,7 +51,7 @@ function buildBarMenu({ mode = 'resting', language = 'auto', languages = ['auto'
     { label: 'Language', submenu: codes.map(code => ({ label: languageName(code), type: 'radio', checked: code === language, click: run('language', code) })) },
     { type: 'separator' },
     { label: 'Hide for 1 hour', click: run('hide') },
-    { label: 'Open Harvionyx Flow', click: run('open') },
+    { label: 'Open Syllorbit', click: run('open') },
   ];
 }
 

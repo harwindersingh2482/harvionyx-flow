@@ -1,4 +1,4 @@
-// Runs after electron-builder assembles "Harvionyx Flow.app" and before the DMG
+// Runs after electron-builder assembles "Syllorbit.app" and before the DMG
 // is made. Apple Silicon refuses to start an app with no signature at all, so
 // the whole bundle gets a free "ad hoc" signature.
 const { execFileSync } = require('node:child_process');

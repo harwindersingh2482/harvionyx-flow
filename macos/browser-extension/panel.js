@@ -1,5 +1,5 @@
-// Harvionyx Flow browser extension: the small card shown on the page.
-// Injected only after you pick a Harvionyx Flow menu item. It shows the
+// Syllorbit browser extension: the small card shown on the page.
+// Injected only after you pick a Syllorbit menu item. It shows the
 // draft, lets you edit it, and puts it in the reply box when you click Insert.
 (() => {
   if (window.__harvionyxFlowPanel) return;
@@ -102,7 +102,7 @@
       host = make('div'); host.setAttribute('data-harvionyx-flow', '');
       const root = host.attachShadow({ mode: 'closed' });
       const style = make('style'); style.textContent = CSS;
-      card = make('div', 'card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Harvionyx Flow');
+      card = make('div', 'card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Syllorbit');
       card.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Escape') close(); });
       for (const type of ['keyup', 'keypress', 'input', 'paste', 'copy', 'cut']) card.addEventListener(type, event => event.stopPropagation());
       root.append(style, card);
@@ -111,7 +111,7 @@
     stopWatching(); speaking = false;
     card.replaceChildren();
     const head = make('div', 'head');
-    const title = make('div', 'title'); const brand = make('span', 'brand', 'Harvionyx Flow'); title.append(brand, document.createTextNode(` · ${label}`));
+    const title = make('div', 'title'); const brand = make('span', 'brand', 'Syllorbit'); title.append(brand, document.createTextNode(` · ${label}`));
     const closeButton = button('×', close, 'close'); closeButton.setAttribute('aria-label', 'Close');
     head.append(title, closeButton);
     card.append(head);
@@ -142,13 +142,13 @@
       toggle.textContent = paused ? 'Resume' : 'Pause';
       status.textContent = paused ? 'Paused.' : message.kind === 'read' ? 'Reading aloud…' : 'Playing the conversation…';
     }
-    // Keep it: the app writes an MP3 into Music > Harvionyx Flow.
+    // Keep it: the app writes an MP3 into Music > Syllorbit.
     const kept = make('p', 'note', ''); kept.setAttribute('role', 'status');
     const save = button('Save audio', async () => {
       save.disabled = true; kept.textContent = 'Saving… the rest of the audio is being made first.';
       const answer = await speech('save');
       save.disabled = false;
-      kept.textContent = answer && answer.ok && answer.saved ? `Saved as "${answer.saved}" in Music › Harvionyx Flow.` : (answer && answer.error) || 'The audio could not be saved.';
+      kept.textContent = answer && answer.ok && answer.saved ? `Saved as "${answer.saved}" in Music › Syllorbit.` : (answer && answer.error) || 'The audio could not be saved.';
     });
     row.append(save, toggle, stop);
     card.append(row, kept);
@@ -157,7 +157,7 @@
 
   function showAsk(message) {
     open(message.label);
-    card.append(make('p', 'note', 'What do you want to tell them? A few words are enough. You can also dictate here with Harvionyx Flow.'));
+    card.append(make('p', 'note', 'What do you want to tell them? A few words are enough. You can also dictate here with Syllorbit.'));
     const gist = make('textarea', 'gist'); gist.placeholder = 'e.g. yes, free on Thursday after 3, ask for the budget'; gist.setAttribute('aria-label', 'What the reply should say');
     const go = () => { const value = gist.value.trim(); if (!value) { gist.focus(); return; } run({ ...message, type: 'run', reply: true, gist: value }); };
     gist.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); go(); } });

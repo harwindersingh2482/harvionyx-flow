@@ -94,3 +94,43 @@ describe('application settings store', () => {
     await expect(store.update({ aiCommandShortcutKey: 'x'.repeat(81) })).rejects.toThrow(/AI command shortcut key/i);
   });
 });
+
+describe('Syllorbit privacy defaults and upgrade behaviour', () => {
+  function memoryStore(initial?: Record<string, unknown>) {
+    const files = new Map<string, string>();
+    if (initial) files.set('settings.json', JSON.stringify(initial));
+    const io = {
+      mkdir: async () => undefined,
+      readFile: async (name: string) => { if (!files.has(name)) throw Object.assign(new Error('missing'), { code: 'ENOENT' }); return files.get(name)!; },
+      writeFile: async (name: string, value: string) => { files.set(name, value); },
+      rename: async (from: string, to: string) => { files.set(to, files.get(from)!); files.delete(from); },
+    };
+    return { store: createSettingsStore('settings.json', io), files };
+  }
+
+  it('a fresh install keeps no audio, follows the system theme and stays fully local', async () => {
+    const settings = await memoryStore().store.get();
+    expect(settings).toMatchObject({ saveRecordings: false, saveHistory: true, retentionDays: 0, theme: 'system', transcriptionEngine: 'local', aiProviderId: '', transcriptionProviderId: '', launchAtLogin: false });
+  });
+
+  it('an existing Harvionyx Flow user keeps the behaviour they had before the upgrade', async () => {
+    const settings = await memoryStore({ shortcut: 'CapsLock', vocabulary: ['Harvionyx'] }).store.get();
+    expect(settings).toMatchObject({ saveRecordings: true, theme: 'dark', saveHistory: true, retentionDays: 0 });
+    const explicit = await memoryStore({ saveRecordings: false, theme: 'light' }).store.get();
+    expect(explicit).toMatchObject({ saveRecordings: false, theme: 'light' });
+  });
+
+  it('keeps the legacy behaviour after an existing user changes an unrelated setting', async () => {
+    const { store } = memoryStore({ shortcut: 'CapsLock' });
+    await store.update({ language: 'en' });
+    expect(await store.get()).toMatchObject({ saveRecordings: true, theme: 'dark' });
+  });
+
+  it('validates the new privacy and appearance settings', async () => {
+    const { store } = memoryStore();
+    await expect(store.update({ theme: 'system', saveHistory: false, retentionDays: 30 })).resolves.toMatchObject({ theme: 'system', saveHistory: false, retentionDays: 30 });
+    await expect(store.update({ retentionDays: 13 })).rejects.toThrow(/retention/i);
+    await expect(store.update({ saveHistory: 'no' })).rejects.toThrow(/history/i);
+    await expect(store.update({ theme: 'neon' })).rejects.toThrow(/theme/i);
+  });
+});

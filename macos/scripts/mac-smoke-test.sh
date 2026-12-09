@@ -27,11 +27,11 @@ grep -q '"up"' "$OUT/helper.log"; check "Right Option release seen" $?
 "$HELPER" --audio-check; check "system sound readable" $?
 
 echo "== Packaged app"
-APP="$(ls -d release/mac*/Harvionyx\ Flow.app 2>/dev/null | head -1)"
+APP="$(ls -d release/mac*/Syllorbit.app 2>/dev/null | head -1)"
 if [ -z "$APP" ]; then
   echo "FAIL packaged app not found"; fail=$((fail + 1))
 else
-  "$APP/Contents/MacOS/Harvionyx Flow" > "$OUT/app.log" 2>&1 &
+  "$APP/Contents/MacOS/Syllorbit" > "$OUT/app.log" 2>&1 &
   APP_PID=$!
   sleep 25
   kill -0 "$APP_PID" 2>/dev/null; check "app still running after 25 s" $?

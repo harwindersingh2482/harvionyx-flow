@@ -71,10 +71,10 @@ describe('update check', () => {
   });
 
   it('reports a newer release with its own release page', async () => {
-    const fetcher = vi.fn(async (_url: string) => reply(200, { tag_name: 'v0.2.0', html_url: 'https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/v0.2.0', body: 'New things' }));
+    const fetcher = vi.fn(async (_url: string) => reply(200, { tag_name: 'v0.2.0', html_url: 'https://github.com/harwindersingh2482/syllorbit/releases/tag/v0.2.0', body: 'New things' }));
     const result = await createUpdateChecker({ currentVersion: '0.1.0', fetcher }).check();
-    expect(result).toMatchObject({ available: true, latest: '0.2.0', current: '0.1.0', url: 'https://github.com/harwindersingh2482/harvionyx-flow/releases/tag/v0.2.0' });
-    expect(String(fetcher.mock.calls[0][0])).toBe('https://api.github.com/repos/harwindersingh2482/harvionyx-flow/releases/latest');
+    expect(result).toMatchObject({ available: true, latest: '0.2.0', current: '0.1.0', url: 'https://github.com/harwindersingh2482/syllorbit/releases/tag/v0.2.0' });
+    expect(String(fetcher.mock.calls[0][0])).toBe('https://api.github.com/repos/harwindersingh2482/syllorbit/releases/latest');
   });
 
   it('never links outside the project and is quiet when up to date', async () => {

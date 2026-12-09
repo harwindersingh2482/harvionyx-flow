@@ -66,7 +66,7 @@ export default function InsightsPage({ history }: { history: Entry[] }) {
   const maxApp = Math.max(1, ...insights.topApps.map(app => app.words));
   const level = (value: number) => (value === 0 ? 0 : Math.min(4, Math.ceil((value / maxDay) * 4)));
   return <div className="insights-page" id="insights">
-    {spoken.length > 0 && <p className="history-retention-note">Detected word fixes in {corrected} of {spoken.length} saved dictations ({Math.round(100 * corrected / spoken.length)}%). Flow can miss edits outside its correction window. This measures detected fixes, not speech accuracy.</p>}
+    {spoken.length > 0 && <p className="history-retention-note">Detected word fixes in {corrected} of {spoken.length} saved dictations ({Math.round(100 * corrected / spoken.length)}%). Syllorbit can miss edits outside its correction window. This measures detected fixes, not speech accuracy.</p>}
     <section className="stats-strip" aria-label="Insights summary">
       <div className="stat-tile"><small>Words dictated</small><strong>{stats.words.toLocaleString()}</strong><span>{stats.dictations} dictation{stats.dictations === 1 ? '' : 's'} · {insights.activeDays} active day{insights.activeDays === 1 ? '' : 's'}</span></div>
       <div className="stat-tile"><small>Speaking speed</small><strong>{stats.wordsPerMinute === null ? '—' : stats.wordsPerMinute}<em>{stats.wordsPerMinute === null ? '' : ' WPM'}</em></strong><span>Typing averages about 40 WPM</span></div>

@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
+using System.Windows.Automation.Text;
 
 // Reads the text of the focused edit field with Windows UI Automation so the
 // app can use names and identifiers on screen as local recognition hints.
@@ -61,6 +62,51 @@ internal static class FocusedContext
         }
         catch (Exception) { }
         return "";
+    }
+
+    // Inspect capabilities without reading field contents, labels or values.
+    public static int WriteField()
+    {
+        IntPtr window = GetForegroundWindow();
+        string field = "unknown", control = "", id = "", selection = "unknown";
+        bool sensitive = false, inspected = false;
+        try
+        {
+            AutomationElement element = AutomationElement.FocusedElement;
+            if (element != null)
+            {
+                sensitive = element.Current.IsPassword;
+                inspected = true;
+                if (!sensitive)
+                {
+                    control = element.Current.ControlType.ProgrammaticName.Replace("ControlType.", "");
+                    id = string.Join(".", Array.ConvertAll(element.GetRuntimeId(), n => n.ToString()));
+                    object pattern;
+                    if (element.TryGetCurrentPattern(ValuePattern.Pattern, out pattern))
+                        field = ((ValuePattern)pattern).Current.IsReadOnly ? "readonly" : "editable";
+                    if (element.TryGetCurrentPattern(TextPattern.Pattern, out pattern))
+                    {
+                        TextPatternRange[] ranges = ((TextPattern)pattern).GetSelection();
+                        if (ranges.Length == 1)
+                        {
+                            TextPatternRange range = ranges[0];
+                            selection = range.CompareEndpoints(TextPatternRangeEndpoint.Start, range, TextPatternRangeEndpoint.End) == 0 ? "empty" : "selected";
+                            object readOnly = range.GetAttributeValue(TextPattern.IsReadOnlyAttribute);
+                            if (readOnly is bool && ((bool)readOnly || field == "unknown"))
+                                field = (bool)readOnly ? "readonly" : "editable";
+                        }
+                    }
+                    if (!element.Current.IsEnabled || !element.Current.HasKeyboardFocus)
+                        field = "readonly";
+                }
+            }
+        }
+        catch (Exception) { field = "unknown"; }
+        if (sensitive) field = "sensitive";
+        Console.Out.WriteLine("{\"windowId\":\"" + window.ToInt64().ToString() +
+            "\",\"inspected\":" + (inspected ? "true" : "false") + ",\"field\":\"" + field + "\",\"control\":\"" + Escape(control) +
+            "\",\"fieldId\":\"" + Escape(id) + "\",\"selection\":\"" + selection + "\"}");
+        return 0;
     }
 
     public static int Write()

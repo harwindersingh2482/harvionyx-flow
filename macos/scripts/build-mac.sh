@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds Harvionyx Flow for macOS and makes the DMG. Run this ON A MAC:
+# Builds Syllorbit for macOS and makes the DMG. Run this ON A MAC:
 #
 #   bash scripts/build-mac.sh
 #

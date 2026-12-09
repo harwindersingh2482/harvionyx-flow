@@ -116,7 +116,7 @@ describe('quick menu',()=>{
     expect(await menu.open()).toBe(true);
     expect(sent[0].channel).toBe('quick:show');
     expect(sent[0].data.preview).toBe('Are you free on Friday?');
-    expect(sent[0].data.items.map(item=>item.id)).toEqual(['reply-yes','read','podcast-short','podcast-full']);
+    expect(sent[0].data.items.map(item=>item.id)).toEqual(['reply-yes','read','explain','podcast-short','podcast-full']);
     expect(await handlers.get('quick:run')!(event,{kind:'reply-yes',language:'english'})).toEqual({ok:true,text:'Sure.'});
     expect(ran[0]).toMatchObject({kind:'reply-yes',text:'Are you free on Friday?',language:'english'});
     expect(await handlers.get('quick:run')!(event,{kind:'summarise'})).toEqual({ok:false,error:'No provider'});

@@ -58,4 +58,15 @@ function isSelectionCopyUnsafe(processName) {
   return !name || CONSOLE_PROCESSES.has(name);
 }
 
-module.exports = { classifyApplication, normaliseAppStyles, applyLocalStyle, isSelectionCopyUnsafe, STYLES, CATEGORIES };
+// Code editors copy the whole current line when Ctrl+C is pressed with nothing
+// selected. Only in these apps is a lone line ending in a newline treated as
+// "no selection"; everywhere else (a triple-clicked paragraph in a browser or
+// in Word ends in a newline too) it is a real selection.
+const LINE_COPY_EDITORS = new Set(['code', 'code - insiders', 'vscodium', 'cursor', 'windsurf', 'trae', 'antigravity', 'zed', 'devenv', 'sublime_text', 'idea64', 'pycharm64', 'webstorm64', 'phpstorm64', 'rider64', 'clion64', 'goland64', 'rubymine64', 'datagrip64', 'studio64']);
+
+function copiesLineWithoutSelection(processName) {
+  const name = typeof processName === 'string' ? processName.trim().toLocaleLowerCase().replace(/\.exe$/, '') : '';
+  return LINE_COPY_EDITORS.has(name);
+}
+
+module.exports = { classifyApplication, normaliseAppStyles, applyLocalStyle, isSelectionCopyUnsafe, copiesLineWithoutSelection, STYLES, CATEGORIES };

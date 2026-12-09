@@ -1,4 +1,4 @@
-// Harvionyx Flow keyboard helper for macOS.
+// Syllorbit keyboard helper for macOS.
 //
 // It speaks the same command-line protocol as the Windows helper
 // (native/KeyboardHook.cs), so the Electron app drives both the same way:
@@ -17,7 +17,7 @@
 //
 // Hold-to-talk key: Right Option (⌥). Shift + Right Option starts an AI command.
 // macOS asks for Accessibility permission the first time; it is granted to the
-// Harvionyx Flow app, and this helper inherits it as the app's child process.
+// Syllorbit app, and this helper inherits it as the app's child process.
 
 import Cocoa
 import ApplicationServices
@@ -52,7 +52,7 @@ let keyRightOption: Int64 = 61
 let rightOptionDeviceMask: UInt64 = 0x40 // NX_DEVICERALTKEYMASK
 
 func pressWithCommand(_ key: CGKeyCode) -> Int32 {
-    if !AXIsProcessTrusted() { return fail("Harvionyx Flow needs Accessibility permission (System Settings > Privacy & Security > Accessibility).", code: 4) }
+    if !AXIsProcessTrusted() { return fail("Syllorbit needs Accessibility permission (System Settings > Privacy & Security > Accessibility).", code: 4) }
     let source = CGEventSource(stateID: .combinedSessionState)
     guard let down = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: true),
           let up = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false) else {
@@ -243,7 +243,7 @@ func runHook() -> Int32 {
         created = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly, eventsOfInterest: mask, callback: tapCallback, userInfo: nil)
     }
     guard let tap = created else {
-        return fail("Harvionyx Flow needs Accessibility permission (System Settings > Privacy & Security > Accessibility).", code: 2)
+        return fail("Syllorbit needs Accessibility permission (System Settings > Privacy & Security > Accessibility).", code: 2)
     }
     eventTap = tap
     emitEvent("ready")

@@ -11,6 +11,7 @@ const { createRewriteService, buildSystemPrompt, responseTokenBudget } = require
 describe('optional AI rewrite service', () => {
   it('sends the selected text only to the selected provider and returns rewritten text', async () => {
     const fetcher = vi.fn(async (_url: string, init: RequestInit) => {
+      expect(init.redirect).toBe('error');
       expect((init.headers as Record<string, string>).Authorization).toBe('Bearer secret');
       const request = JSON.parse(String(init.body));
       expect(request.model).toBe('model-one');

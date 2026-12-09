@@ -85,7 +85,7 @@ async function resolveProvider(settings, providers) {
   const preferences = await settings.get();
   const list = await providers.list();
   const chosen = list.find(item => item.id === preferences.aiProviderId) || list[0];
-  if (!chosen) throw new Error('Add an AI provider in Harvionyx Flow Settings first');
+  if (!chosen) throw new Error('Add an AI provider in Syllorbit Settings first');
   return chosen.id;
 }
 

@@ -83,7 +83,7 @@ describe('separate application pages', () => {
     await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
     expect(container.querySelector('[aria-label="Microphone"]')).not.toBeNull();
     expect(container.querySelector('[aria-label="Recording mode"]')).not.toBeNull();
-    expect(container.querySelector('[aria-label="Start Harvionyx Flow when I sign in"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="Start Syllorbit when I sign in"]')).not.toBeNull();
     expect(container.querySelector('[aria-label="Close to notification area"]')).not.toBeNull();
     expect(container.textContent).toContain('stays compact and expands while your pointer is over it');
   });
@@ -105,10 +105,10 @@ describe('separate application pages', () => {
     expect((window as typeof window & { flow: { updateSettings: ReturnType<typeof vi.fn> } }).flow.updateSettings).toHaveBeenCalledWith({ shortcutMode: 'toggle', shortcut: 'Control+Shift+Space' });
   });
 
-  it('uses the centered Harvionyx app mark in the Dictate control', async () => {
+  it('uses the centered Syllorbit app mark in the Dictate control', async () => {
     const mark = container.querySelector('.recording-symbol img') as HTMLImageElement | null;
     expect(mark).not.toBeNull();
-    expect(mark?.getAttribute('src')).toContain('harvionyx-app-mark-');
+    expect(mark?.getAttribute('src')).toContain('syllorbit-mark-');
   });
 
   it('asks before clearing transcript history only and explains what stays', async () => {

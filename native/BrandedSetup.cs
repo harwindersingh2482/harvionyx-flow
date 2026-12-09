@@ -1,4 +1,4 @@
-// Harvionyx Flow branded setup.
+// Syllorbit (by Harvionyx) branded setup.
 //
 // A single borderless, custom-painted window that replaces the stock Windows
 // installer wizard. The real electron-builder NSIS installer is appended to
@@ -82,7 +82,10 @@ namespace HarvionyxSetup
 
     static class Installer
     {
-        public const string ExeName = "Harvionyx Flow.exe";
+        public const string ExeName = "Syllorbit.exe";
+        // An earlier installation, before the product was renamed, is updated in place.
+        public const string LegacyExeName = "Harvionyx Flow.exe";
+        public static bool HasApp(string folder) { return File.Exists(Path.Combine(folder, ExeName)) || File.Exists(Path.Combine(folder, LegacyExeName)); }
 
         // True when an existing copy was installed for all users; it is then
         // updated in place (Windows asks for permission) instead of adding a
@@ -95,7 +98,7 @@ namespace HarvionyxSetup
             if (found != null) { AllUsers = true; return found; }
             found = FindExisting(Registry.CurrentUser);
             if (found != null) return found;
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "harvionyx-flow");
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Syllorbit");
         }
 
         static string FindExisting(RegistryKey hive)
@@ -111,7 +114,7 @@ namespace HarvionyxSetup
                         {
                             if (key == null) continue;
                             string display = key.GetValue("DisplayName") as string;
-                            if (display == null || !display.StartsWith("Harvionyx Flow", StringComparison.OrdinalIgnoreCase)) continue;
+                            if (display == null || !(display.StartsWith("Syllorbit", StringComparison.OrdinalIgnoreCase) || display.StartsWith("Harvionyx Flow", StringComparison.OrdinalIgnoreCase))) continue;
                             string location = key.GetValue("InstallLocation") as string;
                             if (string.IsNullOrEmpty(location))
                             {
@@ -124,7 +127,7 @@ namespace HarvionyxSetup
                                     location = Path.GetDirectoryName(exe);
                                 }
                             }
-                            if (!string.IsNullOrEmpty(location) && File.Exists(Path.Combine(location, ExeName))) return location.TrimEnd('\\');
+                            if (!string.IsNullOrEmpty(location) && HasApp(location)) return location.TrimEnd('\\');
                         }
                     }
                 }
@@ -138,7 +141,7 @@ namespace HarvionyxSetup
         {
             string folder = Path.Combine(Path.GetTempPath(), "HarvionyxSetup-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
-            string target = Path.Combine(folder, "HarvionyxFlowInstaller.exe");
+            string target = Path.Combine(folder, "SyllorbitInstaller.exe");
             using (FileStream source = new FileStream(Application.ExecutablePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             using (FileStream output = new FileStream(target, FileMode.CreateNew, FileAccess.Write))
             {
@@ -223,10 +226,10 @@ namespace HarvionyxSetup
         static readonly Color Ink = Color.FromArgb(244, 245, 252);
         static readonly Color Muted = Color.FromArgb(168, 173, 204);
         static readonly Color Subtle = Color.FromArgb(118, 124, 158);
-        static readonly Color Blue = Color.FromArgb(91, 124, 255);
-        static readonly Color Violet = Color.FromArgb(139, 92, 255);
-        static readonly Color Pink = Color.FromArgb(212, 107, 255);
-        static readonly Color Cyan = Color.FromArgb(56, 200, 255);
+        static readonly Color Blue = Color.FromArgb(37, 99, 235);
+        static readonly Color Violet = Color.FromArgb(37, 99, 235);
+        static readonly Color Pink = Color.FromArgb(59, 130, 246);
+        static readonly Color Cyan = Color.FromArgb(96, 165, 250);
 
         readonly float scale;
         readonly Image logo;
@@ -247,7 +250,7 @@ namespace HarvionyxSetup
 
         public SetupForm()
         {
-            Text = "Harvionyx Flow Setup";
+            Text = "Syllorbit Setup";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
             ShowInTaskbar = true;
@@ -315,11 +318,11 @@ namespace HarvionyxSetup
             float t = Seconds;
 
             RectangleF all = new RectangleF(0, 0, W, H);
-            using (LinearGradientBrush bg = new LinearGradientBrush(all, Color.FromArgb(9, 10, 20), Color.FromArgb(20, 14, 38), 60f))
+            using (LinearGradientBrush bg = new LinearGradientBrush(all, Color.FromArgb(10, 11, 14), Color.FromArgb(17, 20, 28), 60f))
                 g.FillRectangle(bg, all);
-            Glow(g, 560 + 30 * (float)Math.Sin(t * 0.5), 40 + 20 * (float)Math.Cos(t * 0.4), 360, Color.FromArgb(90, Violet));
-            Glow(g, 90 + 25 * (float)Math.Cos(t * 0.45), 420, 340, Color.FromArgb(70, Cyan));
-            Glow(g, 340, 210 + 10 * (float)Math.Sin(t * 0.7), 300, Color.FromArgb(34, Pink));
+            Glow(g, 560 + 30 * (float)Math.Sin(t * 0.5), 40 + 20 * (float)Math.Cos(t * 0.4), 360, Color.FromArgb(46, Violet));
+            Glow(g, 90 + 25 * (float)Math.Cos(t * 0.45), 420, 340, Color.FromArgb(26, Cyan));
+            Glow(g, 340, 210 + 10 * (float)Math.Sin(t * 0.7), 300, Color.FromArgb(14, Pink));
             DrawDots(g);
             using (Pen edge = new Pen(Color.FromArgb(60, 160, 170, 230), 1f))
             using (GraphicsPath border = Rounded(new RectangleF(0.5f, 0.5f, W - 1, H - 1), 18))
@@ -329,7 +332,7 @@ namespace HarvionyxSetup
             DrawLogo(g, t);
 
             using (Font title = new Font("Segoe UI", 30, FontStyle.Bold, GraphicsUnit.Pixel))
-                GradientText(g, "Harvionyx Flow", title, new RectangleF(0, 150, W, 44));
+                GradientText(g, "Syllorbit", title, new RectangleF(0, 150, W, 44));
 
             if (phase == Phase.Welcome) DrawWelcome(g, t);
             else if (phase == Phase.Installing) DrawInstalling(g, t);
@@ -339,7 +342,7 @@ namespace HarvionyxSetup
             using (Font small = new Font("Segoe UI", 11, FontStyle.Regular, GraphicsUnit.Pixel))
             using (SolidBrush subtle = new SolidBrush(Subtle))
             {
-                g.DrawString(version.Length > 0 ? "Version " + version : "", small, subtle, 22, H - 30);
+                g.DrawString(version.Length > 0 ? "by Harvionyx  ·  Version " + version : "by Harvionyx", small, subtle, 22, H - 30);
                 StringFormat right = new StringFormat(); right.Alignment = StringAlignment.Far;
                 g.DrawString(Installer.AllUsers ? "Updates the copy for all users  ·  Windows will ask for permission" : "Just for you  ·  no admin rights needed", small, subtle, new RectangleF(0, H - 30, W - 22, 18), right);
             }
@@ -422,10 +425,10 @@ namespace HarvionyxSetup
 
         void DrawDone(Graphics g, float t)
         {
-            CenterText(g, "You're all set! Harvionyx Flow is installed.", 15, FontStyle.Regular, Ink, 198);
+            CenterText(g, "You're all set. Syllorbit is installed.", 15, FontStyle.Regular, Ink, 198);
             CenterText(g, "Click any text box, hold Caps Lock and speak. Look for the glowing", 12, FontStyle.Regular, Muted, 236);
             CenterText(g, "pill at the bottom of your screen to start with the mouse.", 12, FontStyle.Regular, Muted, 254);
-            GradientButton(g, primaryButton, "Open Harvionyx Flow", t);
+            GradientButton(g, primaryButton, "Open Syllorbit", t);
             LinkText(g, "Close", 368);
         }
 
@@ -677,14 +680,14 @@ namespace HarvionyxSetup
             {
                 using (FolderBrowserDialog dialog = new FolderBrowserDialog())
                 {
-                    dialog.Description = "Choose where to install Harvionyx Flow";
+                    dialog.Description = "Choose where to install Syllorbit";
                     dialog.ShowNewFolderButton = true;
                     if (dialog.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(dialog.SelectedPath))
                     {
                         string chosen = dialog.SelectedPath.TrimEnd('\\');
                         string leaf = Path.GetFileName(chosen);
-                        if (!string.Equals(leaf, "Harvionyx Flow", StringComparison.OrdinalIgnoreCase) && !string.Equals(leaf, "harvionyx-flow", StringComparison.OrdinalIgnoreCase))
-                            chosen = Path.Combine(chosen, "Harvionyx Flow");
+                        if (!string.Equals(leaf, "Syllorbit", StringComparison.OrdinalIgnoreCase) && !string.Equals(leaf, "Harvionyx Flow", StringComparison.OrdinalIgnoreCase) && !string.Equals(leaf, "harvionyx-flow", StringComparison.OrdinalIgnoreCase))
+                            chosen = Path.Combine(chosen, "Syllorbit");
                         installDir = chosen;
                         Invalidate();
                     }
@@ -718,10 +721,10 @@ namespace HarvionyxSetup
             try
             {
                 Payload payload = Payload.Read(Application.ExecutablePath);
-                Report(0.01, "Unpacking Harvionyx Flow…");
+                Report(0.01, "Unpacking Syllorbit…");
                 installer = Installer.Unpack(payload, delegate (double p) { Report(p * 0.12, null); });
                 Report(0.12, Installer.AllUsers ? "Waiting for Windows permission…" : "Installing the app…");
-                bool updating = File.Exists(Path.Combine(target, Installer.ExeName));
+                bool updating = Installer.HasApp(target);
                 Process process;
                 try { process = Installer.Start(installer, target); }
                 catch (System.ComponentModel.Win32Exception) { throw new Exception("Windows permission was not given, so nothing was changed. Click Try again and choose Yes."); }
@@ -736,7 +739,7 @@ namespace HarvionyxSetup
                     string text = share < 0.45 ? "Installing the app…" : share < 0.8 ? "Adding the speech engine…" : "Creating shortcuts…";
                     Report(0.12 + 0.84 * Math.Min(0.98, share), text);
                 }
-                if (process.ExitCode != 0) throw new Exception("The installer stopped with code " + process.ExitCode + ". Close Harvionyx Flow if it is running, then try again.");
+                if (process.ExitCode != 0) throw new Exception("The installer stopped with code " + process.ExitCode + ". Close Syllorbit if it is running, then try again.");
                 if (!File.Exists(Path.Combine(target, Installer.ExeName))) throw new Exception("The app files were not found after installing. Please try again or choose another folder.");
                 Report(1, "Done");
                 BeginInvoke((MethodInvoker)delegate { phase = Phase.Done; progress = 1; });

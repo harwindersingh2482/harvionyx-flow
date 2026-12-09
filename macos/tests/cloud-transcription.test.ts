@@ -24,6 +24,7 @@ function setup(fetcher: (url: string, init: RequestInit) => Promise<unknown>, si
 describe('cloud speech-to-text', () => {
   it('posts the recording with model, language and vocabulary to the chosen provider', async () => {
     const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+      expect(init.redirect).toBe('error');
       expect(url).toBe('https://api.groq.example/openai/v1/audio/transcriptions');
       expect((init.headers as Record<string, string>).Authorization).toBe('Bearer secret-key');
       const form = init.body as FormData;
