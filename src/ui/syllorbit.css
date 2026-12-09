@@ -4,7 +4,27 @@ html[data-theme="light"] body { background: #f6f6fb; color: #15142b; }
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
+/* Keep wheel and trackpad scrolling inside the pane under the pointer. */
+.app-shell { height: 100vh; overflow: clip; }
+.sidebar, .app-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.sidebar { position: static; }
+.sidebar > * { flex-shrink: 0; }
 .app-content { padding-top: 30px; }
+.sw-body, .meeting-note-items, .meeting-note-content pre, .meeting-chat,
+.meeting-summary, .meeting-transcript, .trace-list {
+  overscroll-behavior-y: contain;
+}
+@media (min-width: 981px) {
+  .settings-tabs {
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
 .sidebar nav button .icon { flex: none; }
 .sidebar nav button.active .icon { color: var(--accent-strong); }
 .sidebar nav .nav-more { margin-top: 10px; }
