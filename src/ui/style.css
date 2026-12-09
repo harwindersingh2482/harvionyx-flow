@@ -408,7 +408,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
    Aurora refresh: glass surfaces, brand gradient and gentle motion.
    Layered on top of the base styles so class names and layout stay the same.
    ========================================================================== */
-.app-shell {
+.app-shell, .setup-wizard {
   --bg: #06070c;
   --sidebar: rgba(12, 14, 22, .72);
   --surface: rgba(18, 21, 32, .66);
@@ -437,7 +437,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     var(--bg);
   background-attachment: fixed;
 }
-.app-shell[data-theme="light"] {
+.app-shell[data-theme="light"], .setup-wizard[data-theme="light"] {
   --bg: #f6f6fb;
   --sidebar: rgba(255, 255, 255, .72);
   --surface: rgba(255, 255, 255, .82);

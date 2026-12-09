@@ -119,6 +119,19 @@ describe('separate application pages', () => {
     expect((window as typeof window & { flow: { updateSettings: ReturnType<typeof vi.fn> } }).flow.updateSettings).toHaveBeenCalledWith({ shortcutMode: 'toggle', shortcut: 'Control+Shift+Space' });
   });
 
+  it('pauses Home motion when hidden and resumes when visible', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    try {
+      for (const state of ['hidden', 'visible'] as const) {
+        visibility.mockReturnValue(state);
+        await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+        expect(container.querySelector('.dictate-card')?.getAttribute('data-motion')).toBe(state === 'visible' ? 'running' : 'paused');
+      }
+      await act(async () => { (container.querySelector('button[aria-label="History"]') as HTMLButtonElement).click(); });
+      expect(container.querySelector('.dictate-card')).toBeNull();
+    } finally { visibility.mockRestore(); }
+  });
+
   it('uses the centered Syllorbit symbol in the Dictate control', async () => {
     const mark = container.querySelector('.recording-symbol img') as HTMLImageElement | null;
     expect(mark).not.toBeNull();
