@@ -13,6 +13,8 @@ Push-Location $root
 try {
   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts\generate-installer-art.ps1
   if ($LASTEXITCODE -ne 0) { throw "Installer artwork generation failed ($LASTEXITCODE)" }
+  node scripts/update-release.cjs check
+  if ($LASTEXITCODE -ne 0) { throw "Run node scripts/update-release.cjs init on the release machine first." }
   npm run verify:acceptance-build
   if ($LASTEXITCODE -ne 0) { throw "Acceptance build failed ($LASTEXITCODE)" }
   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts\build-python-worker.ps1

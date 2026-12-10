@@ -44,6 +44,7 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o build/icon.icns
 rm -rf "$ICONSET"
+test -s electron/update-public.pem || { echo "Missing Syllorbit public update key"; exit 1; }
 npm run build
 
 echo "== 5/5 App and DMG"

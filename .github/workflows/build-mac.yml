@@ -1,6 +1,7 @@
 name: Build macOS DMG
 
-# Builds the Mac app in the macos folder on GitHub's own Macs.
+# Builds the Mac app in the macos folder on GitHub's own Macs, once for Apple
+# Silicon and once for Intel. Both must pass.
 # Start it from the Actions tab ("Run workflow").
 on:
   workflow_dispatch:
@@ -16,7 +17,6 @@ jobs:
   dmg:
     name: DMG (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.optional }}
     defaults:
       run:
         working-directory: macos
@@ -25,11 +25,11 @@ jobs:
       matrix:
         include:
           - name: Apple Silicon
+            arch: arm64
             runner: ${{ inputs.arm_runner || 'macos-15' }}
-            optional: false
           - name: Intel
+            arch: x64
             runner: macos-15-intel
-            optional: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,9 +40,16 @@ jobs:
           python-version: '3.11'
       - name: Build the app and the DMG
         run: bash scripts/build-mac.sh
+      - name: Updater tests
+        run: |
+          node --test tests/updater.node.cjs
+          npx vitest run tests/software-update.test.tsx
+      - name: Check the packaged app
+        run: bash scripts/mac-verify-package.sh ${{ matrix.arch }}
       - name: Quick check on this Mac
-        continue-on-error: true
         run: bash scripts/mac-smoke-test.sh
+      - name: Update helper on the built DMG
+        run: bash scripts/mac-update-test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

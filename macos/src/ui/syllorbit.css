@@ -260,3 +260,22 @@ html[data-theme="light"] body { background: #f6f6fb; color: #15142b; }
 [data-theme="light"] .maker-logo .for-light { display: block; }
 [data-theme="light"] .maker-logo .for-dark { display: none; }
 .sw-maker { display: block; height: 44px; width: auto; margin: 10px auto 2px; opacity: .9; }
+
+/* Software updates */
+.software-update { display: grid; gap: 12px; min-width: 0; flex: 1; text-align: left; overflow-wrap: anywhere; }
+.software-update .panel-heading { margin: 0; }
+.software-update .update-status { margin: 0; color: var(--text); font-size: 13.5px; font-weight: 550; }
+.software-update .update-status:empty { display: none; }
+.software-update .update-error { margin: 0; color: var(--danger); font-size: 12.5px; }
+.software-update details { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 13px; }
+.software-update summary { padding: 9px 12px; color: var(--text); font-weight: 550; cursor: pointer; }
+.software-update summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.software-update details > :not(summary) { margin: 0 12px 10px; color: var(--muted); line-height: 1.55; }
+.software-update details ol, .software-update details ul { padding-left: 20px; }
+.software-update details li + li { margin-top: 4px; }
+.software-update details strong { color: var(--text); }
+.software-update .update-notes > div { max-height: 220px; overflow: auto; }
+.software-update .update-notes :is(h1, h2, h3, h4, h5) { margin: 10px 0 4px; color: var(--text); font-size: 13px; font-weight: 650; }
+.software-update .checkbox-setting small { color: var(--muted); font-size: 12px; padding-left: 24px; }
+.update-banner { align-items: flex-start; max-height: 45vh; overflow: auto; }
+.software-update.is-banner { gap: 8px; }

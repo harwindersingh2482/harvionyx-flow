@@ -1,6 +1,6 @@
 {
   "name": "harvionyx-flow",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "description": "Syllorbit by Harvionyx. Free, local-first voice dictation.",
   "productName": "Syllorbit",
@@ -14,7 +14,7 @@
     "verify:acceptance-build": "npm run build && powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/verify-acceptance-build.ps1",
     "build:python-worker": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/build-python-worker.ps1",
     "package:windows": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/package-windows.ps1",
-    "test": "vitest run",
+    "test": "node --test tests/updater.node.cjs && vitest run",
     "build:keyboard-hook": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/build-keyboard-hook.ps1",
     "desktop": "npm run build:keyboard-hook && electron .",
     "desktop:dev": "npm run build:keyboard-hook && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",

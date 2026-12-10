@@ -75,10 +75,7 @@ export function AboutPanel({ update, checkForUpdates, onSetting, onMessage, onRu
     <article className="panel settings-panel about-panel"><div className="about-head"><div><h2>Syllorbit</h2><p className="about-by">by Harvionyx</p></div><span className="about-version">Version {info?.version || '1.0.0'}</span></div>
       <p>Your voice, in motion. Free, private dictation that works in any application.</p>
       <div className="about-maker"><span className="maker-logo"><img className="for-dark" src={harvionyxWhite} alt="Harvionyx" /><img className="for-light" src={harvionyxInk} alt="Harvionyx" /></span><p>Syllorbit is made by Harvionyx.</p></div>
-      <p className="settings-note">{update?.available ? `Version ${update.latest} is available.` : checkForUpdates ? 'You are up to date as of the last check.' : 'Automatic update checks are off.'}</p>
-      <label className="control-label checkbox-setting"><span><input type="checkbox" aria-label="Check for updates automatically" checked={checkForUpdates} onChange={event => onSetting({ checkForUpdates: event.target.checked })} /> Check for updates automatically</span><small>Asks the release page for the newest version number. Nothing about you is sent.</small></label>
       <div className="button-row">
-        {update?.available && <button className="button button-secondary button-small" onClick={() => open(() => window.flow.openUpdatePage(), 'Could not open the download page')}>Get the update</button>}
         <button className="button button-quiet button-small" onClick={() => open(() => api.openLink!('website'), 'Could not open the website')}>harvionyx.com <Icon name="external" size={14} /></button>
         <button className="button button-quiet button-small" onClick={() => open(api.openThirdPartyNotices, 'The notices file could not be opened')}>Third-party licences</button>
       </div>

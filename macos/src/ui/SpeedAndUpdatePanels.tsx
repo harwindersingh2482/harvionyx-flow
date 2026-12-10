@@ -2,9 +2,6 @@ import {useEffect,useState} from 'react';
 
 type Props={
   gpuAcceleration:boolean;
-  checkForUpdates:boolean;
-  update:UpdateInfo|null;
-  onUpdate:(info:UpdateInfo|null)=>void;
   onSetting:(patch:{gpuAcceleration?:boolean;checkForUpdates?:boolean})=>void;
   onMessage:(message:string)=>void;
 };
@@ -12,8 +9,8 @@ type Props={
 const megabytes=(bytes?:number)=>typeof bytes==='number'?Math.round(bytes/1048576):0;
 
 /** Settings panels for the optional GPU pack and the update check. */
-export function SpeedAndUpdatePanels({gpuAcceleration,checkForUpdates,update,onUpdate,onSetting,onMessage}:Props){
-  const [gpu,setGpu]=useState<GpuPackStatus|null>(null),[working,setWorking]=useState(false),[progress,setProgress]=useState(''),[checking,setChecking]=useState(false),[checked,setChecked]=useState('');
+export function SpeedAndUpdatePanels({gpuAcceleration,onSetting,onMessage}:Props){
+  const [gpu,setGpu]=useState<GpuPackStatus|null>(null),[working,setWorking]=useState(false),[progress,setProgress]=useState('');
 
   useEffect(()=>{
     if(!window.flow.getGpuStatus)return;
@@ -40,13 +37,6 @@ export function SpeedAndUpdatePanels({gpuAcceleration,checkForUpdates,update,onU
     finally{setWorking(false)}
   }
 
-  async function check(){
-    setChecking(true);setChecked('');
-    try{const info=await window.flow.checkForUpdates();onUpdate(info);setChecked(info.available?`Version ${info.latest} is available.`:`You have the latest version (${info.current}).`)}
-    catch{setChecked('Could not check for updates. Check your internet connection.')}
-    finally{setChecking(false)}
-  }
-
   const device=gpu?.lastDevice==='cuda'?'Last transcription ran on the graphics card.':gpu?.lastDevice==='cpu'?'Last transcription ran on the processor.':'';
 
   return <>
@@ -59,14 +49,6 @@ export function SpeedAndUpdatePanels({gpuAcceleration,checkForUpdates,update,onU
           :<button className="button button-secondary button-small" disabled={working||!gpu} onClick={()=>void install()}>{working?'Downloading…':'Download GPU pack (about 1.2 GB)'}</button>}
       </div>
       <small className="settings-note" role="status">{progress||(gpu?.installed?`GPU pack installed. ${device}`:`GPU pack not installed. ${device}`)}</small>
-    </article>
-    <article className="panel settings-panel"><div className="panel-heading"><div><p className="eyebrow">UPDATES</p><h2>New versions</h2></div></div>
-      <label className="control-label checkbox-setting"><span><input type="checkbox" aria-label="Check for updates" checked={checkForUpdates} onChange={e=>onSetting({checkForUpdates:e.target.checked})}/> Check for updates when the app starts</span><small>Looks at the project's GitHub releases. Nothing about you is sent.</small></label>
-      <div className="model-actions">
-        <button className="button button-secondary button-small" disabled={checking} onClick={()=>void check()}>{checking?'Checking…':'Check now'}</button>
-        {update?.available&&<button className="button button-secondary button-small" onClick={()=>void window.flow.openUpdatePage().catch(()=>onMessage('Could not open the download page'))}>Download {update.latest}</button>}
-      </div>
-      {checked&&<small className="settings-note" role="status">{checked}</small>}
     </article>
   </>;
 }
