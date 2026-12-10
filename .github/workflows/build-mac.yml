@@ -4,6 +4,10 @@ name: Build macOS DMG
 # Start it from the Actions tab ("Run workflow").
 on:
   workflow_dispatch:
+    inputs:
+      arm_runner:
+        description: GitHub Mac to use for the Apple Silicon build
+        default: macos-15
 
 permissions:
   contents: read
@@ -21,7 +25,7 @@ jobs:
       matrix:
         include:
           - name: Apple Silicon
-            runner: macos-15
+            runner: ${{ inputs.arm_runner || 'macos-15' }}
             optional: false
           - name: Intel
             runner: macos-15-intel
