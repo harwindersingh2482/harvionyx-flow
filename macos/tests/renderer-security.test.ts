@@ -25,11 +25,11 @@ describe('Electron renderer content security policies', () => {
     expect(html).not.toMatch(/<img\b/i);
     expect(html).not.toContain('id="elapsed"');
     expect(html).not.toContain('Listening');
-    expect(html).toMatch(/\.bar\s*\{[^}]*display:\s*grid/);
+    expect(html).toMatch(/\.bar\s*\{[^}]*display:\s*flex/);
     expect(html).not.toMatch(/data-hovered="true"\]\s*\{\s*width:\s*112px/);
-    expect(html).toMatch(/data-mode="resting"\]\[data-hovered="false"\]\s*\{[^}]*width:\s*38px[^}]*height:\s*12px[^}]*linear-gradient/);
-    expect(html).toMatch(/\.bar\[data-mode="processing"\]\s*\{[^}]*width:\s*40px[^}]*height:\s*8px/);
-    expect(html).toMatch(/data-mode="resting"\]\[data-hovered="true"\]\s*\{[^}]*grid-template-columns:\s*24px 24px/);
+    expect(html).toMatch(/data-mode="resting"\]\[data-hovered="false"\]\s*\{[^}]*width:\s*46px[^}]*height:\s*14px/);
+    expect(html).toMatch(/\.bar\[data-mode="processing"\]\s*\{[^}]*width:\s*46px[^}]*height:\s*14px/);
+    expect(html).toMatch(/data-mode="resting"\]\[data-hovered="true"\]\s*\{[^}]*width:\s*176px/);
     expect(html).toMatch(/data-mode="recording"\]\[data-speaking="true"\] \.wave i\s*\{[^}]*animation:\s*voice-wave/);
     expect(html).not.toMatch(/idle-wave|process-wave/);
     expect(html).toContain("img-src 'self'");

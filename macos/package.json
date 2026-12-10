@@ -1,8 +1,11 @@
 {
   "name": "harvionyx-flow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Local-first voice dictation for macOS",
+  "description": "Syllorbit by Harvionyx. Free, local-first voice dictation for macOS.",
+  "productName": "Syllorbit",
+  "author": "Harvionyx",
+  "homepage": "https://harvionyx.com",
   "license": "MIT",
   "type": "module",
   "scripts": {

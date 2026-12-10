@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 
 const MAX_TEXT = 20000;
 const MAX_CUSTOM = 12;
-const SPEAK_KINDS = Object.freeze(['read', 'podcast-short', 'podcast-full']);
+const SPEAK_KINDS = Object.freeze(['read', 'explain', 'podcast-short', 'podcast-full']);
 
 const replyRules = language => `Write it as me, ${language === 'english' ? 'in English' : 'in the same language and script as the message (for example, a message in Hindi, Punjabi or Hindi typed in English letters gets a reply written the same way)'}, with the same level of formality as the message. Keep it short and natural, like something a person would actually send. Do not invent facts, dates, prices, names or commitments; where a detail only I can supply is needed, put a short placeholder in square brackets. Return only the reply text, with no quotes and no commentary.`;
 

@@ -9,7 +9,7 @@ def main():
     p.add_argument('--audio', type=Path, required=True)
     p.add_argument('--models', nargs='+', default=['base','small'])
     p.add_argument('--language', default='en')
-    p.add_argument('--worker', type=Path, default=Path(os.environ.get('ProgramFiles','C:/Program Files'))/'Harvionyx Flow/resources/whisper/HarvionyxWhisperWorker.exe')
+    p.add_argument('--worker', type=Path, default=Path(os.environ.get('ProgramFiles','C:/Program Files'))/'Syllorbit/resources/whisper/HarvionyxWhisperWorker.exe')
     args = p.parse_args()
     env = dict(os.environ, HF_HUB_OFFLINE='1')
     env.setdefault('HARVIONYX_MODEL_DIR', str(Path(env['APPDATA'])/'harvionyx-flow/models'))

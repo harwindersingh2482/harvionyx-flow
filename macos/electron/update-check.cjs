@@ -19,7 +19,7 @@ function compareVersions(a, b) {
 function createUpdateChecker({ currentVersion, fetcher = fetch, repo = REPO }) {
   return Object.freeze({
     async check() {
-      const response = await fetcher(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'HarvionyxFlow' }, signal: AbortSignal.timeout(10000) });
+      const response = await fetcher(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Syllorbit' }, signal: AbortSignal.timeout(10000) });
       if (response.status === 404) return { current: currentVersion, latest: currentVersion, available: false, url: RELEASES_PAGE, notes: '' };
       if (!response.ok) throw new Error(`Could not check for updates (HTTP ${response.status})`);
       const body = await response.json();
@@ -28,7 +28,8 @@ function createUpdateChecker({ currentVersion, fetcher = fetch, repo = REPO }) {
       // Only ever link to this project's own release pages.
       const prefix = `https://github.com/${repo}/releases/`;
       const url = typeof body.html_url === 'string' && body.html_url.startsWith(prefix) ? body.html_url : RELEASES_PAGE;
-      return { current: currentVersion, latest, available: compareVersions(latest, currentVersion) > 0, url, notes: typeof body.body === 'string' ? body.body.slice(0, 600) : '' };
+      const available = compareVersions(latest, currentVersion) > 0;
+      return { current: currentVersion, latest, available, url, notes: typeof body.body === 'string' ? body.body.slice(0, 600) : '', installer: available ? require('./update-install.cjs').pickInstaller(body, repo) : null };
     },
   });
 }

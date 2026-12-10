@@ -24,6 +24,7 @@ grep -q '"down"' "$OUT/helper.log"; check "Right Option press seen" $?
 grep -q '"held"' "$OUT/helper.log"; check "hold heartbeat seen" $?
 grep -q '"up"' "$OUT/helper.log"; check "Right Option release seen" $?
 "$HELPER" --foreground; check "app in front readable" $?
+"$HELPER" --field; check "focused field readable" $?
 "$HELPER" --audio-check; check "system sound readable" $?
 
 echo "== Packaged app"

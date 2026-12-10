@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { createTextInserter } = require('../electron/text-inserter.cjs') as {
-  createTextInserter: (options: Record<string, unknown>) => { insert: (text: string) => Promise<unknown>; captureSelection: () => Promise<string> };
+  createTextInserter: (options: Record<string, unknown>) => { insert: (text: string) => Promise<unknown>; captureSelection: (options?: { lineCopyEditor?: boolean }) => Promise<string> };
 };
 
 function fakeClipboard(initial: Record<string, string>) {
@@ -37,9 +37,17 @@ describe('selection capture for AI commands', () => {
     const nothing = createTextInserter({ clipboard, sendPaste: vi.fn(), sendCopy: async () => {}, wait: immediate });
     await expect(nothing.captureSelection()).resolves.toBe('');
     const line = createTextInserter({ clipboard, sendPaste: vi.fn(), sendCopy: async () => { clipboard.writeText('const x = 1;\r\n'); }, wait: immediate });
-    await expect(line.captureSelection()).resolves.toBe('');
+    await expect(line.captureSelection({ lineCopyEditor: true })).resolves.toBe('');
     const failing = createTextInserter({ clipboard, sendPaste: vi.fn(), sendCopy: async () => { throw new Error('blocked'); }, wait: immediate });
     await expect(failing.captureSelection()).resolves.toBe('');
+    expect(clipboard.readText()).toBe('keep me');
+  });
+
+  it('keeps a single triple-clicked line outside code editors', async () => {
+    const clipboard = fakeClipboard({ 'text/plain': 'keep me' });
+    const paragraph = createTextInserter({ clipboard, sendPaste: vi.fn(), sendCopy: async () => { clipboard.writeText('Hello! Here are the most recent jobs:\r\n'); }, wait: immediate });
+    await expect(paragraph.captureSelection()).resolves.toBe('Hello! Here are the most recent jobs:\r\n');
+    await expect(paragraph.captureSelection({ lineCopyEditor: false })).resolves.toBe('Hello! Here are the most recent jobs:\r\n');
     expect(clipboard.readText()).toBe('keep me');
   });
 

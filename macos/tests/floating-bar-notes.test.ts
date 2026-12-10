@@ -40,7 +40,7 @@ describe('floating bar Notes action', () => {
   it('has an accessible Notes button in the overlay markup', () => {
     const html = readFileSync(resolve(__dirname, '../overlay.html'), 'utf8');
     expect(html).toMatch(/<button id="note" type="button" aria-label="Start a meeting note"/);
-    expect(html).toContain('grid-template-columns: 24px 24px 24px');
+    expect(html).toMatch(/<button id="note"[^>]*hidden>/);
   });
 
   it('shows the Notes button with the other hover actions and sends the action on click', () => {

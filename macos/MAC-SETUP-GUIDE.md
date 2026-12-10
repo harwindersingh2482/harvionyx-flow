@@ -5,7 +5,7 @@ This folder is the macOS version of Syllorbit. This guide has two parts:
 1. **For your friends:** how to install the DMG and start dictating.
 2. **For you:** how to make the DMG (it has to be made on a Mac, or on GitHub's Macs).
 
-> **Status:** the Mac version was written on a Windows PC. Its code passes the same automated tests as the Windows app, but it has **not yet been built or run on a real Mac**. Expect the first build to need a fix or two. Please try it on one Mac before sending it to everyone.
+> **Status:** version 1.0.1 for the Mac has the same features and interface as the Windows app: the guided setup, the new pages, backup and restore, and the privacy controls. It is built and smoke-tested on GitHub's Macs. It is not signed by Apple, so the first launch needs the extra step in section 2 below.
 
 ---
 
@@ -94,6 +94,7 @@ AI features (rewrite, reply, summarise) need either [Ollama](https://ollama.com)
 
 - The hold key is **Right Option** instead of Caps Lock.
 - Speech-to-text runs on the processor. The NVIDIA speed-up pack is Windows only.
+- A new version is installed by downloading the new DMG. The one-click "Restart and update" button is Windows only.
 - "Play/pause", "next song" and "previous song" voice commands are not available yet.
 - "Lock my PC" turns the screen off (it locks if your Mac asks for a password after sleep).
 - Meeting notes with the other side's sound, and the browser extension, are untested on Mac.
@@ -129,7 +130,7 @@ Then copy this whole folder to the Mac, open **Terminal** in it and run:
 bash scripts/build-mac.sh
 ```
 
-It takes 10 to 20 minutes the first time. The DMG appears in the `release` folder, named like `Syllorbit-1.0.0-mac-arm64.dmg`. A Mac builds the DMG for its own kind of chip.
+It takes 10 to 20 minutes the first time. The DMG appears in the `release` folder, named like `Syllorbit-1.0.1-mac-arm64.dmg`. A Mac builds the DMG for its own kind of chip.
 
 To try the app without making a DMG:
 

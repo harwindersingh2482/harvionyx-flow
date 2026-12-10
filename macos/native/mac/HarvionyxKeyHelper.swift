@@ -9,7 +9,9 @@
 //   --paste          press Command+V in the app in front
 //   --copy           press Command+C in the app in front
 //   --undo           press Command+Z in the app in front
-//   --foreground     print {"process":"…","title":"…"} for the app in front
+//   --foreground     print {"process":"…","title":"…","windowId":"…"} for the app in front
+//   --field          what the focused field allows, without reading its contents:
+//                    {"windowId","inspected","field","control","fieldId","selection"}
 //   --context        the same plus the focused text field: control, password, text
 //   --audio-only     only the stdin audio commands
 //   --audio-check    print whether system audio can be muted
@@ -82,20 +84,63 @@ func elementAttribute(_ element: AXUIElement, _ name: String) -> AXUIElement? {
     return (found as! AXUIElement)
 }
 
-func frontApp() -> (name: String, title: String, element: AXUIElement?) {
-    guard let app = NSWorkspace.shared.frontmostApplication else { return ("", "", nil) }
+func frontApp() -> (name: String, title: String, element: AXUIElement?, windowId: String) {
+    guard let app = NSWorkspace.shared.frontmostApplication else { return ("", "", nil, "") }
     let name = app.localizedName ?? app.bundleURL?.deletingPathExtension().lastPathComponent ?? ""
-    if !AXIsProcessTrusted() { return (name, "", nil) }
+    // macOS has no public window handle, so the app's process id stands in for it.
+    let windowId = String(app.processIdentifier)
+    if !AXIsProcessTrusted() { return (name, "", nil, windowId) }
     let element = AXUIElementCreateApplication(app.processIdentifier)
     AXUIElementSetMessagingTimeout(element, 1.0)
     var title = ""
     if let window = elementAttribute(element, kAXFocusedWindowAttribute as String) { title = stringAttribute(window, kAXTitleAttribute as String) }
-    return (name, title, element)
+    return (name, title, element, windowId)
 }
 
 func writeForeground() -> Int32 {
     let front = frontApp()
-    emitJSON(["process": front.name, "title": front.title])
+    emitJSON(["process": front.name, "title": front.title, "windowId": front.windowId])
+    return 0
+}
+
+// Reports whether the focused field can take typed text and whether anything is
+// selected. It never reads the field's contents, label or value.
+func writeField() -> Int32 {
+    let front = frontApp()
+    var field = "unknown"
+    var control = ""
+    var fieldId = ""
+    var selection = "unknown"
+    var inspected = false
+    if let app = front.element, let focused = elementAttribute(app, kAXFocusedUIElementAttribute as String) {
+        AXUIElementSetMessagingTimeout(focused, 1.0)
+        inspected = true
+        let role = stringAttribute(focused, kAXRoleAttribute as String)
+        let subrole = stringAttribute(focused, kAXSubroleAttribute as String)
+        if subrole == (kAXSecureTextFieldSubrole as String) {
+            field = "sensitive"
+        } else {
+            control = role.hasPrefix("AX") ? String(role.dropFirst(2)) : role
+            fieldId = front.windowId + "." + control + "." + String(CFHash(focused))
+            let textRoles: [String] = [kAXTextFieldRole as String, kAXTextAreaRole as String, kAXComboBoxRole as String]
+            let isTextRole = textRoles.contains(role)
+            var settable: DarwinBoolean = false
+            let canSet = AXUIElementIsAttributeSettable(focused, kAXValueAttribute as CFString, &settable) == .success && settable.boolValue
+            var hasRange = false
+            var rangeValue: CFTypeRef?
+            if AXUIElementCopyAttributeValue(focused, kAXSelectedTextRangeAttribute as CFString, &rangeValue) == .success,
+               let value = rangeValue, CFGetTypeID(value) == AXValueGetTypeID() {
+                var range = CFRange(location: 0, length: 0)
+                if AXValueGetValue(value as! AXValue, .cfRange, &range) {
+                    hasRange = true
+                    selection = range.length == 0 ? "empty" : "selected"
+                }
+            }
+            if (isTextRole || hasRange) && (canSet || (isTextRole && hasRange)) { field = "editable" }
+            else if isTextRole { field = "readonly" }
+        }
+    }
+    emitJSON(["windowId": front.windowId, "inspected": inspected, "field": field, "control": control, "fieldId": fieldId, "selection": selection])
     return 0
 }
 
@@ -301,6 +346,7 @@ if arguments.count == 1 {
     case "--undo": status = pressWithCommand(keyZ)
     case "--foreground": status = writeForeground()
     case "--context": status = writeContext()
+    case "--field": status = writeField()
     case "--audio-only": status = runAudioOnly()
     case "--audio-check": status = audioCheck()
     case "--simulate-hold": status = simulateHold()

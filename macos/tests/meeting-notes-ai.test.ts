@@ -13,7 +13,7 @@ describe('meeting notes AI', () => {
     const fetcher = vi.fn(async (_url: string, init: RequestInit) => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'Maya will send a draft Friday.' } }] }) }));
     const ai = createMeetingNotesAI({ providers, fetcher });
     expect(await ai.summarize('p1', note, 'action-items')).toEqual({ text: 'Maya will send a draft Friday.' });
-    expect((fetcher.mock.calls[0][1] as RequestInit).redirect).toBe('error');
+    expect(fetcher.mock.calls[0][1].redirect).toBe('error');
     const body = JSON.parse((fetcher.mock.calls[0][1] as RequestInit).body as string);
     expect(body.messages[0].content).toMatch(/Do not invent|do not invent/i);
     expect(body.messages[1].content).toContain('action-items');

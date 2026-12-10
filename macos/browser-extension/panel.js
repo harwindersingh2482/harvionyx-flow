@@ -142,13 +142,13 @@
       toggle.textContent = paused ? 'Resume' : 'Pause';
       status.textContent = paused ? 'Paused.' : message.kind === 'read' ? 'Reading aloud…' : 'Playing the conversation…';
     }
-    // Keep it: the app writes an MP3 into Music > Syllorbit.
+    // Keep it: the app writes an MP3 into the Music folder.
     const kept = make('p', 'note', ''); kept.setAttribute('role', 'status');
     const save = button('Save audio', async () => {
       save.disabled = true; kept.textContent = 'Saving… the rest of the audio is being made first.';
       const answer = await speech('save');
       save.disabled = false;
-      kept.textContent = answer && answer.ok && answer.saved ? `Saved as "${answer.saved}" in Music › Syllorbit.` : (answer && answer.error) || 'The audio could not be saved.';
+      kept.textContent = answer && answer.ok && answer.saved ? `Saved as "${answer.saved}" in your Music folder.` : (answer && answer.error) || 'The audio could not be saved.';
     });
     row.append(save, toggle, stop);
     card.append(row, kept);

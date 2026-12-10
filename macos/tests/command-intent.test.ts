@@ -49,19 +49,19 @@ describe('AI command mode: the AI reads the request first', () => {
   it('sends the spoken words and a short selection to the AI as data', () => {
     const [system, user] = buildIntentMessages('Play this over YouTube', 'Tum Hi Ho');
     expect(system.role).toBe('system');
-    expect(system.content).toContain('"action":"none"');
+    expect(system.content).toContain('"action":"write"');
     expect(user.content).toContain('"Play this over YouTube"');
     expect(user.content).toContain('"Tum Hi Ho"');
     expect(buildIntentMessages('Open Notepad')[1].content).toContain('No text is selected.');
     expect(buildIntentMessages('Shorten this', 'word '.repeat(200))[1].content).toContain('A long passage of text is selected.');
   });
 
-  it('offers the text actions only when text is selected, and spoken answers only when the voice is on', () => {
+  it('offers the text actions only when text is selected, and answers regardless of voice availability', () => {
     const menu = [...MENU, ...SPEAK_ITEMS];
     expect(buildIntentMessages('reply interested', 'Are you free on Friday?', { menu })[0].content).toContain('"reply-yes"');
     expect(buildIntentMessages('reply interested', '', { menu })[0].content).not.toContain('"reply-yes"');
     expect(buildIntentMessages('what is the capital of France', '', { voice: true })[0].content).toContain('"action":"answer"');
-    expect(buildIntentMessages('what is the capital of France')[0].content).not.toContain('"action":"answer"');
+    expect(buildIntentMessages('what is the capital of France')[0].content).toContain('"action":"answer"');
     const followUp = buildIntentMessages('the live version', '', { history: [{ user: 'play Kesariya on YouTube', result: 'Playing Kesariya on YouTube' }] });
     expect(followUp[1].content).toContain('play Kesariya on YouTube');
   });
@@ -75,13 +75,13 @@ describe('AI command mode: the AI reads the request first', () => {
     for (const bad of ['{"action":"system","name":"format"}', '{"action":"run","command":"del /s"}', '{"action":"play","query":""}', '{"action":"open","kind":"settings","target":"registry"}', '{"action":"open","kind":"folder","target":"C:\\\\Windows"}', '[1]', 'no json', 42]) expect(readIntentReply(bad), String(bad)).toBeNull();
   });
 
-  it('only accepts text actions that were offered, and conversation replies only with the voice', () => {
+  it('only accepts text actions that were offered, and accepts answers with or without speech', () => {
     expect(readIntentReply('{"action":"text","id":"reply-no"}', { menuIds: ['reply-no'] })).toEqual({ type: 'menu', id: 'reply-no', gist: '' });
     expect(readIntentReply('{"action":"text","id":"reply-no"}')).toBeNull();
     expect(readIntentReply('{"action":"text","id":"reply-custom"}', { menuIds: ['reply-custom'] })).toBeNull();
     expect(readIntentReply('{"action":"text","id":"reply-custom","gist":"call me Monday"}', { menuIds: ['reply-custom'] })).toEqual({ type: 'menu', id: 'reply-custom', gist: 'call me Monday' });
     expect(readIntentReply('{"action":"answer"}', { voice: true })).toEqual({ type: 'answer' });
-    expect(readIntentReply('{"action":"answer"}')).toEqual({ type: 'none' });
+    expect(readIntentReply('{"action":"answer"}')).toEqual({ type: 'answer' });
     expect(readIntentReply('{"action":"ask","question":"Which song?"}', { voice: true })).toEqual({ type: 'ask', question: 'Which song?' });
     expect(readIntentReply('{"action":"ask","question":"Which song?"}')).toEqual({ type: 'ask', question: 'Which song?' });
     expect(readIntentReply('{"action":"forget"}')).toEqual({ type: 'forget' });
@@ -204,10 +204,10 @@ describe('AI command mode: a spoken conversation', () => {
     expect(stopSpeaking).toHaveBeenCalled();
   });
 
-  it('leaves questions to the writer when the voice is off', async () => {
+  it('shows answers without inserting or speaking when the voice is off', async () => {
     const { talk, answer, say } = harness({ reply: { action: 'answer' } });
-    expect(await ask(talk, 'what is the capital of France')).toEqual({ handled: false, understoodBy: 'ai' });
-    expect(answer).not.toHaveBeenCalled();
+    expect(await ask(talk, 'what is the capital of France')).toMatchObject({ handled: true, type:'answer', understoodBy: 'ai' });
+    expect(answer).toHaveBeenCalled();
     expect(say).not.toHaveBeenCalled();
   });
 
@@ -300,6 +300,46 @@ describe('AI command mode: accurate like a search engine', () => {
   });
 });
 
+describe('AI command mode: reads a reply the model nested', () => {
+  it('accepts the chosen reply inside "action" or "reply"', () => {
+    const play = { type: 'play', engine: 'youtube', query: 'Despacito', browser: null, label: 'Despacito' };
+    expect(readIntentReply('{"heard":"play Despacito","wants":"Play the song Despacito.","action":{"action":"play","service":"youtube","query":"Despacito","label":"Despacito","browser":null}}')).toEqual(play);
+    expect(readIntentReply('{"heard":"play Despacito","wants":"Play it.","reply":{"action":"play","service":"youtube","query":"Despacito","label":"Despacito"}}')).toEqual(play);
+    expect(readIntentReply('{"heard":"x","wants":"y","action":{"type":"system","name":"mute"}}')).toEqual({ type: 'system', action: 'mute' });
+    // Nesting never widens what is allowed.
+    expect(readIntentReply('{"action":{"action":"run","command":"del /s"}}')).toBeNull();
+    expect(readIntentReply('{"action":{"action":"system","name":"format"}}')).toBeNull();
+  });
+});
+
+describe('AI command mode: fast and never just declines', () => {
+  it('runs exact volume, mute, screenshot and lock phrases at once, without the AI', async () => {
+    const h = harness({ reply: { action: 'ask', question: 'What?' } });
+    expect(await ask(h.talk, 'Volume up.')).toMatchObject({ handled: true, ok: true, type: 'system' });
+    expect(await ask(h.talk, 'mute')).toMatchObject({ handled: true, ok: true, type: 'system' });
+    expect(h.understand).not.toHaveBeenCalled();
+    // Anything else is still read by the AI.
+    await ask(h.talk, 'turn it up a bit, it is too quiet');
+    expect(h.understand).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the fixed phrases when the reply cannot be used, and says what was wrong when asking again', async () => {
+    const h = harness({ reply: 'sorry, no json here' });
+    expect(await ask(h.talk, 'play Despacito')).toMatchObject({ handled: true, ok: true, type: 'play' });
+    expect(h.understand).toHaveBeenCalledTimes(2);
+    expect(h.understand.mock.calls[1][1].at(-1)?.content).toContain('could not be read');
+  });
+
+  it('does not ask again at once when the usage limit is reached', async () => {
+    const limit = Object.assign(new Error('the AI provider’s usage limit is used up; it should work again in about a minute'), { code: 'rate-limit' });
+    const h = harness({ reply: limit });
+    const result = await ask(h.talk, 'tell me something interesting about owls');
+    expect(h.understand).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ handled: true, ok: false });
+    expect(result.message).toContain('usage limit');
+  });
+});
+
 describe('AI command mode: works out web tasks by itself', () => {
   const linkedIn = 'https://www.linkedin.com/search/results/people/?keywords=Harvionyx%20founder';
 
@@ -343,7 +383,8 @@ describe('AI command mode: closes things, and asks instead of guessing', () => {
       expect(system).toContain('"action":"close"');
       expect(system).toContain('"action":"ask"');
       expect(system).toContain('"action":"cannot"');
-      expect(system).toContain('Never guess and never pretend');
+      expect(system).toContain('Never pretend');
+      expect(system).toContain('Be helpful first');
     }
   });
 

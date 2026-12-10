@@ -29,6 +29,16 @@ describe('separate application pages', () => {
     await act(async () => { root.render(<App />); await Promise.resolve(); });
   });
 
+  // Secondary pages live under "More"; open it when the page is not in the primary navigation.
+  const openPage = async (label: string) => {
+    if (!container.querySelector(`nav button[aria-label="${label}"]`)) await act(async () => { (container.querySelector('nav button[aria-label="More"]') as HTMLButtonElement).click(); });
+    await act(async () => { (container.querySelector(`nav button[aria-label="${label}"]`) as HTMLButtonElement).click(); });
+  };
+  const openSettings = async (tab: string) => {
+    await openPage('Settings');
+    await act(async () => { (container.querySelector(`.settings-tabs button[aria-label="${tab}"]`) as HTMLButtonElement).click(); });
+  };
+
   afterEach(async () => {
     await act(async () => { root.unmount(); });
     container.remove();
@@ -39,22 +49,22 @@ describe('separate application pages', () => {
     expect(container.textContent).toContain('recording starts immediately');
     expect(container.textContent).not.toContain('Hold Caps Lock for 2 seconds');
     expect(container.textContent).not.toContain('Transcription history');
-    await act(async () => { (container.querySelector('button[aria-label="Recordings"]') as HTMLButtonElement).click(); });
+    await openPage('Recordings');
     expect(container.textContent).toContain('Your recordings');
     expect(container.textContent).not.toContain('Dictate anywhere');
     expect(container.querySelector('[aria-current="page"]')?.textContent).toContain('Recordings');
   });
 
   it('adds a separate Meeting notes page without moving settings into another page', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Meeting notes"]') as HTMLButtonElement).click(); });
+    await openPage('Meetings');
     expect(container.querySelector('[aria-label="Meeting notes"]')?.hasAttribute('hidden')).toBe(false);
     expect(container.textContent).toContain('Capture a conversation. Keep the details.');
-    expect(container.querySelector('[aria-current="page"]')?.textContent).toContain('Meeting notes');
+    expect(container.querySelector('[aria-current="page"]')?.textContent).toContain('Meetings');
     expect(container.querySelector('[aria-label="AI providers"]')).toBeNull();
   });
 
   it('lets the speaker choose bullet points and adjust the pause threshold', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
+    await openSettings('Dictation');
     const select = (prefix:string) => Array.from(container.querySelectorAll('label'))
       .find(label=>label.textContent?.startsWith(prefix))!.querySelector('select')!;
     expect(select('When I pause').value).toBe('natural');
@@ -70,26 +80,30 @@ describe('separate application pages', () => {
     expect(update).toHaveBeenCalledWith({pauseSeconds:1.5});
   });
 
-  it('keeps provider and appearance controls on the Settings page', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
+  it('keeps provider, appearance and dictation controls in their Settings categories', async () => {
+    await openSettings('AI Providers');
     expect(container.textContent).toContain('AI providers');
+    await openSettings('General');
     expect(container.querySelector('[aria-label="Appearance"]')).not.toBeNull();
     expect(container.textContent).not.toContain('Your recordings');
+    await openSettings('Dictation');
     expect(container.querySelector('[aria-label="AI command auto-stop silence"]')).not.toBeNull();
     expect(container.querySelector('[aria-label="Convert spoken emoji phrases"]')).not.toBeNull();
   });
 
   it('keeps microphone, shortcut capture and background startup controls in Settings', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
+    await openSettings('Audio');
     expect(container.querySelector('[aria-label="Microphone"]')).not.toBeNull();
+    await openSettings('Shortcuts');
     expect(container.querySelector('[aria-label="Recording mode"]')).not.toBeNull();
+    await openSettings('General');
     expect(container.querySelector('[aria-label="Start Syllorbit when I sign in"]')).not.toBeNull();
-    expect(container.querySelector('[aria-label="Close to notification area"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="Close to menu bar"]')).not.toBeNull();
     expect(container.textContent).toContain('stays compact and expands while your pointer is over it');
   });
 
   it('exposes the reversible system playback mute preference in Settings', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
+    await openSettings('Audio');
     const control = container.querySelector('[aria-label="Mute other audio while recording"]') as HTMLInputElement;
     expect(control).not.toBeNull();
     expect(control.checked).toBe(true);
@@ -99,16 +113,29 @@ describe('separate application pages', () => {
   });
 
   it('switches from Caps Lock hold to a registered default toggle shortcut', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Settings"]') as HTMLButtonElement).click(); });
+    await openSettings('Shortcuts');
     const mode = container.querySelector('[aria-label="Recording mode"]') as HTMLSelectElement;
     await act(async () => { mode.value = 'toggle'; mode.dispatchEvent(new Event('change', { bubbles: true })); await Promise.resolve(); });
     expect((window as typeof window & { flow: { updateSettings: ReturnType<typeof vi.fn> } }).flow.updateSettings).toHaveBeenCalledWith({ shortcutMode: 'toggle', shortcut: 'Control+Shift+Space' });
   });
 
-  it('uses the centered Syllorbit app mark in the Dictate control', async () => {
+  it('pauses Home motion when hidden and resumes when visible', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    try {
+      for (const state of ['hidden', 'visible'] as const) {
+        visibility.mockReturnValue(state);
+        await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+        expect(container.querySelector('.dictate-card')?.getAttribute('data-motion')).toBe(state === 'visible' ? 'running' : 'paused');
+      }
+      await act(async () => { (container.querySelector('button[aria-label="History"]') as HTMLButtonElement).click(); });
+      expect(container.querySelector('.dictate-card')).toBeNull();
+    } finally { visibility.mockRestore(); }
+  });
+
+  it('uses the centered Syllorbit symbol in the Dictate control', async () => {
     const mark = container.querySelector('.recording-symbol img') as HTMLImageElement | null;
     expect(mark).not.toBeNull();
-    expect(mark?.getAttribute('src')).toContain('syllorbit-mark-');
+    expect(mark?.getAttribute('src')).toContain('syllorbit-symbol-');
   });
 
   it('asks before clearing transcript history only and explains what stays', async () => {
@@ -133,7 +160,7 @@ describe('separate application pages', () => {
 
   it('clears only audio from Recordings after confirmation', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    await act(async () => { (container.querySelector('button[aria-label="Recordings"]') as HTMLButtonElement).click(); });
+    await openPage('Recordings');
     const clearButton = Array.from(container.querySelectorAll('button')).find(button => button.textContent?.includes('Clear recordings'));
     expect(clearButton).toBeDefined();
     await act(async () => { clearButton?.click(); await Promise.resolve(); });
@@ -144,7 +171,7 @@ describe('separate application pages', () => {
   });
 
   it('provides an in-app getting started guide', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Help"]') as HTMLButtonElement).click(); });
+    await openPage('Help');
     expect(container.textContent).toContain('Getting started');
     expect(container.textContent).toContain('Hold Right Option (⌥) while speaking');
     expect(container.textContent).toContain('optional AI writing');
@@ -152,7 +179,7 @@ describe('separate application pages', () => {
   });
 
   it('imports a selected external audio file through the preload API', async () => {
-    await act(async () => { (container.querySelector('button[aria-label="Recordings"]') as HTMLButtonElement).click(); });
+    await openPage('Recordings');
     const input = container.querySelector('input[aria-label="Import audio file"]') as HTMLInputElement;
     const file = { name: 'speech.wav', arrayBuffer: vi.fn(async () => new ArrayBuffer(16)) };
     Object.defineProperty(input, 'files', { configurable: true, value: [file] });

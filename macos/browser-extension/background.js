@@ -16,10 +16,11 @@ const MENU = [
   { id: 'rewrite', title: 'Rewrite clearly' },
   { id: 'sep-voice', type: 'separator' },
   { id: 'read', title: 'Read aloud' },
+  { id: 'explain', title: 'Explain aloud with AI' },
   { id: 'podcast-short', title: 'Podcast: quick explanation' },
   { id: 'podcast-full', title: 'Podcast: full explanation' },
 ];
-const SPEAK = new Set(['read', 'podcast-short', 'podcast-full']);
+const SPEAK = new Set(['read', 'explain', 'podcast-short', 'podcast-full']);
 const LABELS = Object.fromEntries(MENU.filter(item => item.title).map(item => [item.id, item.title.replace(/…$/, '')]));
 
 // Your own menu items (made in Syllorbit → Settings) are remembered here so the menu is right even when the app is closed.
@@ -118,12 +119,17 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const kind = String(info.menuItemId);
   const label = await labelFor(kind);
   if (!label) return;
-  const text = (await selectedText(tab.id, info.frameId, info.selectionText)).slice(0, 20000);
+  const text = await selectedText(tab.id, info.frameId, info.selectionText);
   if (!text) return;
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, files: ['panel.js'] });
   } catch {
     return; // Browser pages (settings, web store) do not allow extensions to show anything.
+  }
+  if(text.length>20000){
+    await tell(tab.id,{type:'working',kind,label});
+    await tell(tab.id,{type:'result',kind,label,ok:false,error:'Select up to 20,000 characters at a time.'});
+    return;
   }
   const reply = kind.startsWith('reply');
   const replace = kind === 'rewrite' || isCustom(kind);
@@ -142,8 +148,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.type === 'flow-options') { chrome.runtime.openOptionsPage(); return false; }
   if (message.type === 'flow-speech' && ['stop', 'pause', 'resume', 'status', 'save'].includes(message.action)) { void askFlow({ action: message.action }, '/v1/speech', message.action === 'save' ? 900000 : 10000).then(respond); return true; }
   if (message.type !== 'flow-run' || (!Object.hasOwn(LABELS, message.kind) && !isCustom(message.kind)) || typeof message.text !== 'string') return false;
-  if (SPEAK.has(message.kind)) { void askFlow({ kind: message.kind, text: message.text.slice(0, 20000) }, '/v1/speak', 900000).then(answer => respond(answer.ok ? { ok: true, script: answer.text } : answer)); return true; }
-  void askFlow({ kind: message.kind, text: message.text.slice(0, 20000), gist: typeof message.gist === 'string' ? message.gist.slice(0, 2000) : undefined, language: message.language === 'english' ? 'english' : 'same' }).then(respond);
+  if(message.text.length>20000){respond({ok:false,error:"Select up to 20,000 characters at a time."});return false;}
+  if (SPEAK.has(message.kind)) { void askFlow({ kind: message.kind, text: message.text }, '/v1/speak', 900000).then(answer => respond(answer.ok ? { ok: true, script: answer.text } : answer)); return true; }
+  void askFlow({ kind: message.kind, text: message.text, gist: typeof message.gist === 'string' ? message.gist.slice(0, 2000) : undefined, language: message.language === 'english' ? 'english' : 'same' }).then(respond);
   return true; // answer comes later
 });
 

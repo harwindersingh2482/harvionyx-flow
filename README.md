@@ -10,10 +10,10 @@ by Harvionyx · *Your voice, in motion.* · pronounced “Sil-or-bit”
 
 Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whisper), so your voice never has to leave it.
 
-[**⬇ Download for Windows**](https://github.com/harwindersingh2482/syllorbit/releases/latest) · [**⬇ Download for macOS (preview)**](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v0.7.0) · [Features](#features) · [Build from source](#build-from-source)
+[**⬇ Download for Windows**](https://github.com/harwindersingh2482/syllorbit/releases/latest) · [**⬇ Download for macOS**](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v1.0.1) · [Features](#features) · [Build from source](#build-from-source)
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
-![macOS preview](https://img.shields.io/badge/macOS-preview-555555?logo=apple)
+![macOS](https://img.shields.io/badge/macOS-12%2B-555555?logo=apple)
 ![Local Whisper](https://img.shields.io/badge/speech--to--text-local%20Whisper-1F55E0)
 [![Source licence: MIT](https://img.shields.io/badge/source%20licence-MIT-blue)](LICENSE)
 
@@ -23,7 +23,7 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 
 ---
 
-> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v0.7.0) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version is a preview and lives in the [`macos`](macos) folder.
+> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v1.0.1) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version lives in the [`macos`](macos) folder.
 
 ## Why Syllorbit
 
@@ -139,7 +139,7 @@ tests/      Vitest tests
 ## Roadmap
 
 - [ ] Code-signed installer
-- [ ] macOS version
+- [x] macOS version
 - [ ] Android and iOS companion apps
 - [ ] Shared team meeting notes
 

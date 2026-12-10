@@ -242,8 +242,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .sidebar { width: 68px; flex-basis: 68px; padding: 14px 7px; }
   .brand-button { min-height: 47px; padding: 0; margin-bottom: 18px; }
   .brand-logo { display: none; }
-  .brand-button::after { content: ""; width: 42px; height: 42px; background: center / contain no-repeat url("./assets/syllorbit-mark-light.png"); }
-  .app-shell[data-theme="dark"] .brand-button::after { background-image: url("./assets/syllorbit-mark-dark.png"); }
   .sidebar nav button { justify-content: center; padding: 8px 5px; }
   .sidebar nav button b, .sidebar-foot { display: none; }
   .privacy-dot { display: block; margin: 0 auto; }
@@ -410,7 +408,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
    Aurora refresh: glass surfaces, brand gradient and gentle motion.
    Layered on top of the base styles so class names and layout stay the same.
    ========================================================================== */
-.app-shell {
+.app-shell, .setup-wizard {
   --bg: #06070c;
   --sidebar: rgba(12, 14, 22, .72);
   --surface: rgba(18, 21, 32, .66);
@@ -439,7 +437,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     var(--bg);
   background-attachment: fixed;
 }
-.app-shell[data-theme="light"] {
+.app-shell[data-theme="light"], .setup-wizard[data-theme="light"] {
   --bg: #f6f6fb;
   --sidebar: rgba(255, 255, 255, .72);
   --surface: rgba(255, 255, 255, .82);

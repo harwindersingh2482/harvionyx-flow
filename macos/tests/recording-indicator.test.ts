@@ -53,6 +53,22 @@ describe('floating recording indicator', () => {
     expect(win.close).toHaveBeenCalledOnce();
   });
 
+  it('pulls a saved position that sits under the taskbar or off the screen back into view', () => {
+    const { controller, BrowserWindow, win } = setup();
+    // Work area is 1440 x 900; this spot is below it, where the taskbar is.
+    controller.loadPosition?.({ x: 101, y: 905 });
+    controller.setMode('resting');
+    const created = BrowserWindow.mock.calls[0][0] as { x: number; y: number };
+    expect(created.x).toBe(101);
+    expect(created.y).toBe(900 - 36 - 4);
+    // The same rule applies when a position arrives after the window exists.
+    win.setBounds.mockClear();
+    controller.loadPosition?.({ x: 5000, y: -300 });
+    const moved = win.setBounds.mock.calls.at(-1)?.[0] as { x: number; y: number; width: number };
+    expect(moved.x).toBe(1440 - moved.width - 4);
+    expect(moved.y).toBe(4);
+  });
+
   it('keeps a compact resting launcher visible and enforces the dark overlay theme', () => {
     const { controller, BrowserWindow, webContents } = setup();
     controller.setMode('resting');

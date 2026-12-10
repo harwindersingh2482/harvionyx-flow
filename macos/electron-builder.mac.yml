@@ -1,5 +1,6 @@
 appId: com.harvionyx.flow
 productName: Syllorbit
+copyright: Copyright © 2026 Harvionyx
 asar: true
 directories:
   output: release
@@ -21,6 +22,13 @@ asarUnpack:
 extraResources:
   - from: build/icon.png
     to: tray-icon.png
+  # Licence notices are shared with the Windows app and live one folder up.
+  - from: ../THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+  - from: ../licenses
+    to: licenses
+    filter:
+      - '**/*'
   - from: browser-extension
     to: browser-extension
     filter:

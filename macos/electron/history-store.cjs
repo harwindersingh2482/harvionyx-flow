@@ -93,6 +93,18 @@ function createHistoryStore(filePath, io) {
         return true;
       });
     },
+    // Removes entries created before the given date (automatic deletion).
+    pruneOlderThan(date) {
+      const cutoff = date instanceof Date ? date.getTime() : NaN;
+      if (!Number.isFinite(cutoff)) return Promise.reject(new Error('Invalid retention date'));
+      return mutate(async () => {
+        const rows = await read();
+        const kept = rows.filter(row => { const at = Date.parse(row.createdAt); return !Number.isFinite(at) || at >= cutoff; });
+        if (kept.length === rows.length) return 0;
+        await write(kept);
+        return rows.length - kept.length;
+      });
+    },
     clear() {
       return mutate(async () => {
         const rows = await read();
