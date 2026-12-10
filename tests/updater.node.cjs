@@ -340,7 +340,7 @@ test('the Windows install helper is started so that it outlives the app', () => 
   const decode = args => Buffer.from(args[args.indexOf('-EncodedCommand') + 1], 'base64').toString('utf16le');
   // A detached PowerShell has no console and exits without running its script.
   assert.equal(plan.detached, false);
-  assert.equal(plan.exe, 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+  assert.equal(plan.exe, require('node:path').join('C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'));
   assert.match(decode(plan.args), /Start-Process -FilePath \$env:SY_SHELL -WindowStyle Hidden -ArgumentList \$env:SY_ARGS/);
   assert.equal(plan.env.SY_SHELL, plan.exe);
   assert.equal(decode(plan.env.SY_ARGS.split(' ')), windows);
