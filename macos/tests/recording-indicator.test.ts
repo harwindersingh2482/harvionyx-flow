@@ -151,7 +151,7 @@ describe('floating recording indicator', () => {
     const options = BrowserWindow.mock.calls[0][0] as Record<string, unknown>;
     expect(options.skipTaskbar).toBe(true);
     if (process.platform === 'win32') expect(options.type).toBe('toolbar');
-    const onClose = win.on.mock.calls.find(([name]: [string]) => name === 'close')?.[1] as (event: { preventDefault: () => void }) => void;
+    const onClose = win.on.mock.calls.find((call: unknown[]) => call[0] === 'close')?.[1] as (event: { preventDefault: () => void }) => void;
     const outside = { preventDefault: vi.fn() };
     onClose(outside);
     expect(outside.preventDefault).toHaveBeenCalled();
