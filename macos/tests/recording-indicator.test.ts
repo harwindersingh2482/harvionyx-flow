@@ -144,4 +144,51 @@ describe('floating recording indicator', () => {
     controller.loadPosition?.({ x: 250, y: 150 });
     expect(controller.getCustomPosition?.()).toEqual({ x: 250, y: 150 });
   });
+
+  it('cannot be closed from outside and never gets a taskbar button', () => {
+    const { controller, BrowserWindow, win } = setup();
+    controller.setMode('resting');
+    const options = BrowserWindow.mock.calls[0][0] as Record<string, unknown>;
+    expect(options.skipTaskbar).toBe(true);
+    if (process.platform === 'win32') expect(options.type).toBe('toolbar');
+    const onClose = win.on.mock.calls.find(([name]: [string]) => name === 'close')?.[1] as (event: { preventDefault: () => void }) => void;
+    const outside = { preventDefault: vi.fn() };
+    onClose(outside);
+    expect(outside.preventDefault).toHaveBeenCalled();
+    // The app's own close goes through.
+    win.close.mockImplementation(() => { const own = { preventDefault: vi.fn() }; onClose(own); expect(own.preventDefault).not.toHaveBeenCalled(); });
+    controller.close();
+    expect(win.close).toHaveBeenCalled();
+  });
+
+  it('comes back if its window is lost while it should be on screen', () => {
+    const webContents = Object.assign(new EventEmitter(), { send: vi.fn() });
+    const windows: Array<{ handlers: Record<string, (event?: unknown) => void> }> = [];
+    const BrowserWindow = vi.fn(function () {
+      const handlers: Record<string, (event?: unknown) => void> = {};
+      let visible = false;
+      const made = { handlers, close: vi.fn(), hide: vi.fn(), loadFile: vi.fn(), showInactive: vi.fn(() => { visible = true; }), isVisible: () => visible, isDestroyed: () => false,
+        on: (name: string, handler: (event?: unknown) => void) => { handlers[name] = handler; }, webContents, getBounds: () => ({ x: 600, y: 800, width: 48, height: 36 }), setBounds: vi.fn(), setIgnoreMouseEvents: vi.fn() };
+      windows.push(made);
+      return made;
+    });
+    let quitting = false;
+    const timers: Array<() => void> = [];
+    const controller = createRecordingIndicator({
+      BrowserWindow, isQuitting: () => quitting,
+      screen: { getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1440, height: 900 } }), getDisplayMatching: () => ({ workArea: { x: 0, y: 0, width: 1440, height: 900 } }), getCursorScreenPoint: () => ({ x: 0, y: 0 }) },
+      setIntervalFn: () => 1, clearIntervalFn: vi.fn(), setTimeoutFn: (callback: () => void) => { timers.push(callback); return { unref() {} }; }, clearTimeoutFn: vi.fn(),
+      filePath: 'overlay.html', preloadPath: 'indicator-preload.cjs',
+    });
+    controller.setMode('resting');
+    expect(windows).toHaveLength(1);
+    windows[0].handlers.closed();
+    timers.splice(0).forEach(run => run());
+    expect(windows).toHaveLength(2);
+    // Not while the app is quitting.
+    quitting = true;
+    windows[1].handlers.closed();
+    timers.splice(0).forEach(run => run());
+    expect(windows).toHaveLength(2);
+  });
 });

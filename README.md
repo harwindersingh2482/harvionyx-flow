@@ -10,7 +10,7 @@ by Harvionyx · *Your voice, in motion.* · pronounced “Sil-or-bit”
 
 Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whisper), so your voice never has to leave it.
 
-[**⬇ Download for Windows**](https://github.com/harwindersingh2482/syllorbit/releases/latest) · [**⬇ Download for macOS**](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v1.0.1) · [Features](#features) · [Build from source](#build-from-source)
+[**⬇ Download for Windows**](https://github.com/harwindersingh2482/syllorbit/releases/latest) · [**⬇ Download for macOS**](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v1.0.2) · [Features](#features) · [Build from source](#build-from-source)
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
 ![macOS](https://img.shields.io/badge/macOS-12%2B-555555?logo=apple)
@@ -23,7 +23,7 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 
 ---
 
-> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v1.0.1) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version lives in the [`macos`](macos) folder.
+> **On a Mac?** Get the DMG from the [macOS release](https://github.com/harwindersingh2482/syllorbit/releases/tag/mac-v1.0.2) (Apple Silicon or Intel) and follow the [Mac setup guide](macos/MAC-SETUP-GUIDE.md). The Mac version lives in the [`macos`](macos) folder.
 
 ## Why Syllorbit
 

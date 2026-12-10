@@ -5,7 +5,7 @@ This folder is the macOS version of Syllorbit. This guide has two parts:
 1. **For your friends:** how to install the DMG and start dictating.
 2. **For you:** how to make the DMG (it has to be made on a Mac, or on GitHub's Macs).
 
-> **Status:** version 1.0.1 for the Mac has the same features and interface as the Windows app: the guided setup, the new pages, backup and restore, and the privacy controls. It is built and smoke-tested on GitHub's Macs. It is not signed by Apple, so the first launch needs the extra step in section 2 below.
+> **Status:** version 1.0.2 for the Mac has the same features and interface as the Windows app: the guided setup, the new pages, backup and restore, and the privacy controls. It is built and smoke-tested on GitHub's Macs. It is not signed by Apple, so the first launch needs the extra step in section 2 below.
 
 ---
 
@@ -130,7 +130,7 @@ Then copy this whole folder to the Mac, open **Terminal** in it and run:
 bash scripts/build-mac.sh
 ```
 
-It takes 10 to 20 minutes the first time. The DMG appears in the `release` folder, named like `Syllorbit-1.0.1-mac-arm64.dmg`. A Mac builds the DMG for its own kind of chip.
+It takes 10 to 20 minutes the first time. The DMG appears in the `release` folder, named like `Syllorbit-1.0.2-mac-arm64.dmg`. A Mac builds the DMG for its own kind of chip.
 
 To try the app without making a DMG:
 

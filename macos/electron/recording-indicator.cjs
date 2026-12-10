@@ -5,7 +5,7 @@ const PROMPT_WIDTH = 360;
 const PROMPT_EXTRA = 76;
 const BAR_HEIGHT = 36;
 
-function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath, onAction = () => {}, setIntervalFn = setInterval, clearIntervalFn = clearInterval, setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout, hoverPollMs = 33, settings = null }) {
+function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath, onAction = () => {}, setIntervalFn = setInterval, clearIntervalFn = clearInterval, setTimeoutFn = setTimeout, clearTimeoutFn = clearTimeout, hoverPollMs = 33, settings = null, isQuitting = () => false }) {
   let indicator = null;
   let mode = 'hidden';
   let hovered = false;
@@ -23,6 +23,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
   let restHiddenUntil = 0; // The bar stays away at rest until this time
   let restTimer = null;
   let wantsRest = false; // The app last asked for the resting bar
+  let closing = false; // True only while the app itself closes the bar
 
   // Load saved position asynchronously at startup
   if (settings) {
@@ -98,6 +99,9 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
       show: false, frame: false, transparent: true, alwaysOnTop: true,
       skipTaskbar: true, resizable: false, movable: true, focusable: false,
       hasShadow: false, backgroundColor: '#00000000',
+      // A Windows "tool window" never gets a taskbar button or an Alt+Tab
+      // entry. skipTaskbar alone is forgotten when the taskbar restarts.
+      ...(process.platform === 'win32' ? { type: 'toolbar' } : {}),
       webPreferences: { preload: preloadPath, contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     // On the Mac the bar stays visible on every desktop and above full-screen apps.
@@ -105,7 +109,17 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
       keepAboveFullScreen(indicator);
     }
     setMouseInteractive(false);
-    indicator.on('closed', () => { indicator = null; });
+    const created = indicator;
+    // The bar is part of the app, not a window to close: only the app
+    // closing it, or the app quitting, may take it away.
+    created.on('close', event => { if (!closing && !isQuitting()) event?.preventDefault?.(); });
+    created.on('closed', () => {
+      if (indicator === created) indicator = null;
+      // If it is lost anyway while it should be on screen, bring it back.
+      if (closing || isQuitting() || mode === 'hidden') return;
+      const revive = () => { if (indicator || closing || isQuitting() || mode === 'hidden') return; try { applyMode(mode); } catch { /* the app is shutting down */ } };
+      if (typeof setTimeoutFn === 'function') setTimeoutFn(revive, 300)?.unref?.(); else revive();
+    });
     // The bar is a drag handle, so Windows treats a right-click on it as a
     // title-bar click; show the bar's own menu instead of the system one.
     indicator.on('system-context-menu', event => {
@@ -437,7 +451,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     mode = 'hidden';
     hovered = false;
     stopHoverPolling();
-    if (indicator && !indicator.isDestroyed()) indicator.close();
+    if (indicator && !indicator.isDestroyed()) { closing = true; try { indicator.close(); } finally { closing = false; } }
     indicator = null;
   }
 
