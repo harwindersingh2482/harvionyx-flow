@@ -17,6 +17,7 @@ jobs:
   dmg:
     name: DMG (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: macos

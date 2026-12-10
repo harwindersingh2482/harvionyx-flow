@@ -132,7 +132,6 @@ function register({ ownWindow, window, show, settings, busy, quitting, log = () 
   const { app, ipcMain, Notification, shell, powerMonitor } = deps.electron || require('electron');
   const platform = deps.platform || process.platform;
   const isMac = platform === 'darwin';
-  if (platform === 'win32') app.setAppUserModelId('com.harvionyx.flow');
   let key = deps.key;
   if (!key) { try { key = crypto.createPublicKey(fs.readFileSync(path.join(__dirname, 'update-public.pem'))); } catch { log('update.no_key', 'warn', {}); } }
   const autoInstall = !isMac || macCanReplaceItself(deps.execPath || process.execPath, deps.home || os.homedir());

@@ -226,7 +226,7 @@ test('release notes and sizes are bounded', async t => {
 function host(t, overrides = {}) {
   const app = new EventEmitter(), handlers = {}, alerts = [], installs = [], sent = [], power = new EventEmitter();
   const state = { busy: false, shown: 0, quitting: null, prefs: {}, quits: 0 };
-  Object.assign(app, { getPath: () => overrides.folder, getVersion: () => overrides.current || '1.0.0', isPackaged: true, setAppUserModelId() {}, quit() { state.quits++; app.emit('before-quit', { preventDefault() {} }); app.emit('will-quit'); } });
+  Object.assign(app, { getPath: () => overrides.folder, getVersion: () => overrides.current || '1.0.0', isPackaged: true, setAppUserModelId() { throw new Error('the updater must leave the taskbar identity alone'); }, quit() { state.quits++; app.emit('before-quit', { preventDefault() {} }); app.emit('will-quit'); } });
   class Notification extends EventEmitter { static isSupported() { return true; } constructor(options) { super(); this.options = options; } show() { alerts.push(this); } }
   const shell = { opened: [], revealed: [], openPath: async file => { shell.opened.push(file); return ''; }, showItemInFolder: file => shell.revealed.push(file) };
   const electron = { app, Notification, shell, powerMonitor: power, ipcMain: { handle: (channel, fn) => { handlers[channel] = fn; } } };
