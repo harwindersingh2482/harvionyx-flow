@@ -15,6 +15,8 @@ const { buildIntentMessages, readIntentReply, parseAction } = require('./pc-acti
 // Exact phrases for these never need the AI, so they run at once.
 const INSTANT = Object.freeze(['volume-up', 'volume-down', 'mute', 'screenshot', 'lock']);
 
+const TASK_RESULTS = Object.freeze(['alarm', 'timer', 'reminder', 'schedule', 'tell', 'calculate', 'level', 'note', 'ask']);
+
 const plans=require('./response-plan.cjs');
 const MEMORY_MS = 3 * 60 * 1000;
 const MAX_TURNS = 6;
@@ -234,7 +236,7 @@ function createCommandConversation({ pcActions, compose=null, preferences=async(
       let items = [];
       try { items = picked.trim() ? await allItems() : []; } catch { items = []; }
       const available=compose?items.filter(item=>item.id.startsWith('custom:')||item.id.startsWith('podcast-')):items;
-      const messages = buildIntentMessages(text, picked, { menu: available, history, voice, planning:Boolean(compose) });
+      const messages = buildIntentMessages(text, picked, { menu: available, history, voice, planning:Boolean(compose), now: now() });
       if(compose)plans.addContext(messages,{...context,preferences:prefs.instructions,answerPreference:prefs.answers,writingPreference:prefs.writing});
       // A slow or garbled reply gets one more try before the fixed phrases take over.
       let ask = messages;
@@ -259,7 +261,14 @@ function createCommandConversation({ pcActions, compose=null, preferences=async(
     if(current!==generation)return cancelled;
     if(picked.trim()&&providerId&&(!passage||intent?.steps?.some(step=>step.source==='selection')||!intent?.steps))passage=picked;
     // Spoken confirmation of what was done. Media keys stay silent.
-    const report = async result => { if (result.handled && result.type !== 'system' && result.type !== 'speech') await speakOut(result.message); return result; };
+    // Assistant tasks (an alarm, the time, a sum) are also shown on the bar, so the result is seen with the voice off.
+    const report = async result => {
+      if (!result.handled || result.type === 'system' || result.type === 'speech') return result;
+      if (result.ok && TASK_RESULTS.includes(result.type)) show({ title: result.type === 'ask' ? 'Syllorbit asks' : 'Syllorbit', body: preview(result.message), timeoutMs: 15000 });
+      const spoke = await speakOut(result.message);
+      if (spoke && result.ask) listen();
+      return result;
+    };
 
     if (!intent) {
       // No AI, or its reading could not be used: the fixed phrases are tried

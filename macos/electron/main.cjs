@@ -311,7 +311,35 @@ ipcMain.handle('providers:rewrite',async(_event,args)=>{if(!args||typeof args.id
 const powershellPath=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
 // Spoken PC actions for AI command mode (open apps and sites, search, volume). Only fixed, allow-listed operations run; see pc-actions.cjs.
 const runQuiet=(file,args)=>new Promise((resolve,reject)=>execFile(file,args,{timeout:15000},error=>error?reject(new Error('macOS could not complete that action')):resolve()));
-const pcActions=(IS_MAC?createMacActions:createPcActions)({run:runQuiet,fetchText:url=>fetch(url,{signal:AbortSignal.timeout(7000),headers:{'Accept-Language':'en-US,en;q=0.9'}}).then(response=>response.ok?response.text():''),openExternal:url=>shell.openExternal(url),openPath:target=>shell.openPath(target),getPath:name=>app.getPath(name),exists:file=>fsSync.existsSync(file),launch:(file,args)=>{const child=spawn(file,args,{detached:true,stdio:'ignore'});child.once('error',()=>{});child.unref()},powershell:script=>new Promise((resolve,reject)=>execFile(powershellPath,['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,timeout:15000,maxBuffer:8*1024*1024,encoding:'utf8'},(error,stdout)=>error?reject(new Error('Windows could not complete that action')):resolve(stdout)))});
+// Alarms, timers, reminders, the time, the battery, sums and notes for AI command mode (assistant-tasks.cjs). Something that is due shows on the floating bar and as a notification, beeps until dismissed, and is spoken when the voice is on.
+const {createAssistantTasks,sayClock:sayTaskClock,sayDuration:sayTaskDuration}=require('./assistant-tasks.cjs');
+const readQuiet=(file,args)=>new Promise((resolve,reject)=>execFile(file,args,{timeout:15000,encoding:'utf8'},(error,stdout)=>error?reject(new Error('macOS could not complete that action')):resolve(String(stdout))));
+let ringing=null;
+function stopRinging(){if(ringing){clearInterval(ringing);ringing=null}}
+function ringTask(item,{missed}){
+  const when=sayTaskClock(item.at);
+  const title=missed?'Missed '+item.kind:item.kind==='alarm'?'Alarm':item.kind==='timer'?'Timer finished':'Reminder';
+  const body=item.kind==='reminder'?(missed?item.label+' (was due at '+when+')':item.label):item.kind==='timer'?'Your '+(item.seconds?sayTaskDuration(item.seconds)+' ':'')+'timer'+(item.label?' ('+item.label+')':'')+(missed?' ended at '+when+'.':' is done.'):(missed?'It was set for '+when:'It is '+when)+(item.label?': '+item.label:'')+'.';
+  stopRinging();
+  try{recordingIndicator.showPrompt({title,body,accept:'Dismiss',onAccept:stopRinging,onDismiss:stopRinging},{timeoutMs:missed?60000:0})}catch{}
+  try{const {Notification}=require('electron');if(Notification.isSupported())new Notification({title,body,silent:missed}).show()}catch{}
+  recordDiagnostic('assistant.ring','info',{kind:item.kind,missed});
+  if(missed)return;
+  // An alarm keeps beeping for a minute; a timer or reminder gives a few beeps.
+  let left=item.kind==='alarm'?40:5;
+  shell.beep();
+  const beeps=setInterval(()=>{if(ringing!==beeps||--left<=0){clearInterval(beeps);if(ringing===beeps)ringing=null;return}shell.beep()},1500);
+  ringing=beeps;
+  void (async()=>{try{if(speech&&speechEngine.status().downloaded&&(await speechPrefs.get()).spokenReplies&&speech.status().status==='idle'){speechAutoPaused=false;await speech.speak({kind:'reply',text:item.kind==='reminder'?'Reminder: '+item.label:item.kind==='timer'?body:'This is your alarm. '+body})}}catch{}})();
+}
+const assistantTasks=createAssistantTasks({file:path.join(app.getPath('userData'),'assistant-tasks.json'),io:fs,ring:ringTask,log:(name,level,data)=>recordDiagnostic(name,level,data),
+  saveNote:async text=>{if(!scratchpadStore)throw new Error('Notes are not ready yet. Try again in a moment.');await scratchpadStore.save({title:'',text})},
+  // pmset prints a line such as "-InternalBattery-0 (id=123)	95%; charging; 0:30 remaining"; a Mac with no battery prints none.
+  battery:async()=>{if(!IS_MAC)return null;const found=/(\d{1,3})%;\s*([a-z ]+);/i.exec(await readQuiet('/usr/bin/pmset',['-g','batt']));if(!found)return null;const state=found[2].trim().toLowerCase();return{percent:Number(found[1]),charging:state==='charging'||state==='charged'||state==='finishing charge'?true:state==='discharging'?false:undefined}},
+  // The level macOS reports afterwards is what the user is told.
+  setVolume:async percent=>{if(!IS_MAC)throw new Error('That is not available on this computer yet.');const level=Math.round(Math.max(0,Math.min(100,percent)));const out=(await readQuiet('/usr/bin/osascript',['-e','set volume output volume '+level,'-e','output volume of (get volume settings)'])).trim();const actual=Number(out);return out&&Number.isFinite(actual)?actual:undefined},
+  setBrightness:async()=>{throw new Error('I cannot set the brightness to an exact level on the Mac yet. Use the brightness keys.')}});
+const pcActions=(IS_MAC?createMacActions:createPcActions)({tasks:assistantTasks,run:runQuiet,fetchText:url=>fetch(url,{signal:AbortSignal.timeout(7000),headers:{'Accept-Language':'en-US,en;q=0.9'}}).then(response=>response.ok?response.text():''),openExternal:url=>shell.openExternal(url),openPath:target=>shell.openPath(target),getPath:name=>app.getPath(name),exists:file=>fsSync.existsSync(file),launch:(file,args)=>{const child=spawn(file,args,{detached:true,stdio:'ignore'});child.once('error',()=>{});child.unref()},powershell:script=>new Promise((resolve,reject)=>execFile(powershellPath,['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,timeout:15000,maxBuffer:8*1024*1024,encoding:'utf8'},(error,stdout)=>error?reject(new Error('Windows could not complete that action')):resolve(stdout)))});
 ipcMain.handle('bridge:info',async event=>{if(!ownWindow(event)||!browserBridge)throw new Error('Browser extension link is not ready');return browserBridgeInfo()});
 ipcMain.handle('bridge:regenerate',async event=>{if(!ownWindow(event)||!browserBridge)throw new Error('Browser extension link is not ready');await browserPairing.renew();recordDiagnostic('bridge.pairing','info',{renewed:true});return browserBridgeInfo()});
 ipcMain.handle('bridge:open-folder',async event=>{if(!ownWindow(event))throw new Error('Invalid request');const failed=await shell.openPath(browserExtensionFolder());if(failed)throw new Error('The extension folder could not be opened');return true});
@@ -493,8 +521,11 @@ app.whenReady().then(async()=>{
       if(prefs.learn)await speechPrefs.update({assistant:{...prefs,learned:{...prefs.learned,[category]:mode}}});
     },
     ...require('./response-plan.cjs').createLanguageTools(createRewriteService({providers:providerVault,settings:settingsStore})),
-    menu:actionRunner,speakItems:QUICK_SPEAK_ITEMS,speakSelection:(id,text)=>runSpeechCommand({type:id},text),say:async text=>{speechAutoPaused=false;return speech.speak({kind:'reply',text})},stopSpeaking:stopSpeech,voiceReady:async()=>Boolean(speech&&speechEngine.status().downloaded&&(await speechPrefs.get()).spokenReplies),insert:insertAtTarget,copy:value=>require('electron').clipboard.writeText(value),show:showOnBar,listen:()=>{if(allowFollowUp&&speech.status().kind==='reply')followUp.arm()},log:recordDiagnostic});
+    menu:actionRunner,speakItems:QUICK_SPEAK_ITEMS,speakSelection:(id,text)=>runSpeechCommand({type:id},text),say:async text=>{speechAutoPaused=false;return speech.speak({kind:'reply',text})},stopSpeaking:()=>{stopRinging();stopSpeech()},voiceReady:async()=>Boolean(speech&&speechEngine.status().downloaded&&(await speechPrefs.get()).spokenReplies),insert:insertAtTarget,copy:value=>require('electron').clipboard.writeText(value),show:showOnBar,listen:()=>{if(allowFollowUp&&speech.status().kind==='reply')followUp.arm()},log:recordDiagnostic});
   void quickMenuPrefs.get().then(saved=>{configureQuickMenuShortcut(saved.enabled,saved.shortcut);configureDirectShortcuts(saved.direct)});
+  // Saved alarms, timers and reminders start being watched; the clock is looked at again when the Mac wakes.
+  void assistantTasks.start();
+  try{require('electron').powerMonitor.on('resume',()=>{void assistantTasks.refresh()})}catch{}
   browserBridge=createBrowserBridge({http:require('node:http'),speech,actions:actionRunner,pairing:browserPairing,settings:settingsStore,providers:providerVault,version:app.getVersion(),log:recordDiagnostic,rewrite:(providerId,text,mode,options)=>createRewriteService({providers:providerVault,settings:settingsStore}).rewrite(providerId,text,mode,options)});
   void browserBridge.start();
   try{const recovered=await meetingNotesStore.recoverInterrupted();if(recovered)recordDiagnostic('meeting.recovered-interrupted','warn',{count:recovered})}catch{recordDiagnostic('meeting.recovery-failed','error',{code:'meeting-notes-unreadable'})}
@@ -558,6 +589,7 @@ app.whenReady().then(async()=>{
 app.on('will-quit',()=>{
   recordDiagnostic('app.shutdown','info',{status:'will-quit'});
   browserBridge?.stop();
+  assistantTasks.stop();stopRinging();
   configureQuickMenuShortcut(false,null);configureDirectShortcuts(false);quickMenu?.close();speech?.stop();speechEngine?.dispose();speechSpeaker?.close();
   meetingCaptureAllowed=false;
   shortcutController.stop();

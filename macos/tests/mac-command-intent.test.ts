@@ -56,3 +56,43 @@ describe('AI command mode on the Mac', () => {
     expect(await pcActions.run('write an email to John')).toEqual({ handled: false });
   });
 });
+
+describe('assistant tasks on the Mac', () => {
+  function withTasks(reply: unknown, done: Record<string, unknown> = { ok: true, message: 'Alarm set for 7:00 AM tomorrow.' }) {
+    const tasks = { act: vi.fn(async (_intent: Record<string, unknown>) => done) };
+    const run = vi.fn(async (_file: string, _args: string[]) => '');
+    const pcActions = createMacActions({ run, tasks, openExternal: async () => undefined, openPath: async () => '', getPath: (name: string) => `/Users/me/${name}` });
+    const say = vi.fn(async (_text: string) => undefined);
+    const talk = createCommandConversation({ pcActions, understand: async () => JSON.stringify(reply), answer: async () => 'An answer.', menu: { menu: async () => [], run: async () => '' }, say, voiceReady: async () => true, insert: async () => undefined, copy: () => undefined });
+    return { talk, pcActions, tasks, say, run };
+  }
+
+  it('sets an alarm and says what was really saved, not what the AI claimed', async () => {
+    const { talk, tasks, say } = withTasks({ action: 'alarm', time: '7:00', ampm: 'am', date: 'tomorrow', say: 'Your alarm is set for 9 PM' });
+    expect(await talk.run('wake me up at seven tomorrow morning', { providerId: 'p1' })).toMatchObject({ handled: true, ok: true, type: 'alarm', message: 'Alarm set for 7:00 AM tomorrow.' });
+    expect(tasks.act).toHaveBeenCalledWith(expect.objectContaining({ type: 'alarm', hour: 7, minute: 0 }));
+    expect(say).toHaveBeenCalledWith('Alarm set for 7:00 AM tomorrow.');
+  });
+
+  it('asks morning or evening instead of guessing, and sets nothing', async () => {
+    const { talk, tasks } = withTasks({ action: 'alarm', time: '7:00', ampm: null, date: null });
+    expect(await talk.run('set an alarm for 7', { providerId: 'p1' })).toMatchObject({ handled: true, ok: true, type: 'ask', message: expect.stringContaining('morning') });
+    expect(tasks.act).not.toHaveBeenCalled();
+  });
+
+  it('understands the plain phrases without the AI', async () => {
+    const { pcActions, tasks } = withTasks(null, { ok: true, message: 'Timer set for 10 minutes.' });
+    expect(await pcActions.run('set a timer for 10 minutes')).toMatchObject({ handled: true, ok: true, type: 'timer', message: 'Timer set for 10 minutes.' });
+    expect(tasks.act).toHaveBeenCalledWith(expect.objectContaining({ type: 'timer', seconds: 600 }));
+  });
+
+  it('reports a failure as a failure', async () => {
+    const { pcActions } = withTasks(null, { ok: false, message: 'I could not save that alarm.' });
+    expect(await pcActions.run('set an alarm for 7 am')).toMatchObject({ handled: true, ok: false, message: 'I could not save that alarm.' });
+  });
+
+  it('says so when the scheduler is not there', async () => {
+    const pcActions = createMacActions({ run: async () => '', openExternal: async () => undefined, openPath: async () => '', getPath: () => '' });
+    expect(await pcActions.run('set a timer for 5 minutes')).toMatchObject({ handled: true, ok: false });
+  });
+});

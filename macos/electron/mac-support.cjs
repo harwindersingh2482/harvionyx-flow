@@ -33,10 +33,11 @@ const SYSTEM_SCRIPTS = Object.freeze({
 });
 const SYSTEM_MESSAGES = Object.freeze({ lock: 'Turned the screen off', screenshot: 'Opened the screenshot tool', 'volume-up': 'Turned the volume up', 'volume-down': 'Turned the volume down', mute: 'Toggled mute' });
 const POWER_SCRIPTS = Object.freeze({ shutdown: 'tell application "System Events" to shut down', restart: 'tell application "System Events" to restart', sleep: 'tell application "System Events" to sleep' });
+const TASK_TYPES = Object.freeze(['alarm', 'timer', 'reminder', 'schedule', 'tell', 'calculate', 'level', 'note']);
 const MAC_PROMPTS = Object.freeze(Object.fromEntries(Object.entries(POWER_PROMPTS).map(([key, value]) => [key, { ...value, title: value.title.replace('this PC', 'this Mac') }])));
 
 // `run(file, args)` resolves when the command exits with 0 and rejects otherwise.
-function createMacActions({ openExternal, openPath, getPath, run, fetchText = null }) {
+function createMacActions({ openExternal, openPath, getPath, run, fetchText = null, tasks = null }) {
   const script = text => run('/usr/bin/osascript', ['-e', text]);
   const openApp = name => run('/usr/bin/open', ['-a', name]);
   const siteName = address => new URL(address).hostname.replace(/^www\./, '');
@@ -136,6 +137,18 @@ function createMacActions({ openExternal, openPath, getPath, run, fetchText = nu
     if (intent.type === 'power') {
       if (!MAC_PROMPTS[intent.action]) return { handled: true, ok: false, type: 'power', message: 'That action is not available on the Mac yet' };
       return { handled: true, ok: true, type: 'power', confirm: { action: intent.action, ...MAC_PROMPTS[intent.action] }, message: `${MAC_PROMPTS[intent.action].title} Confirm on the floating bar.` };
+    }
+    // A detail is missing (morning or evening?): it is asked for, and nothing is done yet.
+    if (intent.type === 'ask') return { handled: true, ok: true, type: 'ask', ask: true, message: intent.question };
+    // Alarms, timers, reminders, facts, sums, levels and notes: what is said back is what the task layer really did, never the AI's wording.
+    if (TASK_TYPES.includes(intent.type)) {
+      if (!tasks) return { handled: true, ok: false, type: intent.type, message: 'That is not available on this computer yet.' };
+      try {
+        const done = await tasks.act(intent);
+        return { handled: true, ok: Boolean(done.ok), type: intent.type, message: done.message, ...(done.ask ? { ask: true } : {}) };
+      } catch (error) {
+        return { handled: true, ok: false, type: intent.type, message: String(error && error.message || 'That did not work').slice(0, 200) };
+      }
     }
     try {
       const message = await perform(intent);

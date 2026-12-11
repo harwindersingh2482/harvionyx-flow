@@ -310,7 +310,35 @@ function sanitizeRewriteContext(context){if(!context||typeof context!=='object'|
 ipcMain.handle('providers:rewrite',async(_event,args)=>{if(!args||typeof args.id!=='string'||args.id.length>64||typeof args.text!=='string'||args.text.length>100000||!['clean','professional','command'].includes(args.mode)||(args.selectedText!==undefined&&(typeof args.selectedText!=='string'||args.selectedText.length>100000)))throw new Error('Invalid rewrite request');return createRewriteService({providers:providerVault,settings:settingsStore}).rewrite(args.id,args.text,args.mode,{selectedText:args.selectedText||'',context:sanitizeRewriteContext(args.context)})});
 const powershellPath=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
 // Spoken PC actions for AI command mode (open apps and sites, search, volume). Only fixed, allow-listed operations run; see pc-actions.cjs.
-const pcActions=createPcActions({fetchText:url=>fetch(url,{signal:AbortSignal.timeout(7000),headers:{'Accept-Language':'en-US,en;q=0.9'}}).then(response=>response.ok?response.text():''),openExternal:url=>shell.openExternal(url),openPath:target=>shell.openPath(target),getPath:name=>app.getPath(name),exists:file=>fsSync.existsSync(file),launch:(file,args)=>{const child=spawn(file,args,{detached:true,stdio:'ignore'});child.once('error',()=>{});child.unref()},powershell:script=>new Promise((resolve,reject)=>execFile(powershellPath,['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,timeout:15000,maxBuffer:8*1024*1024,encoding:'utf8'},(error,stdout)=>error?reject(new Error('Windows could not complete that action')):resolve(stdout)))});
+const runPowershell=script=>new Promise((resolve,reject)=>execFile(powershellPath,['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,timeout:15000,maxBuffer:8*1024*1024,encoding:'utf8'},(error,stdout)=>error?reject(new Error('Windows could not complete that action')):resolve(stdout)));
+// Alarms, timers, reminders, the time, the battery, sums and notes for AI command mode (assistant-tasks.cjs). Something that is due shows on the floating bar and as a Windows notification, beeps until dismissed, and is spoken when the voice is on.
+const {createAssistantTasks,sayClock:sayTaskClock,sayDuration:sayTaskDuration}=require('./assistant-tasks.cjs');
+let ringing=null;
+function stopRinging(){if(ringing){clearInterval(ringing);ringing=null}}
+function ringTask(item,{missed}){
+  const when=sayTaskClock(item.at);
+  const title=missed?'Missed '+item.kind:item.kind==='alarm'?'Alarm':item.kind==='timer'?'Timer finished':'Reminder';
+  const body=item.kind==='reminder'?(missed?item.label+' (was due at '+when+')':item.label):item.kind==='timer'?'Your '+(item.seconds?sayTaskDuration(item.seconds)+' ':'')+'timer'+(item.label?' ('+item.label+')':'')+(missed?' ended at '+when+'.':' is done.'):(missed?'It was set for '+when:'It is '+when)+(item.label?': '+item.label:'')+'.';
+  stopRinging();
+  try{recordingIndicator.showPrompt({title,body,accept:'Dismiss',onAccept:stopRinging,onDismiss:stopRinging},{timeoutMs:missed?60000:0})}catch{}
+  try{const {Notification}=require('electron');if(Notification.isSupported())new Notification({title,body,silent:missed,icon:trayIconPath()}).show()}catch{}
+  recordDiagnostic('assistant.ring','info',{kind:item.kind,missed});
+  if(missed)return;
+  // An alarm keeps beeping for a minute; a timer or reminder gives a few beeps.
+  let left=item.kind==='alarm'?40:5;
+  shell.beep();
+  const beeps=setInterval(()=>{if(ringing!==beeps||--left<=0){clearInterval(beeps);if(ringing===beeps)ringing=null;return}shell.beep()},1500);
+  ringing=beeps;
+  void (async()=>{try{if(speech&&speechEngine.status().downloaded&&(await speechPrefs.get()).spokenReplies&&speech.status().status==='idle'){speechAutoPaused=false;await speech.speak({kind:'reply',text:item.kind==='reminder'?'Reminder: '+item.label:item.kind==='timer'?body:'This is your alarm. '+body})}}catch{}})();
+}
+const assistantTasks=createAssistantTasks({file:path.join(app.getPath('userData'),'assistant-tasks.json'),io:fs,ring:ringTask,log:(name,level,data)=>recordDiagnostic(name,level,data),
+  saveNote:async text=>{if(!scratchpadStore)throw new Error('Notes are not ready yet. Try again in a moment.');await scratchpadStore.save({title:'',text})},
+  battery:async()=>{const out=String(await runPowershell("$b=@(Get-CimInstance Win32_Battery);if($b.Count){\"$($b[0].EstimatedChargeRemaining),$($b[0].BatteryStatus)\"}else{'none'}")).trim();const found=/^(\d{1,3}),(\d{1,2})$/.exec(out);if(!found)return null;const status=Number(found[2]);return{percent:Number(found[1]),charging:[2,6,7,8,9].includes(status)?true:[1,4,5].includes(status)?false:undefined}},
+  // Each volume key press moves the level by 2, so it is taken to zero and stepped back up.
+  setVolume:async percent=>{const steps=Math.round(Math.max(0,Math.min(100,percent))/2);await runPowershell('$k=New-Object -ComObject WScript.Shell;1..50|ForEach-Object{$k.SendKeys([char]174)};'+(steps?'1..'+steps+'|ForEach-Object{$k.SendKeys([char]175)}':''));return undefined},
+  // The level Windows reports afterwards is what the user is told.
+  setBrightness:async percent=>{const level=Math.round(Math.max(0,Math.min(100,percent)));let out;try{out=await runPowershell("$ErrorActionPreference='Stop';Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods|Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{Timeout=[uint32]1;Brightness=[byte]"+level+"}|Out-Null;Start-Sleep -Milliseconds 400;(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness|Select-Object -First 1).CurrentBrightness")}catch{throw new Error('Windows cannot change the brightness of this screen (usual for a desktop monitor).')}const actual=Number(String(out).trim());return Number.isFinite(actual)&&String(out).trim()?actual:undefined}});
+const pcActions=createPcActions({fetchText:url=>fetch(url,{signal:AbortSignal.timeout(7000),headers:{'Accept-Language':'en-US,en;q=0.9'}}).then(response=>response.ok?response.text():''),openExternal:url=>shell.openExternal(url),openPath:target=>shell.openPath(target),getPath:name=>app.getPath(name),exists:file=>fsSync.existsSync(file),launch:(file,args)=>{const child=spawn(file,args,{detached:true,stdio:'ignore'});child.once('error',()=>{});child.unref()},powershell:runPowershell,tasks:assistantTasks});
 ipcMain.handle('bridge:info',async event=>{if(!ownWindow(event)||!browserBridge)throw new Error('Browser extension link is not ready');return browserBridgeInfo()});
 ipcMain.handle('bridge:regenerate',async event=>{if(!ownWindow(event)||!browserBridge)throw new Error('Browser extension link is not ready');await browserPairing.renew();recordDiagnostic('bridge.pairing','info',{renewed:true});return browserBridgeInfo()});
 ipcMain.handle('bridge:open-folder',async event=>{if(!ownWindow(event))throw new Error('Invalid request');const failed=await shell.openPath(browserExtensionFolder());if(failed)throw new Error('The extension folder could not be opened');return true});
@@ -492,7 +520,10 @@ app.whenReady().then(async()=>{
       if(prefs.learn)await speechPrefs.update({assistant:{...prefs,learned:{...prefs.learned,[category]:mode}}});
     },
     ...require('./response-plan.cjs').createLanguageTools(createRewriteService({providers:providerVault,settings:settingsStore})),
-    menu:actionRunner,speakItems:QUICK_SPEAK_ITEMS,speakSelection:(id,text)=>runSpeechCommand({type:id},text),say:async text=>{speechAutoPaused=false;return speech.speak({kind:'reply',text})},stopSpeaking:stopSpeech,voiceReady:async()=>Boolean(speech&&speechEngine.status().downloaded&&(await speechPrefs.get()).spokenReplies),insert:insertAtTarget,copy:value=>require('electron').clipboard.writeText(value),show:showOnBar,listen:()=>{if(allowFollowUp&&speech.status().kind==='reply')followUp.arm()},log:recordDiagnostic});
+    menu:actionRunner,speakItems:QUICK_SPEAK_ITEMS,speakSelection:(id,text)=>runSpeechCommand({type:id},text),say:async text=>{speechAutoPaused=false;return speech.speak({kind:'reply',text})},stopSpeaking:()=>{stopRinging();stopSpeech()},voiceReady:async()=>Boolean(speech&&speechEngine.status().downloaded&&(await speechPrefs.get()).spokenReplies),insert:insertAtTarget,copy:value=>require('electron').clipboard.writeText(value),show:showOnBar,listen:()=>{if(allowFollowUp&&speech.status().kind==='reply')followUp.arm()},log:recordDiagnostic});
+  // Saved alarms, timers and reminders start being watched; the clock is looked at again when the PC wakes.
+  void assistantTasks.start();
+  try{require('electron').powerMonitor.on('resume',()=>{void assistantTasks.refresh()})}catch{}
   void quickMenuPrefs.get().then(saved=>{configureQuickMenuShortcut(saved.enabled,saved.shortcut);configureDirectShortcuts(saved.direct)});
   browserBridge=createBrowserBridge({http:require('node:http'),speech,actions:actionRunner,pairing:browserPairing,settings:settingsStore,providers:providerVault,version:app.getVersion(),log:recordDiagnostic,rewrite:(providerId,text,mode,options)=>createRewriteService({providers:providerVault,settings:settingsStore}).rewrite(providerId,text,mode,options)});
   void browserBridge.start();
@@ -550,6 +581,7 @@ app.whenReady().then(async()=>{
 app.on('will-quit',()=>{
   recordDiagnostic('app.shutdown','info',{status:'will-quit'});
   browserBridge?.stop();
+  assistantTasks.stop();stopRinging();
   configureQuickMenuShortcut(false,null);configureDirectShortcuts(false);quickMenu?.close();speech?.stop();speechEngine?.dispose();speechSpeaker?.close();
   meetingCaptureAllowed=false;
   shortcutController.stop();
