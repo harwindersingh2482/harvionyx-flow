@@ -45,7 +45,7 @@ function onSpeechState(state){
   if(state.status==='preparing')followUp.cancel();
   if(state.status==='idle'){
     followUp.ended(state.reason);
-    replySpeaking=false;
+    replySpeaking=false;ringAlert.speechEnded();
     const prompt=recordingIndicator?.getPrompt();
     if(prompt?.title==='Downloading the voice'||prompt?.title===speechBarTitle||prompt?.accept==='Stop')recordingIndicator.dismissPrompt();
     speechBarTitle='';
@@ -53,7 +53,7 @@ function onSpeechState(state){
     return;
   }
   replySpeaking=state.kind==='reply';
-  if(state.status==='playing'&&replySpeaking){if(recordingIndicator?.getPrompt()?.accept==='Insert')return;showOnBar({title:'Syllorbit',body:state.current,accept:'Stop',onClick:stopSpeech,timeoutMs:0});return;}
+  if(state.status==='playing'&&replySpeaking){if(recordingIndicator?.getPrompt()?.accept==='Insert'||ringAlert.speaking()||(ringAlert.active()&&recordingIndicator?.getPrompt()?.accept==='Dismiss'))return;showOnBar({title:'Syllorbit',body:state.current,accept:'Stop',onClick:stopSpeech,timeoutMs:0});return;}
   if(state.status==='playing'&&!replySpeaking&&!speechBarTitle){
     speechBarTitle=state.kind==='read'?'Reading aloud':state.kind==='explain'?'Explaining aloud':'Playing podcast';
     showOnBar({title:speechBarTitle,body:state.warning||'Use Read Aloud settings to pause, skip or change speed.',accept:'Stop',onClick:stopSpeech,timeoutMs:0});
@@ -232,7 +232,7 @@ ipcMain.handle('settings:update',async(_event,patch)=>{const current=await setti
 ipcMain.handle('shortcut:get',async()=>({shortcut:activeShortcut}));
 ipcMain.handle('shortcut:set',async(_event,{shortcut,mode='toggle'})=>{if(typeof shortcut!=='string'||shortcut.length>80||!/^[A-Za-z0-9+]+$/.test(shortcut)||!['hold','toggle'].includes(mode)||(shortcut==='CapsLock'&&mode==='toggle'))throw new Error('Unsupported shortcut');const current=await settingsStore.get(),next=await settingsStore.update({shortcut,shortcutMode:mode,dictationShortcutKey:shortcut});try{shortcutController.start(next.shortcut,next.shortcutMode);activeShortcut=next.shortcut;return{shortcut:activeShortcut,mode:next.shortcutMode}}catch(error){await settingsStore.update({shortcut:current.shortcut,shortcutMode:current.shortcutMode});try{shortcutController.start(current.shortcut,current.shortcutMode);activeShortcut=current.shortcut}catch(restoreError){emitShortcutEvent({type:'error',message:`Previous shortcut could not be restored: ${restoreError.message}`})}throw error}});
 ipcMain.handle('recording:indicator-variant',async(event,variant)=>{if(!mainWindow||event.sender!==mainWindow.webContents)throw new Error('Invalid recording indicator sender');if(variant!=='dictation'&&variant!=='command')throw new Error('Invalid recording indicator variant');return{variant:recordingIndicator.setVariant(variant)}});
-ipcMain.handle('recording:indicator-state',async(event,input)=>{if(!mainWindow||event.sender!==mainWindow.webContents)throw new Error('Invalid recording indicator sender');const state=typeof input==='string'?input:input?.state;const requestedMute=typeof input==='object'&&input!==null?input.muteSystemAudio:undefined;if(!['hidden','resting','recording','processing'].includes(state)||(requestedMute!==undefined&&typeof requestedMute!=='boolean'))throw new Error('Invalid recording indicator state');indicatorMuteOverride=requestedMute??null;const nextState=recordingIndicator.setMode(state);if(speech){if(nextState==='recording'){followUp.cancel();if(speech.pause())speechAutoPaused=true}else if(nextState!=='processing'&&speechAutoPaused){speechAutoPaused=false;speech.resume()}}const mute=nextState==='recording'&&(indicatorMuteOverride??appSettings.muteSystemAudioWhileRecording);const available=shortcutController.setOutputMuted(mute);if(mute&&!available)recordDiagnostic('audio.output-mute-unavailable','warn',{code:'native-audio-control-unavailable'});if(nextState!=='recording')indicatorMuteOverride=null;flowFeatures?.onIndicatorState(nextState,recordingIndicator.getVariant());return{state:nextState}});
+ipcMain.handle('recording:indicator-state',async(event,input)=>{if(!mainWindow||event.sender!==mainWindow.webContents)throw new Error('Invalid recording indicator sender');const state=typeof input==='string'?input:input?.state;const requestedMute=typeof input==='object'&&input!==null?input.muteSystemAudio:undefined;if(!['hidden','resting','recording','processing'].includes(state)||(requestedMute!==undefined&&typeof requestedMute!=='boolean'))throw new Error('Invalid recording indicator state');indicatorMuteOverride=requestedMute??null;const nextState=recordingIndicator.setMode(state);if(nextState==='recording')ringAlert.quiet();if(speech){if(nextState==='recording'){followUp.cancel();if(speech.pause())speechAutoPaused=true}else if(nextState!=='processing'&&speechAutoPaused){speechAutoPaused=false;speech.resume()}}const mute=nextState==='recording'&&(indicatorMuteOverride??appSettings.muteSystemAudioWhileRecording);const available=shortcutController.setOutputMuted(mute);if(mute&&!available)recordDiagnostic('audio.output-mute-unavailable','warn',{code:'native-audio-control-unavailable'});if(nextState!=='recording')indicatorMuteOverride=null;flowFeatures?.onIndicatorState(nextState,recordingIndicator.getVariant());return{state:nextState}});
 ipcMain.handle('recording:indicator-elapsed',async(_event,seconds)=>{if(!Number.isInteger(seconds)||seconds<0||seconds>86400)throw new Error('Invalid recording duration');recordingIndicator.setElapsed(seconds);return{seconds}});
 ipcMain.handle('recording:indicator-level',async(event,level)=>{if(!mainWindow||event.sender!==mainWindow.webContents||typeof level!=='number'||!Number.isFinite(level)||level<0||level>1)throw new Error('Invalid recording level');recordingIndicator.setLevel(level);return{level}});
 ipcMain.on('recording:indicator-action',(event,action)=>recordingIndicator.handleAction(event.sender,action));
@@ -313,25 +313,23 @@ const powershellPath=path.join(process.env.SystemRoot||'C:\\Windows','System32',
 const runPowershell=script=>new Promise((resolve,reject)=>execFile(powershellPath,['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,timeout:15000,maxBuffer:8*1024*1024,encoding:'utf8'},(error,stdout)=>error?reject(new Error('Windows could not complete that action')):resolve(stdout)));
 // Alarms, timers, reminders, the time, the battery, sums and notes for AI command mode (assistant-tasks.cjs). Something that is due shows on the floating bar and as a Windows notification, beeps until dismissed, and is spoken when the voice is on.
 const {createAssistantTasks,sayClock:sayTaskClock,sayDuration:sayTaskDuration}=require('./assistant-tasks.cjs');
-let ringing=null;
-function stopRinging(){if(ringing){clearInterval(ringing);ringing=null}}
+const ringAlert=require('./ring-alert.cjs').createRingAlert({
+  showCard:(card,options)=>recordingIndicator.showPrompt(card,options),
+  endCard:()=>recordingIndicator.endSticky(),
+  notify:({title,body,silent,onClick})=>{const {Notification}=require('electron');if(!Notification.isSupported())return;const note=new Notification({title,body,silent,icon:trayIconPath()});note.on('click',onClick);note.show()},
+  beep:()=>shell.beep(),
+  speak:async text=>{if(!speech||!speechEngine.status().downloaded||!(await speechPrefs.get()).spokenReplies||speech.status().status!=='idle')return false;speechAutoPaused=false;await speech.speak({kind:'reply',text});return true},
+  stopSpeech:()=>stopSpeech(),
+  log:(name,level,data)=>recordDiagnostic(name,level,data)});
+function stopRinging(){return ringAlert.silence()}
 function ringTask(item,{missed}){
   const when=sayTaskClock(item.at);
   const title=missed?'Missed '+item.kind:item.kind==='alarm'?'Alarm':item.kind==='timer'?'Timer finished':'Reminder';
   const body=item.kind==='reminder'?(missed?item.label+' (was due at '+when+')':item.label):item.kind==='timer'?'Your '+(item.seconds?sayTaskDuration(item.seconds)+' ':'')+'timer'+(item.label?' ('+item.label+')':'')+(missed?' ended at '+when+'.':' is done.'):(missed?'It was set for '+when:'It is '+when)+(item.label?': '+item.label:'')+'.';
-  stopRinging();
-  try{recordingIndicator.showPrompt({title,body,accept:'Dismiss',onAccept:stopRinging,onDismiss:stopRinging},{timeoutMs:missed?60000:0})}catch{}
-  try{const {Notification}=require('electron');if(Notification.isSupported())new Notification({title,body,silent:missed,icon:trayIconPath()}).show()}catch{}
-  recordDiagnostic('assistant.ring','info',{kind:item.kind,missed});
-  if(missed)return;
-  // An alarm keeps beeping for a minute; a timer or reminder gives a few beeps.
-  let left=item.kind==='alarm'?40:5;
-  shell.beep();
-  const beeps=setInterval(()=>{if(ringing!==beeps||--left<=0){clearInterval(beeps);if(ringing===beeps)ringing=null;return}shell.beep()},1500);
-  ringing=beeps;
-  void (async()=>{try{if(speech&&speechEngine.status().downloaded&&(await speechPrefs.get()).spokenReplies&&speech.status().status==='idle'){speechAutoPaused=false;await speech.speak({kind:'reply',text:item.kind==='reminder'?'Reminder: '+item.label:item.kind==='timer'?body:'This is your alarm. '+body})}}catch{}})();
+  // An alarm keeps beeping for a minute; a timer or reminder gives a few beeps. The card stays until it is dismissed.
+  ringAlert.ring({kind:item.kind,title,body,missed,beeps:item.kind==='alarm'?40:5,say:item.kind==='reminder'?'Reminder: '+item.label:item.kind==='timer'?body:'This is your alarm. '+body});
 }
-const assistantTasks=createAssistantTasks({file:path.join(app.getPath('userData'),'assistant-tasks.json'),io:fs,ring:ringTask,log:(name,level,data)=>recordDiagnostic(name,level,data),
+const assistantTasks=createAssistantTasks({file:path.join(app.getPath('userData'),'assistant-tasks.json'),io:fs,ring:ringTask,ringing:()=>ringAlert.kind(),silence:()=>ringAlert.silence(),log:(name,level,data)=>recordDiagnostic(name,level,data),
   saveNote:async text=>{if(!scratchpadStore)throw new Error('Notes are not ready yet. Try again in a moment.');await scratchpadStore.save({title:'',text})},
   battery:async()=>{const out=String(await runPowershell("$b=@(Get-CimInstance Win32_Battery);if($b.Count){\"$($b[0].EstimatedChargeRemaining),$($b[0].BatteryStatus)\"}else{'none'}")).trim();const found=/^(\d{1,3}),(\d{1,2})$/.exec(out);if(!found)return null;const status=Number(found[2]);return{percent:Number(found[1]),charging:[2,6,7,8,9].includes(status)?true:[1,4,5].includes(status)?false:undefined}},
   // Each volume key press moves the level by 2, so it is taken to zero and stepped back up.

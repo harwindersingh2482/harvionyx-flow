@@ -20,6 +20,9 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
   let customPosition = null; // Set when user drags the bar to a custom position
   let prompt = null; // The card on screen: { title, body, accept, onAccept, onDismiss, side, timer, restore }
   let pending = null; // A card waiting for a recording to finish
+  // A card that must stay until it is answered (a ringing alarm). Another card
+  // may cover it for a moment; it comes back when that one goes.
+  let stuck = null;
   let restHiddenUntil = 0; // The bar stays away at rest until this time
   let restTimer = null;
   let wantsRest = false; // The app last asked for the resting bar
@@ -208,12 +211,12 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     // The card opens above the bar, or below it when the bar sits at the top.
     const above = bounds.y - PROMPT_EXTRA >= area.y;
     const x = Math.max(area.x + 4, Math.min(area.x + area.width - PROMPT_WIDTH - 4, Math.round(center - PROMPT_WIDTH / 2)));
-    prompt = { ...entry, side: above ? 'above' : 'below', restore: { center, y: bounds.y }, timer: null };
+    prompt = { ...entry, entry, side: above ? 'above' : 'below', restore: { center, y: bounds.y }, timer: null };
     win.setBounds({ x, y: above ? bounds.y - PROMPT_EXTRA : bounds.y, width: PROMPT_WIDTH, height: BAR_HEIGHT + PROMPT_EXTRA });
     pointerInteractive = true;
     if (typeof win.setIgnoreMouseEvents === 'function') win.setIgnoreMouseEvents(false);
     if (entry.timeoutMs > 0 && typeof setTimeoutFn === 'function') {
-      prompt.timer = setTimeoutFn(() => { const gone = clearPrompt(); gone?.onDismiss?.('timeout'); }, entry.timeoutMs);
+      prompt.timer = setTimeoutFn(() => { const gone = clearPrompt(); if (gone?.sticky && stuck === gone.entry) stuck = null; gone?.onDismiss?.('timeout'); restoreStuck(); }, entry.timeoutMs);
       prompt.timer?.unref?.();
     }
     sendUpdate();
@@ -237,7 +240,23 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     return gone;
   }
 
-  function showPrompt(input, { timeoutMs = 20000 } = {}) {
+  // Puts the sticky card back once nothing else is using the bar.
+  function restoreStuck() {
+    if (!stuck || prompt || pending || mode === 'recording' || mode === 'processing') return false;
+    try { present(stuck); return true; } catch { return false; }
+  }
+
+  // Ends the sticky card for good (the alarm was stopped some other way).
+  function endSticky() {
+    if (!stuck) return false;
+    const entry = stuck;
+    stuck = null;
+    if (pending === entry) pending = null;
+    if (prompt && prompt.entry === entry) clearPrompt();
+    return true;
+  }
+
+  function showPrompt(input, { timeoutMs = 20000, sticky = false } = {}) {
     if (!input || typeof input.title !== 'string' || !input.title.trim()) throw new Error('Invalid indicator prompt');
     const entry = {
       title: input.title.trim().slice(0, 80),
@@ -246,9 +265,11 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
       onAccept: typeof input.onAccept === 'function' ? input.onAccept : null,
       onDismiss: typeof input.onDismiss === 'function' ? input.onDismiss : null,
       timeoutMs: Number.isFinite(timeoutMs) ? Math.max(0, timeoutMs) : 20000,
+      sticky: sticky === true,
     };
+    if (entry.sticky) stuck = entry;
     // Never cover a dictation in progress: wait until the bar is free.
-    if (mode === 'recording' || mode === 'processing') { pending = entry; return 'queued'; }
+    if (mode === 'recording' || mode === 'processing') { if (!entry.sticky) pending = entry; return 'queued'; }
     clearPrompt();
     present(entry);
     return 'shown';
@@ -256,7 +277,9 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
 
   function dismissPrompt() {
     pending = null;
-    return Boolean(clearPrompt());
+    const cleared = Boolean(clearPrompt());
+    restoreStuck();
+    return cleared;
   }
 
   function setMode(next) {
@@ -265,11 +288,14 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     if (wantsRest && Date.now() < restHiddenUntil) next = 'hidden';
     const busy = next === 'recording' || next === 'processing';
     // A card steps aside for a recording and returns when the bar is free.
-    const carried = clearPrompt();
+    const shown = clearPrompt();
+    // The sticky card is kept on its own, so it is never queued twice.
+    const carried = shown && shown.entry === stuck ? null : shown;
     if (carried && busy && !pending) pending = carried;
     const result = applyMode(next);
     const again = busy ? null : (carried || pending);
     if (again) { if (again === pending || !carried) pending = null; present(again); }
+    else restoreStuck();
     return result;
   }
 
@@ -415,7 +441,9 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     if (action === 'prompt-accept' || action === 'prompt-dismiss') {
       const gone = clearPrompt();
       if (!gone) return false;
+      if (gone.sticky && stuck === gone.entry) stuck = null;
       if (action === 'prompt-accept') gone.onAccept?.(); else gone.onDismiss?.('dismissed');
+      restoreStuck();
       return true;
     }
     if (action === 'snap') return snapToNearestEdge();
@@ -442,6 +470,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     if (prompt && prompt.timer !== null) clearTimeoutFn(prompt.timer);
     prompt = null;
     pending = null;
+    stuck = null;
     mode = 'hidden';
     hovered = false;
     stopHoverPolling();
@@ -449,7 +478,7 @@ function createRecordingIndicator({ BrowserWindow, screen, filePath, preloadPath
     indicator = null;
   }
 
-  return Object.freeze({ showPrompt, dismissPrompt, getPrompt: () => (prompt ? { title: prompt.title, body: prompt.body, accept: prompt.accept, side: prompt.side } : null), hasPendingPrompt: () => Boolean(pending), setMode, setElapsed, setLevel, setTheme, setAICommandEnabled, setLanguage, setVariant, getVariant: () => variant, followCursorDisplay, snapToNearestEdge, acceptsSender, handleAction, pollHover, close, loadPosition, getCustomPosition: () => customPosition, getMode: () => mode, hideAtRest, showAtRest, popupMenu, isHiddenAtRest: () => Date.now() < restHiddenUntil, getHovered: () => hovered, isPointerInteractive: () => pointerInteractive });
+  return Object.freeze({ showPrompt, dismissPrompt, endSticky, hasStickyPrompt: () => Boolean(stuck), getPrompt: () => (prompt ? { title: prompt.title, body: prompt.body, accept: prompt.accept, side: prompt.side } : null), hasPendingPrompt: () => Boolean(pending), setMode, setElapsed, setLevel, setTheme, setAICommandEnabled, setLanguage, setVariant, getVariant: () => variant, followCursorDisplay, snapToNearestEdge, acceptsSender, handleAction, pollHover, close, loadPosition, getCustomPosition: () => customPosition, getMode: () => mode, hideAtRest, showAtRest, popupMenu, isHiddenAtRest: () => Date.now() < restHiddenUntil, getHovered: () => hovered, isPointerInteractive: () => pointerInteractive });
 }
 
 module.exports = { MODES, createRecordingIndicator };

@@ -128,4 +128,39 @@ describe('a card on the floating bar', () => {
     controller.handleAction(webContents, 'prompt-accept');
     expect(onAccept).toHaveBeenCalledWith({ app: 'Zoom', title: 'Zoom Meeting' });
   });
+
+});
+
+describe('a card that must be answered (a ringing alarm)', () => {
+  it('comes back after another card covers it and goes only when dismissed', () => {
+    const { controller, webContents } = setup();
+    controller.setMode('resting');
+    const onDismiss = vi.fn();
+    expect(controller.showPrompt({ title: 'Alarm', body: 'It is 7:00 AM.', accept: 'Dismiss', onAccept: onDismiss, onDismiss }, { timeoutMs: 0, sticky: true })).toBe('shown');
+    // The spoken reply's Stop card replaces it, then is taken away when the voice ends.
+    controller.showPrompt({ title: 'Syllorbit', body: 'This is your alarm.', accept: 'Stop', onAccept: () => undefined }, { timeoutMs: 0 });
+    expect(controller.getPrompt()).toMatchObject({ accept: 'Stop' });
+    controller.dismissPrompt();
+    expect(controller.getPrompt()).toMatchObject({ title: 'Alarm', accept: 'Dismiss' });
+    expect(onDismiss).not.toHaveBeenCalled();
+    expect(controller.handleAction(webContents, 'prompt-accept')).toBe(true);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(controller.getPrompt()).toBeNull();
+    expect(controller.hasStickyPrompt()).toBe(false);
+  });
+
+  it('waits through a dictation and returns when the bar is free', () => {
+    const { controller } = setup();
+    controller.setMode('resting');
+    controller.showPrompt({ title: 'Alarm', body: 'It is 7:00 AM.', accept: 'Dismiss' }, { timeoutMs: 0, sticky: true });
+    controller.setMode('recording');
+    expect(controller.getPrompt()).toBeNull();
+    controller.setMode('processing');
+    controller.setMode('resting');
+    expect(controller.getPrompt()).toMatchObject({ title: 'Alarm' });
+    expect(controller.endSticky()).toBe(true);
+    expect(controller.getPrompt()).toBeNull();
+    controller.setMode('recording'); controller.setMode('resting');
+    expect(controller.getPrompt()).toBeNull();
+  });
 });

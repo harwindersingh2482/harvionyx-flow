@@ -38,5 +38,7 @@ export const errorText = (error: unknown, fallback: string) => {
 };
 
 export function describeShortcut(key: string) {
+  const mouse: Record<string, string> = { MouseMiddle: 'Middle mouse button', MouseBack: 'Back side button', MouseForward: 'Forward side button' };
+  if (mouse[key]) return mouse[key];
   return String(key || 'CapsLock').replace('CapsLock', 'Caps Lock').replace(/Control/g, 'Ctrl').split('+').join(' + ');
 }

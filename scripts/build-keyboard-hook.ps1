@@ -9,9 +9,10 @@ $gateSource = Join-Path $projectRoot 'native\CapsLockHoldGate.cs'
 $audioMuteSource = Join-Path $projectRoot 'native\AudioMuteLease.cs'
 $audioDuckerSource = Join-Path $projectRoot 'native\AudioDucker.cs'
 $contextSource = Join-Path $projectRoot 'native\FocusedContext.cs'
+$mouseSource = Join-Path $projectRoot 'native\MouseHook.cs'
 $wpf = Join-Path (Split-Path -Parent $compiler) 'WPF'
 $uiaRefs = @('UIAutomationClient.dll', 'UIAutomationTypes.dll', 'WindowsBase.dll') | ForEach-Object { '/r:' + (Join-Path $wpf $_) }
 $output = if ($OutputPath) { [System.IO.Path]::GetFullPath($OutputPath) } else { Join-Path $projectRoot 'native\HarvionyxKeyboardHook.exe' }
-& $compiler /nologo /target:exe /platform:x64 /optimize+ "/out:$output" /codepage:65001 @uiaRefs $source $gateSource $audioMuteSource $audioDuckerSource $contextSource
+& $compiler /nologo /target:exe /platform:x64 /optimize+ "/out:$output" /codepage:65001 @uiaRefs $source $gateSource $audioMuteSource $audioDuckerSource $contextSource $mouseSource
 if ($LASTEXITCODE -ne 0) { throw "Keyboard hook compilation failed with code $LASTEXITCODE" }
 Write-Output "Built $output"

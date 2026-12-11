@@ -162,7 +162,7 @@ internal static class KeyboardHook
         }
     }
 
-    private static bool HandleCommand(string command)
+    internal static bool HandleCommand(string command)
     {
         if (command == "audio-mute") { AudioDucker.SetMuted(true); return true; }
         if (command == "audio-restore") { AudioDucker.SetMuted(false); return true; }
@@ -199,7 +199,7 @@ internal static class KeyboardHook
         PostThreadMessage(_hookThreadId, 0x0012, UIntPtr.Zero, IntPtr.Zero);
     }
 
-    private static void WriteEvent(string type, bool includeCapsState = false)
+    internal static void WriteEvent(string type, bool includeCapsState = false)
     {
         lock (OutputLock)
         {
@@ -388,6 +388,7 @@ internal static class KeyboardHook
         if (args != null && args.Length == 1 && args[0] == "--undo") return SendUndoShortcut();
         if (args != null && args.Length == 1 && args[0] == "--audio-only") return RunAudioOnly();
         if (args != null && args.Length == 1 && args[0] == "--audio-check") return AudioDucker.CheckEndpoint();
+        if (args != null && args.Length == 2 && args[0] == "--mouse") return MouseHook.Run(args[1]);
         _hookThreadId = GetCurrentThreadId();
         MSG initialMessage;
         PeekMessage(out initialMessage, IntPtr.Zero, 0, 0, PM_NOREMOVE);

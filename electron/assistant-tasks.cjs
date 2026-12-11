@@ -339,7 +339,7 @@ function parseTask(spoken) {
 // due. `battery`, `setVolume`, `setBrightness` and `saveNote` are how this
 // computer is read and changed; each may be left out, and the task then says
 // honestly that it is not available.
-function createAssistantTasks({ file, io, ring = () => {}, battery = null, setVolume = null, setBrightness = null, saveNote = null, log = () => {}, now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+function createAssistantTasks({ file, io, ring = () => {}, ringing = () => '', silence = () => 0, battery = null, setVolume = null, setBrightness = null, saveNote = null, log = () => {}, now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   let items = null, timer = null, started = false;
   let queue = Promise.resolve();
   const serial = action => { const result = queue.then(action); queue = result.catch(() => undefined); return result; };
@@ -440,6 +440,14 @@ function createAssistantTasks({ file, io, ring = () => {}, battery = null, setVo
         const one = intent.which === 'all' ? null : intent.which;
         const parts = list.map(item => (one ? describe(item, moment) : `${item.kind === 'alarm' ? 'an' : 'a'} ${item.kind} for ${describe(item, moment)}`));
         return { ok: true, message: one ? `You have ${plural(list.length, one)}: ${join(parts)}.` : `You have ${join(parts)}.` };
+      }
+      // One that is ringing right now is what "stop the alarm" means: it has
+      // already left the list, so stop the sound rather than say there is none.
+      const live = intent.clock || intent.match ? '' : String(ringing() || '');
+      if (live && (intent.which === 'all' || intent.which === live)) silence();
+      if (live && (intent.which === 'all' || intent.which === live) && (!list.length || !intent.all)) {
+        log('assistant.silence', 'info', { kind: live });
+        return { ok: true, message: `${live === 'alarm' ? 'Alarm' : live === 'timer' ? 'Timer' : 'Reminder'} stopped.` };
       }
       if (!list.length) return { ok: false, message: `You have no ${word} to cancel.` };
       let chosen = list;

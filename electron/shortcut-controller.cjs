@@ -1,5 +1,11 @@
 const ALTERNATIVE_SHORTCUT = 'Control+Shift+Space';
 
+// Mouse buttons that can be the dictation shortcut, and the name the native
+// helper knows each by. Left and right click are never offered: taking those
+// over would make the computer unusable.
+const MOUSE_BUTTONS = Object.freeze({ MouseMiddle: 'middle', MouseBack: 'back', MouseForward: 'forward' });
+const mouseButton = shortcut => (typeof shortcut === 'string' && Object.hasOwn(MOUSE_BUTTONS, shortcut) ? MOUSE_BUTTONS[shortcut] : null);
+
 function createShortcutController({ globalShortcut, spawn, helperPath, emit, setInterval = global.setInterval, clearInterval = global.clearInterval, setTimeoutFn = global.setTimeout, clearTimeoutFn = global.clearTimeout, now = Date.now, toggleDebounceMs = 450 }) {
   let hookProcess = null;
   let audioProcess = null;
@@ -22,7 +28,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
   }
 
   function ensureAudioProcess() {
-    if (activeMode !== 'toggle' || audioProcess) return audioProcess;
+    if (activeMode !== 'toggle' || audioProcess || hookProcess) return audioProcess;
     try {
       const child = spawn(helperPath, ['--audio-only'], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
       audioProcess = child;
@@ -38,7 +44,8 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
   }
 
   function writeAudioCommand(command) {
-    const child = activeMode === 'hold' ? hookProcess : ensureAudioProcess();
+    // The helper that watches the key or button also controls the sound.
+    const child = hookProcess || (activeMode === 'toggle' ? ensureAudioProcess() : null);
     if (!child || !child.stdin?.writable) return false;
     try { child.stdin.write(`${command}\n`); return true; } catch { return false; }
   }
@@ -96,13 +103,17 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
   function start(shortcut, behavior = shortcut === 'CapsLock' ? 'hold' : 'toggle') {
     stop();
     lastToggleAt = -Infinity;
-    if (shortcut === 'CapsLock' && behavior === 'hold') {
-      const child = spawn(helperPath, [], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    const mouse = mouseButton(shortcut);
+    if (mouse && !['hold', 'toggle'].includes(behavior)) throw new Error('Unsupported shortcut mode or accelerator');
+    if (mouse || (shortcut === 'CapsLock' && behavior === 'hold')) {
+      const name = mouse ? 'Mouse button' : 'Caps Lock';
+      const child = spawn(helperPath, mouse ? ['--mouse', mouse] : [], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
       hookProcess = child;
       activeShortcut = shortcut;
       activeMode = behavior;
       lastHeartbeat = now();
-      watchdog = setInterval(() => {
+      // In hold mode a release that is never reported must not leave the microphone open.
+      if (behavior === 'hold') watchdog = setInterval(() => {
         if (held && now() - lastHeartbeat > 1250) releaseHeld('key-up-not-observed');
       }, 500);
       child.stdout.on('data', chunk => {
@@ -112,6 +123,14 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
         for (const line of lines) {
           try {
             const event = JSON.parse(line);
+            if (behavior === 'toggle') {
+              // A mouse button in toggle mode: each press starts or stops; the release means nothing.
+              if (event.type === 'down' || event.type === 'command-toggle') {
+                const at = now();
+                if (at - lastToggleAt >= toggleDebounceMs) { lastToggleAt = at; emit({ type: 'toggle' }); }
+              } else if (event.type === 'audio-warning') emit({ type: 'warning', message: event.message || 'System audio could not be muted' });
+              continue;
+            }
             if (event.type === 'down') {
               lastHeartbeat = now();
               if (!held) {
@@ -135,7 +154,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
       child.on('error', error => {
         if (hookProcess !== child) return;
         releaseHeld('hook-error');
-        emit({ type: 'error', message: `Caps Lock hook unavailable: ${error.message}` });
+        emit({ type: 'error', message: `${name} hook unavailable: ${error.message}` });
         hookProcess = null;
         if (watchdog !== null) clearInterval(watchdog);
         watchdog = null;
@@ -143,7 +162,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
       child.on('close', code => {
         if (hookProcess !== child) return;
         releaseHeld('hook-exited');
-        emit({ type: 'error', message: `Caps Lock hook stopped (${code ?? 'unknown'})` });
+        emit({ type: 'error', message: `${name} hook stopped (${code ?? 'unknown'})` });
         hookProcess = null;
         if (watchdog !== null) clearInterval(watchdog);
         watchdog = null;
@@ -176,7 +195,7 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
     if (accelerator && typeof globalShortcut.isRegistered === 'function') {
       try { registered = globalShortcut.isRegistered(accelerator); } catch {}
     }
-    return { shortcut: activeShortcut, mode: activeMode, helperRunning: !!hookProcess && hookProcess.exitCode === null, registered: activeMode === 'hold' ? !!hookProcess : registered, held };
+    return { shortcut: activeShortcut, mode: activeMode, helperRunning: !!hookProcess && hookProcess.exitCode === null, registered: activeMode === 'hold' || mouseButton(activeShortcut) ? !!hookProcess : registered, held };
   }
 
   function setOutputMuted(muted) { return writeAudioCommand(muted ? 'audio-mute' : 'audio-restore'); }
@@ -184,4 +203,4 @@ function createShortcutController({ globalShortcut, spawn, helperPath, emit, set
   return Object.freeze({ start, stop, status, setOutputMuted });
 }
 
-module.exports = { ALTERNATIVE_SHORTCUT, createShortcutController };
+module.exports = { ALTERNATIVE_SHORTCUT, MOUSE_BUTTONS, mouseButton, createShortcutController };

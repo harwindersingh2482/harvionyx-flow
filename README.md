@@ -38,7 +38,7 @@ Speech-to-text runs on your own PC with [Whisper](https://github.com/openai/whis
 ### Dictation
 | | |
 |---|---|
-| 🎙️ **Hold to talk** | Hold Caps Lock (or any shortcut you set), speak, release. Text is typed into the focused app. |
+| 🎙️ **Hold to talk** | Hold Caps Lock (or a shortcut or mouse button you set), speak, release. Text is typed into the focused app. |
 | ✍️ **Clean text** | Removes filler words, adds punctuation and formatting. Say "meet at 2, actually 3" and only "meet at 3" is kept. |
 | 📚 **Learns your words** | A personal dictionary, plus spellings learned when you correct a word. Names on screen help with spelling, and password fields are never read. |
 | ⚡ **Shortcuts in any app** | Transform selected text (Alt+Shift+T), undo the AI edit (Alt+Shift+X), paste the last transcript (Alt+Shift+Z), scratchpad (Alt+Shift+N). |

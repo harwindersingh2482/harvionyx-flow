@@ -161,4 +161,23 @@ describe('global shortcut controller', () => {
     child.emit('close', 1);
     expect(events).toHaveLength(3);
   });
+
+  it('starts the helper on a mouse button and holds to dictate', () => {
+    expect(controller.start('MouseBack', 'hold')).toBe(true);
+    expect(spawn).toHaveBeenCalledWith('hook.exe', ['--mouse', 'back'], expect.objectContaining({ windowsHide: true }));
+    expect(shortcuts.size).toBe(0);
+    child.stdout.write('{"type":"down"}\n{"type":"up"}\n{"type":"command-toggle"}\n');
+    expect(events).toEqual([{ type: 'down' }, { type: 'up', reason: 'physical-key-up' }, { type: 'command-toggle' }]);
+    expect(controller.status()).toMatchObject({ shortcut: 'MouseBack', mode: 'hold', registered: true });
+    controller.stop();
+  });
+
+  it('turns a mouse button press into a toggle when the mode is toggle', () => {
+    expect(controller.start('MouseMiddle', 'toggle')).toBe(true);
+    expect(spawn).toHaveBeenCalledWith('hook.exe', ['--mouse', 'middle'], expect.objectContaining({ windowsHide: true }));
+    child.stdout.write('{"type":"down"}\n{"type":"held"}\n{"type":"up"}\n');
+    expect(events).toEqual([{ type: 'toggle' }]);
+    expect(controller.status()).toMatchObject({ shortcut: 'MouseMiddle', mode: 'toggle', registered: true });
+    controller.stop();
+  });
 });

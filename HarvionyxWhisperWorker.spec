@@ -19,7 +19,7 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
-    ['C:/Users/harwi/Downloads/wispr flow/harvionyx-flow/python/transcribe.py'],
+    ['C:/Users/harwi/Downloads/wispr flow/Syllorbit/python/transcribe.py'],
     pathex=[],
     binaries=binaries,
     datas=datas,

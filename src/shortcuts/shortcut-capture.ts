@@ -21,3 +21,18 @@ export function acceleratorFromKeyboardEvent(event: ShortcutKeyEvent, allowBareC
   }
   return [...modifiers, key].join('+');
 }
+
+// Mouse buttons that can be the dictation shortcut. Left and right click are
+// left alone: taking those over would make the computer unusable.
+export const MOUSE_SHORTCUTS = [
+  { id: 'MouseMiddle', button: 1, label: 'Middle mouse button' },
+  { id: 'MouseBack', button: 3, label: 'Back side button (Mouse 4)' },
+  { id: 'MouseForward', button: 4, label: 'Forward side button (Mouse 5)' },
+] as const;
+
+export const isMouseShortcut = (shortcut: string) => MOUSE_SHORTCUTS.some(item => item.id === shortcut);
+
+// The shortcut a pressed mouse button stands for (MouseEvent.button), or null.
+export function mouseShortcutFromButton(button: number): string | null {
+  return MOUSE_SHORTCUTS.find(item => item.button === button)?.id ?? null;
+}

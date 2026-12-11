@@ -13,11 +13,15 @@ try {
   & $output
   if ($LASTEXITCODE -ne 0) { throw "Caps Lock hold-gate tests failed with code $LASTEXITCODE" }
   $helper = Join-Path $tempRoot 'HarvionyxKeyboardHook.exe'
-  & $compiler /nologo /target:exe /platform:x64 /optimize+ "/out:$helper" `
+  $wpf = Join-Path (Split-Path $compiler) 'WPF'
+  $uiaRefs = @('UIAutomationClient.dll', 'UIAutomationTypes.dll', 'WindowsBase.dll') | ForEach-Object { '/r:' + (Join-Path $wpf $_) }
+  & $compiler /nologo /target:exe /platform:x64 /optimize+ "/out:$helper" /codepage:65001 @uiaRefs `
     (Join-Path $projectRoot 'native\KeyboardHook.cs') `
     (Join-Path $projectRoot 'native\CapsLockHoldGate.cs') `
     (Join-Path $projectRoot 'native\AudioMuteLease.cs') `
-    (Join-Path $projectRoot 'native\AudioDucker.cs')
+    (Join-Path $projectRoot 'native\AudioDucker.cs') `
+    (Join-Path $projectRoot 'native\FocusedContext.cs') `
+    (Join-Path $projectRoot 'native\MouseHook.cs')
   if ($LASTEXITCODE -ne 0) { throw "Native keyboard helper compilation failed with code $LASTEXITCODE" }
   $stream = [System.IO.File]::OpenRead($helper)
   try {

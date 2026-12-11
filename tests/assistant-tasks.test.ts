@@ -285,4 +285,18 @@ describe('assistant tasks: in AI command mode', () => {
     const pcActions = createPcActions({ openExternal: vi.fn(), launch: vi.fn(), powershell: vi.fn(), openPath: async () => '', getPath: (name: string) => name, exists: () => false, env: {} });
     expect(await pcActions.run('set a timer for 10 minutes')).toMatchObject({ handled: true, ok: false, type: 'timer' });
   });
+
+});
+
+describe('stopping one that is ringing', () => {
+  it('silences a ringing alarm instead of saying there is none', async () => {
+    const silence = vi.fn(() => 1);
+    let live = 'alarm';
+    const { tasks } = setup({ ringing: () => live, silence });
+    expect(await tasks.act({ type: 'schedule', do: 'cancel', which: 'alarm', all: false, match: '' })).toMatchObject({ ok: true, message: 'Alarm stopped.' });
+    expect(silence).toHaveBeenCalledTimes(1);
+    live = '';
+    expect(await tasks.act({ type: 'schedule', do: 'cancel', which: 'alarm', all: false, match: '' })).toMatchObject({ ok: false, message: 'You have no alarms to cancel.' });
+    expect(silence).toHaveBeenCalledTimes(1);
+  });
 });
